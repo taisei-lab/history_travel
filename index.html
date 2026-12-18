@@ -28,8 +28,11 @@ nav#dims button span{font-size:13px}
 nav#dims button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1}
 nav#dims button:hover{opacity:1}
 #ctl{border-bottom:1px solid var(--line)}
-#ctl .wrap{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:10px 18px;padding-block:14px}
+#ctl .wrap{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:10px 18px;padding-block:14px}
 #ctl label{font-size:13px;color:var(--mut);display:block}
+#ctl .sl{grid-column:1/-1;order:3}
+#ctl .sl label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ctl .steps{justify-content:flex-end}
 select{font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
 #yl{font:800 clamp(28px,4vw,40px)/1 "Shippori Mincho B1",serif;min-width:5.2em;white-space:nowrap}
 input[type=range]{width:100%;accent-color:var(--band);min-height:44px}
@@ -108,10 +111,9 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding-
  .d0{grid-template-columns:minmax(0,1fr)}
  .map{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"eu st" "or sa" "af ea" "jp am"}
  #ctl .wrap{grid-template-columns:auto minmax(0,1fr)}
- #ctl .sl{grid-column:1/-1;order:3}
- #ctl .steps{grid-column:1/-1;order:4}
+ #ctl .steps{grid-column:1/-1;order:4;justify-content:flex-start}
 }
-@media(max-width:560px){.map{grid-template-columns:minmax(0,1fr);grid-template-areas:"eu" "or" "af" "st" "sa" "ea" "jp" "am"}nav#dims button{padding:8px 10px 10px}nav#dims button span{display:none}}
+@media(max-width:560px){#ctl .kh{display:none}.map{grid-template-columns:minmax(0,1fr);grid-template-areas:"eu" "or" "af" "st" "sa" "ea" "jp" "am"}nav#dims button{padding:8px 10px 10px}nav#dims button span{display:none}}
 @media(prefers-reduced-motion:no-preference){#stage>*{animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:scale(.985)}}}
 </style>
 </head>
@@ -131,7 +133,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding-
  <div class="wrap">
   <div><label for="focus">起点の文明</label><select id="focus"></select></div>
   <div id="yl" aria-live="polite">前44年</div>
-  <div class="sl"><label for="yr">年をうごかす（← → キーで10年、Shift で100年）</label><input id="yr" type="range" min="-3000" max="2000" step="1" value="-44"></div>
+  <div class="sl"><label for="yr">年をうごかす<span class="kh">（← → キーで10年、Shift を押しながらで100年）</span></label><input id="yr" type="range" min="-3000" max="2000" step="1" value="-44"></div>
   <div class="steps">
    <button class="btn" id="pv" title="起点の文明の前の出来事へ">← 前の出来事</button>
    <button class="btn" id="m100">−100年</button>
