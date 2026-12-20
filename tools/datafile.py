@@ -10,7 +10,9 @@ from pathlib import Path
 DEFAULT_PATH = Path(__file__).resolve().parent.parent / "data.json"
 
 # 項目を書き出すときのキーの順番
-ITEM_KEYS = ["type", "civ", "year", "year2", "name", "approx", "approx2", "place", "lat", "lon", "desc"]
+# name_en / place_en / desc_en は英語表示用（なければ日本語で表示される）
+ITEM_KEYS = ["type", "civ", "year", "year2", "name", "name_en", "approx", "approx2",
+             "place", "place_en", "lat", "lon", "desc", "desc_en"]
 
 
 def setup_console():
@@ -184,7 +186,37 @@ def validate(data):
 
     if unsorted:
         warnings.append("items が年順に並んでいません（check_data.py --fix で並べ替えられます）")
+    _check_english(data, warnings)
     return errors, warnings
+
+
+def _check_english(data, warnings):
+    """英語表示用の欄（name_en など）が欠けているものを、種類ごとにまとめて注意として出す。"""
+    lack = {"地域": [], "文明": [], "時代名": [], "都": [], "項目の名前": [], "項目の説明": [], "項目の場所": []}
+    for r in data["regions"]:
+        if not r.get("name_en"):
+            lack["地域"].append(r.get("name", "?"))
+    for c in data["civs"]:
+        if not c.get("name_en"):
+            lack["文明"].append(c.get("name", "?"))
+        for e in c.get("eras") or []:
+            if len(e) < 4 or not e[3]:
+                lack["時代名"].append(f"{c.get('name', '?')}の{e[2] if len(e) > 2 else '?'}")
+        for cap in c.get("capitals") or []:
+            if not cap.get("name_en"):
+                lack["都"].append(cap.get("name", "?"))
+    for o in data["items"]:
+        name = o.get("name", "?")
+        if not o.get("name_en"):
+            lack["項目の名前"].append(name)
+        if o.get("desc") and not o.get("desc_en"):
+            lack["項目の説明"].append(name)
+        if o.get("place") and not o.get("place_en"):
+            lack["項目の場所"].append(name)
+    for kind, names in lack.items():
+        if names:
+            more = f" ほか{len(names) - 5}件" if len(names) > 5 else ""
+            warnings.append(f"英語がない{kind} {len(names)}件（英語表示では日本語のまま出ます）: {'、'.join(names[:5])}{more}")
 
 
 def report(errors, warnings):

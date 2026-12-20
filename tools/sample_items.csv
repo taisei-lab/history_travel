@@ -1,3 +1,3 @@
-type,civ,year,year2,name,approx,approx2,place,lat,lon,desc
-event,han,-91,,『史記』の完成,1,,,,,司馬遷が神話の時代から武帝までの歴史を書き上げる。紀伝体の最初の正史。
-person,zhou,-544,-496,孫武（孫子）,1,1,呉（蘇州）,31.3,120.6,呉に仕えた兵法家。『孫子』の作者とされ、「彼を知り己を知れば百戦殆うからず」で知られる。
+type,civ,year,year2,name,approx,approx2,place,lat,lon,desc,name_en,place_en,desc_en
+event,han,-91,,『史記』の完成,1,,,,,司馬遷が神話の時代から武帝までの歴史を書き上げる。紀伝体の最初の正史。,Records of the Grand Historian completed,,"Sima Qian completes a history from mythical times to Emperor Wu, the first official history in biographical form."
+person,zhou,-544,-496,孫武（孫子）,1,1,呉（蘇州）,31.3,120.6,呉に仕えた兵法家。『孫子』の作者とされ、「彼を知り己を知れば百戦殆うからず」で知られる。,Sun Tzu (Sun Wu),Wu (Suzhou),"Military strategist who served the state of Wu; said to be the author of The Art of War, known for ""know the enemy and know yourself, and you will never be in peril."""

@@ -15,6 +15,7 @@ CSV の列（1行目は見出し）:
   desc     説明文
   （任意）place, lat, lon  都と違う場所なら、地名と緯度・経度（例: 関ヶ原, 35.37, 136.47）。
                           書かなければ、地図ではその年の文明の都に表示される
+  （任意）name_en, desc_en, place_en  英語表示用の名前・説明・地名。空なら英語表示でも日本語で出る
 """
 import argparse
 import csv
@@ -22,7 +23,7 @@ import sys
 
 import datafile
 
-COLUMNS = ["type", "civ", "year", "year2", "name", "approx", "approx2", "desc"]  # 必須の列（place, lat, lon は任意）
+COLUMNS = ["type", "civ", "year", "year2", "name", "approx", "approx2", "desc"]  # 必須の列（place, lat, lon, name_en, desc_en, place_en は任意）
 
 
 def read_csv(path):
@@ -62,6 +63,8 @@ def to_item(row, line):
     item["name"] = text("name")
     if not item["name"]:
         raise ValueError(f"{line}行目: name が空です")
+    if text("name_en"):
+        item["name_en"] = text("name_en")
     if flag("approx"):
         item["approx"] = True
     if flag("approx2"):
@@ -71,7 +74,11 @@ def to_item(row, line):
             item["place"], item["lat"], item["lon"] = text("place") or "（地名なし）", float(text("lat")), float(text("lon"))
         except ValueError:
             raise ValueError(f"{line}行目: lat / lon は数値で両方書いてください") from None
+        if text("place_en"):
+            item["place_en"] = text("place_en")
     item["desc"] = text("desc")
+    if text("desc_en"):
+        item["desc_en"] = text("desc_en")
     return item
 
 
