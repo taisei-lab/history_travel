@@ -339,7 +339,8 @@ function v1(){
  const tw1=s=>tw(s,14)+64;
  const lane=arr=>{const ends=[];arr.sort((p,q)=>p.l-q.l);for(const o of arr){let i=ends.findIndex(e=>e<o.l-8);if(i<0){i=ends.length;ends.push(0)}ends[i]=o.rr;o.ln=i}return ends.length};
  const evs=L.filter(o=>!o.p).map(o=>({o,l:x(o.y)-10,rr:x(o.y)-10+tw1(nm(o))}));
- const ps=L.filter(o=>o.p).map(o=>({o,l:x(o.y),rr:Math.max(x(o.y2),x(o.y)+tw1(nm(o)))}));
+ // 文明より前に生まれた人物は、帯を年表の左端から描く（名前が年表の外に出ないように）
+ const ps=L.filter(o=>o.p).map(o=>{const l=Math.max(4,x(o.y));return{o,l,rr:Math.max(x(o.y2),l+tw1(nm(o)))}});
  const nt=lane(evs),np=lane(ps);
  const ax=30+nt*30+14,H=ax+26+28+np*30+16;
  const pxy=(W-40)/span,step=[10,25,50,100,200,250,500,1000,2000].find(s=>s*pxy>=80)||5000;
