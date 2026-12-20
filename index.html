@@ -257,7 +257,9 @@ function v0(){
  const lo=a-(o.p?0:25),hi=b+(o.p?0:25);
  const con=I.filter(x=>x.c!==o.c&&(()=>{const[p,q]=rng(x);return q>=lo&&p<=hi})())
   .sort((x,z)=>dist(x,(a+b)/2)-dist(z,(a+b)/2));
- const span=c.e-c.s||1,ml=Math.max(0,(a-c.s)/span*100),mw=Math.max(0,(Math.min(b,c.e)-a)/span*100);
+ // 文明の期間の外にはみ出す部分（建国前に生まれた人物など）は切り落として、バーの中に収める
+ const span=c.e-c.s||1,cl=y=>Math.max(c.s,Math.min(c.e,y)),aa=cl(a),bb=cl(b);
+ const ml=(aa-c.s)/span*100,mw=Math.max(0,bb-aa)/span*100;
  // 同時代の項目を地域ごとにまとめて表示する（人物と出来事は別ブロック）
  const block=(title,list,none)=>{
   const groups=RG.map(r=>({r,l:list.filter(x=>x.r===r.id).slice(0,6)})).filter(g=>g.l.length);
@@ -426,9 +428,11 @@ function draw3(){
   yy+=h+14;
  }
  let ax='';
- for(let t=Math.ceil(A3/step)*step;t<=B3;t+=step){const tt=t===0?1:t;ax+=`<line x1="${x(tt)}" x2="${x(tt)}" y1="${T-4}" y2="${yy}" stroke="currentColor" opacity=".12"/><text x="${x(tt)}" y="${T-12}" font-size="12" text-anchor="middle" fill="currentColor" opacity=".7">${fy(tt)}</text>`}
- const cur=`<g id="cur3"><line y1="${T-4}" y2="${yy}" stroke="var(--acc)" stroke-width="2"/><rect y="2" width="68" height="20" rx="4" fill="var(--acc)"/><text y="16" font-size="12" text-anchor="middle" fill="var(--bg)" font-weight="700"></text></g>`;
- const H=yy+6;
+ for(let t=Math.ceil(A3/step)*step;t<=B3;t+=step){const tt=t===0?1:t;ax+=`<line x1="${x(tt)}" x2="${x(tt)}" y1="${T-4}" y2="${yy}" stroke="currentColor" opacity=".12"/><text x="${x(tt)}" y="${T-12}" font-size="12" text-anchor="middle" fill="currentColor" opacity=".7">${fy(tt)}</text><text x="${x(tt)}" y="${yy+18}" font-size="12" text-anchor="middle" fill="currentColor" opacity=".7">${fy(tt)}</text>`}
+ // カーソルの年の札は上と下の両方に出す（下へスクロールしても年がわかるように）
+ const tag=y=>`<rect y="${y}" width="68" height="20" rx="4" fill="var(--acc)"/><text y="${y+14}" font-size="12" text-anchor="middle" fill="var(--bg)" font-weight="700"></text>`;
+ const cur=`<g id="cur3"><line y1="${T-4}" y2="${yy+4}" stroke="var(--acc)" stroke-width="2"/>${tag(2)}${tag(yy+4)}</g>`;
+ const H=yy+28;
  svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
  svg.style.color=ink;
  svg.innerHTML=ax+g+cur;
@@ -444,8 +448,8 @@ function place3(follow){
  const svg=$('#hm'),box=$('#hm3');if(!svg)return;
  const cx=x3(svg,S.year),g=$('#cur3');
  g.querySelector('line').setAttribute('x1',cx);g.querySelector('line').setAttribute('x2',cx);
- g.querySelector('rect').setAttribute('x',cx-34);
- const t=g.querySelector('text');t.setAttribute('x',cx);t.textContent=fy(S.year);
+ g.querySelectorAll('rect').forEach(r=>r.setAttribute('x',cx-34));
+ g.querySelectorAll('text').forEach(t=>{t.setAttribute('x',cx);t.textContent=fy(S.year)});
  if(follow){
   const m=drag?0:60; // 図をドラッグ中は余白なし（図の外までドラッグするとその分流れる）
   if(cx<box.scrollLeft+m)box.scrollLeft=cx-m;
