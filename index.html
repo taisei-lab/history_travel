@@ -130,7 +130,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding-
  #ctl .steps{grid-column:1/-1;order:4;justify-content:flex-start}
 }
 @media(max-width:560px){#ctl .kh{display:none}#ctl .sr{grid-column:1/-1;order:2}.map{grid-template-columns:minmax(0,1fr);grid-template-areas:"eu" "or" "af" "st" "sa" "ea" "jp" "am"}nav#dims button{padding:8px 10px 10px}nav#dims button span{display:none}}
-@media(prefers-reduced-motion:no-preference){#stage>*{animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:scale(.985)}}}
+@media(prefers-reduced-motion:no-preference){#stage.anim>*{animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:scale(.985)}}}
 </style>
 </head>
 <body>
@@ -212,6 +212,15 @@ let S;
 const def={dim:0,focus:'rome',year:-100,sel:'rome:カエサル',range:'focus',win:50};
 const save=()=>{try{localStorage.setItem('histdim.v1',JSON.stringify(S))}catch(e){}};
 
+// 3次元の表示中の範囲（窓）。年が窓の外に出たら、幅を保ったまま横に流す
+function view3(){
+ if(!Array.isArray(S.v3)||S.v3.length!==2)S.v3=rangeYears();
+ let[a,b]=S.v3;const sp=b-a,y=S.year,m=drag?0:sp*.08; // 図をドラッグ中は余白なし
+ if(y<a+m){a=y-m;b=a+sp}else if(y>b-m){b=y+m;a=b-sp}
+ if(a<-3100){a=-3100;b=a+sp}if(b>2050){b=2050;a=b-sp}
+ return S.v3=[a,b];
+}
+// 範囲ボタンのプリセット
 function rangeYears(){
  if(S.range==='all')return[-3000,2000];
  if(S.range==='anc')return[-1000,600];
@@ -293,7 +302,7 @@ function v1(){
  const tks=[];for(let t=Math.ceil(a/step)*step;t<=b;t+=step)tks.push(t===0?1:t);
  const cx=x(S.year);
  return `<div class="civhd"><h2>${esc(c.n)}</h2><p>${fcs(c)} 〜 ${fce(c)} ・ ${RGm[c.r].n} ・ 約${c.e-c.s}年</p></div>
- <div class="tls" id="tls"><div class="tl" id="tl" style="width:${W}px;height:${H}px" data-a="${a}" data-sp="${span}" data-w="${W}">
+ <div class="tls" id="tls"><div class="tl" id="tl" style="width:${W}px;height:${H}px" data-c="${c.id}" data-a="${a}" data-sp="${span}" data-w="${W}">
   ${tks.map(t=>`<div class="gl" style="left:${x(t)}px"></div>`).join('')}
   <div class="ax" style="top:${ax}px"></div>
   ${(c.eras.length?c.eras:[[c.s,c.e,c.n]]).map(e=>`<div class="era" style="top:${ax}px;left:${x(e[0])}px;width:${x(e[1])-x(e[0])}px;background:${RGm[c.r].c}">${esc(e[2])}</div>`).join('')}
@@ -390,8 +399,9 @@ function v3(){
 function draw3(){
  const svg=$('#hm');if(!svg)return;
  if(!rows3)layout3();
+ const [a,b]=view3();
  const W=Math.max(svg.parentNode.clientWidth-2,720),L=112,R=14,T=34,RH=26;
- const [a,b]=rangeYears(),x=y=>L+(y-a)/(b-a)*(W-L-R);
+ const x=y=>L+(y-a)/(b-a)*(W-L-R);
  const pxy=(W-L-R)/(b-a),step=[10,25,50,100,200,250,500,1000].find(s=>s*pxy>=70)||1000;
  let g='',yy=T+6;
  const ink=getComputedStyle(document.body).color;
@@ -424,6 +434,16 @@ function draw3(){
   <button class="btn" data-go="1">この文明の流れを見る（1次元）</button><button class="btn" data-go="2">${fy(S.year)}の世界を見る（2次元）</button>`;
 }
 
+// 1次元：年表の中のカーソル位置（px）
+const curX1=tl=>Math.max(0,Math.min(+tl.dataset.w,20+(S.year-+tl.dataset.a)/+tl.dataset.sp*(+tl.dataset.w-40)));
+// カーソルと年ラベルだけ動かし、見える範囲から出たときだけ最小限スクロールする
+function moveCur1(tl){
+ const cx=curX1(tl),cur=tl.querySelector('.cur'),sc=$('#tls'),m=60;
+ cur.style.left=cx+'px';cur.querySelector('b').textContent=fy(S.year);
+ if(cx<sc.scrollLeft+m)sc.scrollLeft=cx-m;
+ else if(cx>sc.scrollLeft+sc.clientWidth-m)sc.scrollLeft=cx-sc.clientWidth+m;
+}
+
 // ===== 描画 =====
 function ctl(){
  for(let d=0;d<4;d++)$('#d'+d).setAttribute('aria-pressed',S.dim===d);
@@ -434,6 +454,10 @@ function render(full){
  ctl();save();
  const st=$('#stage');
  if(S.dim===3&&$('#hm')&&!full){draw3();return}
+ // 1次元で文明が同じなら、作り直さずにカーソルだけ動かす
+ const tl0=$('#tl');
+ if(S.dim===1&&!full&&tl0&&tl0.dataset.c===S.focus){moveCur1(tl0);return}
+ st.classList.toggle('anim',!!full); // フェードインは次元を切り替えたときだけ
  st.innerHTML=[v0,v1,v2,v3][S.dim]();
  if(S.dim===3)draw3();
  if(S.dim===2)drawMap();
@@ -502,7 +526,7 @@ $('#stage').addEventListener('click',e=>{
  const k=e.target.closest('[data-k]');if(k){select(k.dataset.k);return}
  const c=e.target.closest('button[data-c],#wmap [data-c]');if(c){S.focus=c.dataset.c;S.dim=1;render(true);return}
  const w=e.target.closest('[data-w]');if(w&&w.tagName==='BUTTON'){S.win=+w.dataset.w;render(true);return}
- const r=e.target.closest('[data-rg]');if(r){S.range=r.dataset.rg;render(true);return}
+ const r=e.target.closest('[data-rg]');if(r){S.range=r.dataset.rg;S.v3=null;render(true);return}
  const g=e.target.closest('[data-go]');if(g){setDim(+g.dataset.go);return}
  const tl=e.target.closest('#tl');
  if(tl){const bx=tl.getBoundingClientRect(),px=e.clientX-bx.left;setYear(+tl.dataset.a+(px-20)/(+tl.dataset.w-40)*+tl.dataset.sp)}
