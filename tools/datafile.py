@@ -47,6 +47,7 @@ def dumps(data):
         '{\n "regions": [\n' + _lines(data["regions"]) +
         '\n ],\n "civs": [\n' + _lines(data["civs"]) +
         '\n ],\n "items": [\n' + _lines([_ordered(o) for o in items]) +
+        ('\n ],\n "links": [\n' + _lines(data["links"]) if data.get("links") else "") +
         '\n ]\n}\n'
     )
 
@@ -186,13 +187,48 @@ def validate(data):
 
     if unsorted:
         warnings.append("items が年順に並んでいません（check_data.py --fix で並べ替えられます）")
+    _check_links(data, seen, errors, warnings)
     _check_english(data, warnings)
     return errors, warnings
 
 
+# つながりの種類（cause: きっかけ、influence: 影響、related: 関わり）
+LINK_TYPES = ("cause", "influence", "related")
+
+
+def _check_links(data, item_keys, errors, warnings):
+    """つながり links を調べる。from / to は「文明ID:名前」で項目を指す。"""
+    links = data.get("links", [])
+    if not isinstance(links, list):
+        errors.append("links は配列で書いてください")
+        return
+    keys = {f"{c}:{n}" for c, n in item_keys}
+    pairs = set()
+    for n, l in enumerate(links, 1):
+        label = f"つながり{n}（{l.get('from', '?')} → {l.get('to', '?')}）"
+        for k in ("from", "to"):
+            if l.get(k) not in keys:
+                errors.append(f"{label}: {k} の \"{l.get(k)}\" という項目がありません（「文明ID:名前」で書きます）")
+        if l.get("from") == l.get("to"):
+            errors.append(f"{label}: from と to が同じです")
+        if l.get("type") not in LINK_TYPES:
+            errors.append(f"{label}: type は {' / '.join(LINK_TYPES)} のどれかです（今は \"{l.get('type')}\"）")
+        if not l.get("note"):
+            errors.append(f"{label}: 説明 note がありません")
+        pair = (l.get("from"), l.get("to"))
+        if pair in pairs:
+            errors.append(f"{label}: 同じつながりがすでにあります")
+        pairs.add(pair)
+        src = l.get("src")
+        if not src:
+            warnings.append(f"{label}: 出典 src がありません（画面では「出典未確認」と出ます）")
+        elif not all(isinstance(s, dict) and s.get("title") and str(s.get("url", "")).startswith("https://") for s in src):
+            errors.append(f"{label}: 出典は {{\"title\": 記事名, \"url\": \"https://…\"}} の形で書いてください")
+
+
 def _check_english(data, warnings):
     """英語表示用の欄（name_en など）が欠けているものを、種類ごとにまとめて注意として出す。"""
-    lack = {"地域": [], "文明": [], "時代名": [], "都": [], "項目の名前": [], "項目の説明": [], "項目の場所": []}
+    lack = {"地域": [], "文明": [], "時代名": [], "都": [], "項目の名前": [], "項目の説明": [], "項目の場所": [], "つながりの説明": []}
     for r in data["regions"]:
         if not r.get("name_en"):
             lack["地域"].append(r.get("name", "?"))
@@ -213,6 +249,9 @@ def _check_english(data, warnings):
             lack["項目の説明"].append(name)
         if o.get("place") and not o.get("place_en"):
             lack["項目の場所"].append(name)
+    for l in data.get("links") or []:
+        if l.get("note") and not l.get("note_en"):
+            lack["つながりの説明"].append(f"{l.get('from')} → {l.get('to')}")
     for kind, names in lack.items():
         if names:
             more = f" ほか{len(names) - 5}件" if len(names) > 5 else ""

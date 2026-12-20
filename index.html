@@ -81,6 +81,14 @@ html[lang=en] .it.p::before{content:"Person · "}
 .nav0{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
 .nav0 .btn{text-align:left;white-space:normal;line-height:1.3}
 .nav0 .btn:last-child{text-align:right}
+.cn{margin-top:24px;border-top:1px solid var(--line);padding-top:18px}
+.cn h4{font-size:13px;color:var(--mut);font-weight:700;margin:12px 0 6px}
+.lk{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px 10px;margin-bottom:8px}
+.lk .ty{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--acc);border-radius:999px;padding:1px 10px;margin:2px 0 2px 8px}
+.lk .ty.influence{background:var(--band)}.lk .ty.related{background:var(--mut)}
+.lk p{margin:4px 8px 0;font-size:14px;line-height:1.55}
+.lk .src{font-size:12px;color:var(--mut)}
+.lk .src a{color:var(--acc)}
 .rgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 .rg{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
 .rg>header,.tile>header{color:#fff;padding:8px 12px;font-weight:700;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
@@ -180,7 +188,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding-
 <script>
 {
 // ===== データ（data.json から読み込む） =====
-let RG=[],RGm={},CVL=[],CV={},I=[],IK={},LAND=null;
+let RG=[],RGm={},CVL=[],CV={},I=[],IK={},LK=[],LAND=null;
 const byC=c=>I.filter(o=>o.c===c);
 async function load(){
  const [res,mres]=await Promise.all([fetch('data.json',{cache:'no-cache'}),fetch('maps/land-110m.json').catch(()=>null)]);
@@ -196,6 +204,8 @@ async function load(){
  I.forEach(o=>{o.k=o.c+':'+o.t;o.r=CV[o.c].r});
  I.sort((x,z)=>x.y-z.y);
  IK=Object.fromEntries(I.map(o=>[o.k,o]));
+ // 出来事のつながり（両端の項目が見つかるものだけ）
+ LK=(D.links||[]).filter(l=>IK[l.from]&&IK[l.to]).map(l=>({f:IK[l.from],t:IK[l.to],ty:l.type,n:l.note,ne:l.note_en,src:l.src||[]}));
 }
 
 // ===== 補助 =====
@@ -220,7 +230,8 @@ const TX={
   mapErr:'世界地図を読み込めませんでした（インターネット接続か、maps/land-110m.json を確認してください）。',paren:s=>`（${s}）`,cap:'都：',
   rangeL:'表示する範囲',ranges:{focus:'この文明の周辺',all:'全史',anc:'古代',med:'中世',mod:'近世・近代'},hmL:'地域ごとの文明の年表',
   stIn:(y,e)=>`${y}は${e||'存続中'}`,alive:(y,n)=>`${y}に並び立つ文明 ${n}`,go1:'この文明の流れを見る（1次元）',go2:y=>`${y}の世界を見る（2次元）`,
-  none:'見つかりません',cols:['年','地域','文明','種類','名前','説明'],
+  none:'見つかりません',cn:'つながり',cnB:'この前',cnA:'この後',src:'出典：',noSrc:'出典未確認',ty:{cause:'きっかけ',influence:'影響',related:'関わり'},
+ cols:['年','地域','文明','種類','名前','説明'],
   lead:['点 ― ひとりの人物、ひとつの出来事。同じころ世界のどこで、だれが何をしていたかへつながります。',
    '線 ― いま見ている文明の始まりから終わりまで。点が時の流れの上に並びます。項目を押すと0次元へ。',
    '面 ― 選んだ年で世界を輪切りに。同じ時代の各地の文明と出来事が見えます。',
@@ -236,7 +247,8 @@ const TX={
   mapErr:'Could not load the world map (check your internet connection or maps/land-110m.json).',paren:s=>` (${s})`,cap:'Capital: ',
   rangeL:'Show',ranges:{focus:'Around this civilization',all:'All of history',anc:'Ancient',med:'Medieval',mod:'Early modern & modern'},hmL:'Timeline of civilizations by region',
   stIn:(y,e)=>`${y}: ${e||'in existence'}`,alive:(y,n)=>`${n} civilizations side by side in ${y}`,go1:'See the flow of this civilization (1D)',go2:y=>`See the world in ${y} (2D)`,
-  none:'No results',cols:['Year','Region','Civilization','Type','Name','Description'],
+  none:'No results',cn:'Connections',cnB:'Before',cnA:'After',src:'Source: ',noSrc:'Source not yet checked',ty:{cause:'Led to',influence:'Influence',related:'Connection'},
+ cols:['Year','Region','Civilization','Type','Name','Description'],
   lead:['Point — one person, one event. See who was doing what, and where in the world, at the same time.',
    'Line — the civilization you are viewing, from beginning to end. The points line up on the flow of time. Click an entry to go to 0D.',
    'Plane — a slice of the world at the chosen year. See the civilizations and events of every region in the same era.',
@@ -320,12 +332,21 @@ function v0(){
     ${prev?`<button class="btn" data-k="${esc(prev.k)}">← ${esc(nm(prev))}<br><small>${fyi(prev)}</small></button>`:'<span></span>'}
     ${next?`<button class="btn" data-k="${esc(next.k)}">${esc(nm(next))} →<br><small>${fyi(next)}</small></button>`:'<span></span>'}
    </div>
+   ${conn(o)}
   </article>
   <section class="split">
    ${block(t('samP'),con.filter(x=>x.p),t('noneP'))}
    ${block(t('samE'),con.filter(x=>!x.p),t('noneE'))}
   </section>
  </div>`;
+}
+// 0次元の「つながり」欄。この前（この項目へ向かう）と、この後（この項目から出る）
+function conn(o){
+ const row=(l,x)=>`<div class="lk"><span class="ty ${esc(l.ty)}">${esc((t('ty')[l.ty])||l.ty)}</span>${itemBtn(x)}<p>${esc((EN()&&l.ne)||l.n)}</p>
+  <p class="src">${l.src.length?t('src')+l.src.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join(EN()?', ':'、'):t('noSrc')}</p></div>`;
+ const B=LK.filter(l=>l.t===o),A=LK.filter(l=>l.f===o);
+ if(!B.length&&!A.length)return'';
+ return `<section class="cn" aria-label="${t('cn')}"><h3>${t('cn')}</h3>${B.length?`<h4>${t('cnB')}</h4>${B.map(l=>row(l,l.f)).join('')}`:''}${A.length?`<h4>${t('cnA')}</h4>${A.map(l=>row(l,l.t)).join('')}`:''}</section>`;
 }
 const itemBtn=x=>`<button class="it${x.p?' p':''}" data-k="${esc(x.k)}">${esc(nm(x))}<small>${fyr(x)}${t('sep')}${esc(nm(CV[x.c]))}</small></button>`;
 
