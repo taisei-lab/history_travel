@@ -42,7 +42,12 @@ nav#dims button:hover{opacity:1}
 #ctl .steps{justify-content:flex-end}
 #fc{font-size:14px;color:var(--mut);white-space:nowrap;line-height:1.3}
 #yl{font:800 clamp(28px,4vw,40px)/1 "Shippori Mincho B1",serif;min-width:5.2em;white-space:nowrap}
-input[type=range]{width:100%;accent-color:var(--band);min-height:44px}
+input[type=range]{width:100%;accent-color:var(--band);min-height:44px;margin:0;display:block}
+.yt{position:relative;height:28px}
+.yt i{position:absolute;top:0;width:1px;height:6px;background:var(--mut)}
+.yt span{position:absolute;top:8px;transform:translateX(-50%);font-size:12px;color:var(--mut);white-space:nowrap}
+.yt span.s{transform:none;margin-left:-8px}.yt span.e{transform:translateX(-100%);margin-left:8px}
+.yt .yb{position:absolute;top:0;height:6px;border-radius:3px;opacity:.5}
 .steps{display:flex;gap:6px;flex-wrap:wrap}
 .btn{min-height:44px;padding:6px 12px;border:1px solid var(--line);background:var(--card);border-radius:8px;font-size:14px;white-space:nowrap}
 .btn:hover{border-color:var(--ink)}
@@ -116,7 +121,9 @@ h3{font:700 20px/1.3 "Shippori Mincho B1",serif;margin:0 0 10px}
 .tile .body{padding:2px 4px 8px}
 .more{font-size:13px;color:var(--mut);padding:0 8px}
 /* 3D */
-.hm{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-top:4px}
+.hm{display:flex;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);margin-top:4px}
+.hml{flex:none;display:block;border-right:1px solid var(--line)}
+.hm3{flex:1;min-width:0;overflow-x:auto}
 #hm{display:block;touch-action:pan-y;cursor:crosshair;user-select:none}
 #hm text{font-family:"Zen Kaku Gothic New",sans-serif}
 .strip{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:14px;padding:14px 16px;background:var(--soft);border-radius:14px}
@@ -129,7 +136,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding-
  #ctl .wrap{grid-template-columns:auto minmax(0,1fr)}
  #ctl .steps{grid-column:1/-1;order:4;justify-content:flex-start}
 }
-@media(max-width:560px){#ctl .kh{display:none}#ctl .sr{grid-column:1/-1;order:2}.map{grid-template-columns:minmax(0,1fr);grid-template-areas:"eu" "or" "af" "st" "sa" "ea" "jp" "am"}nav#dims button{padding:8px 10px 10px}nav#dims button span{display:none}}
+@media(max-width:560px){.yt span.h{display:none}#ctl .kh{display:none}#ctl .sr{grid-column:1/-1;order:2}.map{grid-template-columns:minmax(0,1fr);grid-template-areas:"eu" "or" "af" "st" "sa" "ea" "jp" "am"}nav#dims button{padding:8px 10px 10px}nav#dims button span{display:none}}
 @media(prefers-reduced-motion:no-preference){#stage.anim>*{animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:scale(.985)}}}
 </style>
 </head>
@@ -149,7 +156,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding-
  <div class="wrap">
   <div class="now"><div id="fc"></div><div id="yl" aria-live="polite">前44年</div></div>
   <div class="sr"><label for="q">さがす</label><input id="q" type="search" placeholder="人物・出来事・文明を検索（/ キー）" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="qs" aria-autocomplete="list"><ul id="qs" role="listbox" aria-label="検索結果" hidden></ul></div>
-  <div class="sl"><label for="yr">年をうごかす<span class="kh">（← → キーで10年、Shift を押しながらで100年）</span></label><input id="yr" type="range" min="-3000" max="2000" step="1" value="-44"></div>
+  <div class="sl"><label for="yr">年をうごかす<span class="kh">（← → キーで10年、Shift を押しながらで100年）</span></label><input id="yr" type="range" min="-3000" max="2000" step="1" value="-44"><div class="yt" id="yt" aria-hidden="true"></div></div>
   <div class="steps">
    <button class="btn" id="pv" title="いまの文明の前の出来事へ">← 前の出来事</button>
    <button class="btn" id="m100">−100年</button>
@@ -212,17 +219,11 @@ let S;
 const def={dim:0,focus:'rome',year:-100,sel:'rome:カエサル',range:'focus',win:50};
 const save=()=>{try{localStorage.setItem('histdim.v1',JSON.stringify(S))}catch(e){}};
 
-// 3次元の表示中の範囲（窓）。年が窓の外に出たら、幅を保ったまま横に流す
-function view3(){
- if(!Array.isArray(S.v3)||S.v3.length!==2)S.v3=rangeYears();
- let[a,b]=S.v3;const sp=b-a,y=S.year,m=drag?0:sp*.08; // 図をドラッグ中は余白なし
- if(y<a+m){a=y-m;b=a+sp}else if(y>b-m){b=y+m;a=b-sp}
- if(a<-3100){a=-3100;b=a+sp}if(b>2050){b=2050;a=b-sp}
- return S.v3=[a,b];
-}
-// 範囲ボタンのプリセット
+// 3次元の年表全体の範囲
+const A3=-3100,B3=2050;
+// 範囲ボタンのプリセット（見える範囲の始まりと終わり）
 function rangeYears(){
- if(S.range==='all')return[-3000,2000];
+ if(S.range==='all')return[A3,B3];
  if(S.range==='anc')return[-1000,600];
  if(S.range==='med')return[400,1500];
  if(S.range==='mod')return[1400,2000];
@@ -393,27 +394,30 @@ function layout3(){
 }
 function v3(){
  return `<div class="win"><span>表示する範囲</span>${Object.entries(RANGES).map(([k,v])=>`<button class="btn" data-rg="${k}" aria-pressed="${S.range===k}">${v}</button>`).join('')}</div>
- <div class="hm"><svg id="hm" role="img" aria-label="地域ごとの文明の年表"></svg></div>
+ <div class="hm"><svg id="hml" class="hml" aria-hidden="true"></svg><div class="hm3" id="hm3"><svg id="hm" role="img" aria-label="地域ごとの文明の年表"></svg></div></div>
  <div class="strip" id="strip"></div>`;
 }
+// 3次元の年表を作る。全体（A3〜B3）を描き、見える範囲 S.v3 の始まりまでスクロールする
 function draw3(){
- const svg=$('#hm');if(!svg)return;
+ const svg=$('#hm'),box=$('#hm3'),lb=$('#hml');if(!svg)return;
  if(!rows3)layout3();
- const [a,b]=view3();
- const W=Math.max(svg.parentNode.clientWidth-2,720),L=112,R=14,T=34,RH=26;
- const x=y=>L+(y-a)/(b-a)*(W-L-R);
- const pxy=(W-L-R)/(b-a),step=[10,25,50,100,200,250,500,1000].find(s=>s*pxy>=70)||1000;
- let g='',yy=T+6;
+ if(!Array.isArray(S.v3)||S.v3.length!==2)S.v3=rangeYears();
+ const VW=Math.max(box.clientWidth,320),pad=14,T=34,RH=26,LW=132;
+ const [va,vb]=S.v3;
+ const ppy=Math.min((VW-pad*2)/Math.max(50,vb-va),16000/(B3-A3)); // 1年あたりの px
+ const W=Math.max(VW,Math.round((B3-A3)*ppy+pad*2)),x=y=>pad+(y-A3)*ppy;
+ const step=[10,25,50,100,200,250,500,1000].find(s=>s*ppy>=70)||1000;
  const ink=getComputedStyle(document.body).color;
+ let g='',lg='',yy=T+6;
  for(const{r,cs,n}of rows3){
   const h=n*RH;
   g+=`<rect x="0" y="${yy-4}" width="${W}" height="${h+8}" fill="${r.c}" opacity=".07"/>`;
-  g+=`<text x="10" y="${yy+h/2+5}" font-size="13" font-weight="700" fill="${r.c}">${r.n}</text>`;
+  lg+=`<rect x="0" y="${yy-4}" width="${LW}" height="${h+8}" fill="${r.c}" opacity=".07"/><text x="10" y="${yy+h/2+5}" font-size="13" font-weight="700" fill="${r.c}">${r.n}</text>`;
   for(const c of cs){
-   if(c.e<a||c.s>b)continue;
-   const x1=Math.max(x(c.s),L),x2=Math.min(x(c.e),W-R),wd=Math.max(2,x2-x1),y0=yy+c.row*RH,f=c.id===S.focus;
+   if(c.e<A3||c.s>B3)continue;
+   const x1=x(Math.max(c.s,A3)),x2=x(Math.min(c.e,B3)),wd=Math.max(2,x2-x1),y0=yy+c.row*RH,f=c.id===S.focus;
    g+=`<g data-c="${c.id}" style="cursor:pointer"><title>${esc(c.n)}（${fc(c)}）</title><rect data-c="${c.id}" x="${x1}" y="${y0+2}" width="${wd}" height="${RH-6}" rx="5" fill="${r.c}" ${f?`stroke="${ink}" stroke-width="2.5"`:'opacity=".88"'}/>`;
-   for(const o of byC(c.id))if(!o.p&&o.y>=a&&o.y<=b)g+=`<rect data-c="${c.id}" x="${x(o.y)-1}" y="${y0+RH-8}" width="2" height="4" fill="#fff" opacity=".85"/>`;
+   for(const o of byC(c.id))if(!o.p&&o.y>=A3&&o.y<=B3)g+=`<rect data-c="${c.id}" x="${x(o.y)-1}" y="${y0+RH-8}" width="2" height="4" fill="#fff" opacity=".85"/>`;
    const lw=[...c.n].length*13+10;
    if(wd>lw)g+=`<text data-c="${c.id}" x="${x1+6}" y="${y0+RH/2+4}" font-size="13" fill="#fff" font-weight="${f?700:500}">${esc(c.n)}</text>`;
    else if(f)g+=`<text x="${x2+6}" y="${y0+RH/2+4}" font-size="13" fill="currentColor" font-weight="700">${esc(c.n)}</text>`;
@@ -422,16 +426,40 @@ function draw3(){
   yy+=h+14;
  }
  let ax='';
- for(let t=Math.ceil(a/step)*step;t<=b;t+=step){const tt=t===0?1:t;ax+=`<line x1="${x(tt)}" x2="${x(tt)}" y1="${T-4}" y2="${yy}" stroke="currentColor" opacity=".12"/><text x="${x(tt)}" y="${T-12}" font-size="12" text-anchor="middle" fill="currentColor" opacity=".7">${fy(tt)}</text>`}
- const cx=x(Math.max(a,Math.min(b,S.year))),acc=getComputedStyle($('#yl')).getPropertyValue('--acc')||'#1f4fa8';
- const cur=`<line x1="${cx}" x2="${cx}" y1="${T-4}" y2="${yy}" stroke="var(--acc)" stroke-width="2"/><rect x="${cx-34}" y="2" width="68" height="20" rx="4" fill="var(--acc)"/><text x="${cx}" y="16" font-size="12" text-anchor="middle" fill="var(--bg)" font-weight="700">${fy(S.year)}</text>`;
- svg.setAttribute('width',W);svg.setAttribute('height',yy+6);svg.setAttribute('viewBox',`0 0 ${W} ${yy+6}`);
+ for(let t=Math.ceil(A3/step)*step;t<=B3;t+=step){const tt=t===0?1:t;ax+=`<line x1="${x(tt)}" x2="${x(tt)}" y1="${T-4}" y2="${yy}" stroke="currentColor" opacity=".12"/><text x="${x(tt)}" y="${T-12}" font-size="12" text-anchor="middle" fill="currentColor" opacity=".7">${fy(tt)}</text>`}
+ const cur=`<g id="cur3"><line y1="${T-4}" y2="${yy}" stroke="var(--acc)" stroke-width="2"/><rect y="2" width="68" height="20" rx="4" fill="var(--acc)"/><text y="16" font-size="12" text-anchor="middle" fill="var(--bg)" font-weight="700"></text></g>`;
+ const H=yy+6;
+ svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
  svg.style.color=ink;
  svg.innerHTML=ax+g+cur;
- svg.dataset.l=L;svg.dataset.r=R;svg.dataset.a=a;svg.dataset.b=b;
+ Object.assign(svg.dataset,{ppy,pad,f:S.focus});
+ lb.setAttribute('width',LW);lb.setAttribute('height',H);lb.setAttribute('viewBox',`0 0 ${LW} ${H}`);lb.innerHTML=lg;
+ box.scrollLeft=x(va)-pad;
+ place3(false);
+}
+// 年→年表上の x（px）
+const x3=(svg,y)=>+svg.dataset.pad+(Math.max(A3,Math.min(B3,y))-A3)*+svg.dataset.ppy;
+// カーソルと下の帯だけ更新する。follow=true なら、カーソルが見える範囲から出たときだけ最小限スクロール
+function place3(follow){
+ const svg=$('#hm'),box=$('#hm3');if(!svg)return;
+ const cx=x3(svg,S.year),g=$('#cur3');
+ g.querySelector('line').setAttribute('x1',cx);g.querySelector('line').setAttribute('x2',cx);
+ g.querySelector('rect').setAttribute('x',cx-34);
+ const t=g.querySelector('text');t.setAttribute('x',cx);t.textContent=fy(S.year);
+ if(follow){
+  const m=drag?0:60; // 図をドラッグ中は余白なし（図の外までドラッグするとその分流れる）
+  if(cx<box.scrollLeft+m)box.scrollLeft=cx-m;
+  else if(cx>box.scrollLeft+box.clientWidth-m)box.scrollLeft=cx-box.clientWidth+m;
+ }
  const st=$('#strip'),c=CV[S.focus],alive=CVL.filter(v=>v.s<=S.year&&v.e>=S.year).length;
  st.innerHTML=`<span class="dot" style="background:${RGm[c.r].c}"></span><b>${esc(c.n)}</b><span>${fc(c)}${S.year>=c.s&&S.year<=c.e?' ・ '+fy(S.year)+'は'+(eraAt(c,S.year)?esc(eraAt(c,S.year)):'存続中'):''} ・ ${fy(S.year)}に並び立つ文明 ${alive}</span>
   <button class="btn" data-go="1">この文明の流れを見る（1次元）</button><button class="btn" data-go="2">${fy(S.year)}の世界を見る（2次元）</button>`;
+}
+// 自分でスクロールしたら、見えている範囲を覚えておく（年は変えない）
+function scrolled3(){
+ const svg=$('#hm'),box=$('#hm3');if(!svg||!S)return;
+ const ppy=+svg.dataset.ppy,va=A3+box.scrollLeft/ppy;
+ S.v3=[va,va+(box.clientWidth-2*+svg.dataset.pad)/ppy];save();
 }
 
 // 1次元：年表の中のカーソル位置（px）
@@ -449,17 +477,29 @@ function ctl(){
  for(let d=0;d<4;d++)$('#d'+d).setAttribute('aria-pressed',S.dim===d);
  $('#yr').value=S.year;$('#yl').textContent=fy(S.year);$('#fc').innerHTML=`<span class="dot" style="background:${RGm[CV[S.focus].r].c}"></span>${esc(CV[S.focus].n)}`;
  $('#lead').innerHTML=`<b>${S.dim}次元</b>${LEAD[S.dim]}`;
+ // スライダーの下に、いま見ている文明の期間を帯で示す
+ const c=CV[S.focus],yb=$('#yt .yb'),p=y=>(Math.max(-3000,Math.min(2000,y))+3000)/5000;
+ if(yb){yb.style.left=`calc(8px + (100% - 16px) * ${p(c.s)})`;yb.style.width=`calc((100% - 16px) * ${p(c.e)-p(c.s)})`;yb.style.background=RGm[c.r].c;yb.title=`${c.n}（${fc(c)}）`}
+}
+// 年スライダーの目盛り（500年ごと。スマホ幅では1000年ごとのラベルだけ）
+function ticks(){
+ let s='<b class="yb"></b>';
+ for(let t=-3000;t<=2000;t+=500){
+  const l=`calc(8px + (100% - 16px) * ${(t+3000)/5000})`;
+  s+=`<i style="left:${l}"></i><span class="${t%1000?'h':''}${t===-3000?' s':t===2000?' e':''}" style="left:${l}">${t===0?'1年':fy(t)}</span>`;
+ }
+ $('#yt').innerHTML=s;
 }
 function render(full){
  ctl();save();
  const st=$('#stage');
- if(S.dim===3&&$('#hm')&&!full){draw3();return}
+ if(S.dim===3&&$('#hm')&&!full){if($('#hm').dataset.f===S.focus)place3(true);else draw3();return}
  // 1次元で文明が同じなら、作り直さずにカーソルだけ動かす
  const tl0=$('#tl');
  if(S.dim===1&&!full&&tl0&&tl0.dataset.c===S.focus){moveCur1(tl0);return}
  st.classList.toggle('anim',!!full); // フェードインは次元を切り替えたときだけ
  st.innerHTML=[v0,v1,v2,v3][S.dim]();
- if(S.dim===3)draw3();
+ if(S.dim===3){draw3();if(!jump3)place3(true);jump3=false}
  if(S.dim===2)drawMap();
  if(S.dim===1){const sc=$('#tls'),tl=$('#tl');const cx=20+(S.year-+tl.dataset.a)/+tl.dataset.sp*(+tl.dataset.w-40);sc.scrollLeft=cx-sc.clientWidth/2}
  if(full&&S.dim===0)st.scrollIntoView&&window.scrollY>st.offsetTop&&window.scrollTo({top:st.offsetTop-120});
@@ -526,13 +566,14 @@ $('#stage').addEventListener('click',e=>{
  const k=e.target.closest('[data-k]');if(k){select(k.dataset.k);return}
  const c=e.target.closest('button[data-c],#wmap [data-c]');if(c){S.focus=c.dataset.c;S.dim=1;render(true);return}
  const w=e.target.closest('[data-w]');if(w&&w.tagName==='BUTTON'){S.win=+w.dataset.w;render(true);return}
- const r=e.target.closest('[data-rg]');if(r){S.range=r.dataset.rg;S.v3=null;render(true);return}
+ const r=e.target.closest('[data-rg]');if(r){S.range=r.dataset.rg;S.v3=null;jump3=true;render(true);return}
  const g=e.target.closest('[data-go]');if(g){setDim(+g.dataset.go);return}
  const tl=e.target.closest('#tl');
  if(tl){const bx=tl.getBoundingClientRect(),px=e.clientX-bx.left;setYear(+tl.dataset.a+(px-20)/(+tl.dataset.w-40)*+tl.dataset.sp)}
 });
-let drag=false;
-const yAt=(svg,e)=>{const bx=svg.getBoundingClientRect(),L=+svg.dataset.l,R=+svg.dataset.r,W=bx.width;return +svg.dataset.a+(e.clientX-bx.left-L)/(W-L-R)*(+svg.dataset.b-+svg.dataset.a)};
+let drag=false,jump3=false; // jump3: 範囲ボタンのときはプリセットの位置をそのまま見せる
+$('#stage').addEventListener('scroll',e=>{if(e.target.id==='hm3')scrolled3()},true);
+const yAt=(svg,e)=>A3+(e.clientX-svg.getBoundingClientRect().left-+svg.dataset.pad)/+svg.dataset.ppy;
 $('#stage').addEventListener('pointerdown',e=>{
  const svg=e.target.closest('#hm');if(!svg)return;
  const c=e.target.closest('[data-c]');if(c)S.focus=c.dataset.c;
@@ -553,6 +594,7 @@ addEventListener('claude:export',e=>e.detail.setRows('#stage',I.map(o=>({'年':f
 
 function start(d){
  $('#cnt').textContent=I.length;
+ ticks();
  let ls=null;try{ls=JSON.parse(localStorage.getItem('histdim.v1'))}catch(e){}
  S=Object.assign({},def,ls||{},d&&d.dim!=null?d:{});
  if(!CV[S.focus])S.focus='rome';
