@@ -10,7 +10,7 @@ from pathlib import Path
 DEFAULT_PATH = Path(__file__).resolve().parent.parent / "data.json"
 
 # 項目を書き出すときのキーの順番
-ITEM_KEYS = ["type", "civ", "year", "year2", "name", "approx", "approx2", "desc"]
+ITEM_KEYS = ["type", "civ", "year", "year2", "name", "approx", "approx2", "place", "lat", "lon", "desc"]
 
 
 def setup_console():
@@ -61,6 +61,21 @@ def fy(y):
     return f"前{-y}年" if y < 0 else f"{y}年"
 
 
+def _check_latlon(obj, label, errors):
+    """緯度経度がそろっていて範囲内かを調べる。"""
+    has = [k in obj for k in ("lat", "lon")]
+    if any(has) and not all(has):
+        errors.append(f"{label}: lat と lon は両方書いてください")
+        return
+    if not any(has):
+        return
+    la, lo = obj["lat"], obj["lon"]
+    if not isinstance(la, (int, float)) or not isinstance(lo, (int, float)):
+        errors.append(f"{label}: lat / lon は数値で書いてください")
+    elif not (-90 <= la <= 90 and -180 <= lo <= 180):
+        errors.append(f"{label}: 緯度は -90〜90、経度は -180〜180 です（今は {la}, {lo}）")
+
+
 def validate(data):
     """データを調べて (errors, warnings) を返す。どちらも日本語メッセージのリスト。"""
     errors, warnings = [], []
@@ -102,6 +117,22 @@ def validate(data):
         for k in ("approxStart", "approxEnd"):
             if k in c and not isinstance(c[k], bool):
                 errors.append(f"{label}: {k} は true / false で書いてください")
+        caps = c.get("capitals")
+        if not caps:
+            warnings.append(f"{label}: 都 capitals がないので、地図に表示されません")
+        else:
+            prev = None
+            for i, cap in enumerate(caps, 1):
+                cl = f"{label} の都{i}「{cap.get('name', '?')}」"
+                if not all(k in cap for k in ("from", "name", "lat", "lon")):
+                    errors.append(f"{cl}: from / name / lat / lon のどれかがありません")
+                    continue
+                _check_latlon(cap, cl, errors)
+                if prev is not None and cap["from"] <= prev:
+                    errors.append(f"{cl}: from は前の都より後の年にしてください")
+                prev = cap["from"]
+            if "from" in caps[0] and caps[0]["from"] > c["start"]:
+                errors.append(f"{label}: 最初の都の from（{fy(caps[0]['from'])}）が文明の始まりより後です")
 
     # --- 項目（出来事・人物） ---
     seen = set()
@@ -132,6 +163,9 @@ def validate(data):
                 errors.append(f"{label}: 人物には没年 year2 が必要です")
             elif o["year"] > o["year2"]:
                 errors.append(f"{label}: 生年 {fy(o['year'])} が没年 {fy(o['year2'])} より後です")
+        _check_latlon(o, label, errors)
+        if "place" in o and "lat" not in o:
+            errors.append(f"{label}: place を書いたときは lat / lon も必要です")
         key = (o["civ"], name)
         if key in seen:
             errors.append(f"{label}: 同じ文明（{o['civ']}）に同じ名前の項目がすでにあります")

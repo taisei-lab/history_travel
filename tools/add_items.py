@@ -13,6 +13,8 @@ CSV の列（1行目は見出し）:
   approx   year が推定なら 1（それ以外は空）
   approx2  year2 が推定なら 1
   desc     説明文
+  （任意）place, lat, lon  都と違う場所なら、地名と緯度・経度（例: 関ヶ原, 35.37, 136.47）。
+                          書かなければ、地図ではその年の文明の都に表示される
 """
 import argparse
 import csv
@@ -20,7 +22,7 @@ import sys
 
 import datafile
 
-COLUMNS = ["type", "civ", "year", "year2", "name", "approx", "approx2", "desc"]
+COLUMNS = ["type", "civ", "year", "year2", "name", "approx", "approx2", "desc"]  # 必須の列（place, lat, lon は任意）
 
 
 def read_csv(path):
@@ -64,6 +66,11 @@ def to_item(row, line):
         item["approx"] = True
     if flag("approx2"):
         item["approx2"] = True
+    if text("place") or text("lat") or text("lon"):
+        try:
+            item["place"], item["lat"], item["lon"] = text("place") or "（地名なし）", float(text("lat")), float(text("lon"))
+        except ValueError:
+            raise ValueError(f"{line}行目: lat / lon は数値で両方書いてください") from None
     item["desc"] = text("desc")
     return item
 
