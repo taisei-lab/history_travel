@@ -1,0 +1,163 @@
+"""data.json の読み書きと検証をまとめた共通モジュール。
+
+check_data.py と add_items.py から使う。標準ライブラリだけで動く。
+"""
+import json
+import sys
+from pathlib import Path
+
+# data.json の既定の場所（このファイルの1つ上のフォルダ）
+DEFAULT_PATH = Path(__file__).resolve().parent.parent / "data.json"
+
+# 項目を書き出すときのキーの順番
+ITEM_KEYS = ["type", "civ", "year", "year2", "name", "approx", "approx2", "desc"]
+
+
+def setup_console():
+    """Windows のコンソールでも日本語が化けないようにする。"""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8")
+        except (AttributeError, ValueError):
+            pass
+
+
+def load(path=DEFAULT_PATH):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _ordered(item):
+    """キーを ITEM_KEYS の順に並べ、知らないキーは後ろに残す。"""
+    out = {k: item[k] for k in ITEM_KEYS if k in item}
+    out.update({k: v for k, v in item.items() if k not in ITEM_KEYS})
+    return out
+
+
+def _lines(records):
+    return ",\n".join("  " + json.dumps(r, ensure_ascii=False) for r in records)
+
+
+def dumps(data):
+    """1件1行の読みやすい書式にする。items は年順に並べ替える（同じ年は元の順のまま）。"""
+    items = sorted(data["items"], key=lambda o: o["year"])
+    return (
+        '{\n "regions": [\n' + _lines(data["regions"]) +
+        '\n ],\n "civs": [\n' + _lines(data["civs"]) +
+        '\n ],\n "items": [\n' + _lines([_ordered(o) for o in items]) +
+        '\n ]\n}\n'
+    )
+
+
+def save(data, path=DEFAULT_PATH):
+    text = dumps(data)
+    json.loads(text)  # 念のため、壊れた JSON を書かないことを確かめる
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+
+
+def fy(y):
+    """年を「前44年」「476年」の形にする（メッセージ用）。"""
+    return f"前{-y}年" if y < 0 else f"{y}年"
+
+
+def validate(data):
+    """データを調べて (errors, warnings) を返す。どちらも日本語メッセージのリスト。"""
+    errors, warnings = [], []
+
+    for key in ("regions", "civs", "items"):
+        if not isinstance(data.get(key), list):
+            errors.append(f"最上位に \"{key}\" の配列がありません")
+    if errors:
+        return errors, warnings
+
+    # --- 地域 ---
+    region_ids = set()
+    for r in data["regions"]:
+        rid = r.get("id")
+        if not rid or not r.get("name") or not r.get("color"):
+            errors.append(f"地域 {r}: id / name / color のどれかがありません")
+        if rid in region_ids:
+            errors.append(f"地域ID \"{rid}\" が重複しています")
+        region_ids.add(rid)
+
+    # --- 文明 ---
+    civs = {}
+    for c in data["civs"]:
+        cid = c.get("id")
+        label = f"文明 \"{cid}\""
+        missing = [k for k in ("id", "name", "region", "start", "end") if k not in c]
+        if missing:
+            errors.append(f"{label}: {', '.join(missing)} がありません")
+            continue
+        if cid in civs:
+            errors.append(f"文明ID \"{cid}\" が重複しています")
+        civs[cid] = c
+        if c["region"] not in region_ids:
+            errors.append(f"{label}: 地域ID \"{c['region']}\" は regions にありません")
+        if c["start"] == 0 or c["end"] == 0:
+            errors.append(f"{label}: 0年はありません（紀元前1年の次は1年）")
+        if c["start"] > c["end"]:
+            errors.append(f"{label}: 始まり {fy(c['start'])} が終わり {fy(c['end'])} より後です")
+        for k in ("approxStart", "approxEnd"):
+            if k in c and not isinstance(c[k], bool):
+                errors.append(f"{label}: {k} は true / false で書いてください")
+
+    # --- 項目（出来事・人物） ---
+    seen = set()
+    prev_year = None
+    unsorted = False
+    for n, o in enumerate(data["items"], 1):
+        name = o.get("name", "?")
+        label = f"項目{n}「{name}」"
+        missing = [k for k in ("type", "civ", "year", "name") if k not in o]
+        if missing:
+            errors.append(f"{label}: {', '.join(missing)} がありません")
+            continue
+        if not isinstance(o["year"], int) or ("year2" in o and not isinstance(o["year2"], int)):
+            errors.append(f"{label}: 年は整数で書いてください（紀元前はマイナス）")
+            continue
+        if o["type"] not in ("event", "person"):
+            errors.append(f"{label}: type は \"event\" か \"person\" です（今は \"{o['type']}\"）")
+        civ = civs.get(o["civ"])
+        if civ is None:
+            errors.append(f"{label}: 文明ID \"{o['civ']}\" は civs にありません")
+        if o["year"] == 0 or o.get("year2") == 0:
+            errors.append(f"{label}: 0年はありません（紀元前1年の次は1年）")
+        for k in ("approx", "approx2"):
+            if k in o and not isinstance(o[k], bool):
+                errors.append(f"{label}: {k} は true / false で書いてください")
+        if o["type"] == "person":
+            if "year2" not in o:
+                errors.append(f"{label}: 人物には没年 year2 が必要です")
+            elif o["year"] > o["year2"]:
+                errors.append(f"{label}: 生年 {fy(o['year'])} が没年 {fy(o['year2'])} より後です")
+        key = (o["civ"], name)
+        if key in seen:
+            errors.append(f"{label}: 同じ文明（{o['civ']}）に同じ名前の項目がすでにあります")
+        seen.add(key)
+
+        if not o.get("desc"):
+            warnings.append(f"{label}: 説明文 desc が空です")
+        if civ is not None:
+            if o["type"] == "event" and not (civ["start"] <= o["year"] <= civ["end"]):
+                warnings.append(f"{label}: {fy(o['year'])} は {civ['name']}（{fy(civ['start'])}〜{fy(civ['end'])}）の期間外です")
+            if o["type"] == "person" and "year2" in o and (o["year2"] < civ["start"] or o["year"] > civ["end"]):
+                warnings.append(f"{label}: 生涯が {civ['name']}（{fy(civ['start'])}〜{fy(civ['end'])}）の期間と重なりません")
+        if prev_year is not None and o["year"] < prev_year:
+            unsorted = True
+        prev_year = o["year"]
+
+    if unsorted:
+        warnings.append("items が年順に並んでいません（check_data.py --fix で並べ替えられます）")
+    return errors, warnings
+
+
+def report(errors, warnings):
+    """結果を表示する。エラーがなければ True。"""
+    for e in errors:
+        print("  エラー:", e)
+    for w in warnings:
+        print("  注意  :", w)
+    print(f"エラー {len(errors)} 件、注意 {len(warnings)} 件")
+    return not errors

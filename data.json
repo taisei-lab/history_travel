@@ -215,7 +215,7 @@
   {"type": "person", "civ": "sixd", "year": 181, "year2": 234, "name": "諸葛亮（孔明）", "desc": "蜀の丞相。「三顧の礼」で劉備に迎えられた。"},
   {"type": "event", "civ": "han", "year": 184, "name": "黄巾の乱", "desc": "太平道の信者による大反乱。後漢が衰退し、三国時代へ。"},
   {"type": "event", "civ": "teoti", "year": 200, "name": "太陽のピラミッド", "approx": true, "desc": "人口10万規模の都市が築かれる。"},
-  {"type": "event", "civ": "sixd", "year": 208, "name": "赤壁の戦い", "desc": "孫権・劉備の連合軍が曹操の大軍を破る。"},
+  {"type": "event", "civ": "han", "year": 208, "name": "赤壁の戦い", "desc": "孫権・劉備の連合軍が曹操の大軍を破る。"},
   {"type": "event", "civ": "rome", "year": 212, "name": "アントニヌス勅令", "desc": "帝国内のすべての自由人にローマ市民権を与える。"},
   {"type": "event", "civ": "han", "year": 220, "name": "後漢の滅亡と魏の成立", "desc": "曹丕が献帝から位を譲られて魏を建てる。三国時代の始まり。"},
   {"type": "event", "civ": "parthia", "year": 224, "name": "パルティアの滅亡", "desc": "ササン朝に滅ぼされる。"},

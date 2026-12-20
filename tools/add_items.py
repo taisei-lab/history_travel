@@ -1,0 +1,129 @@
+"""CSV に書いた出来事・人物を data.json に追加する。
+
+使い方:
+  python tools/add_items.py 追加分.csv            ... チェックして問題なければ追加・保存
+  python tools/add_items.py 追加分.csv --dry-run  ... 保存せず、結果だけ表示
+
+CSV の列（1行目は見出し）:
+  type     event（出来事）か person（人物）
+  civ      文明ID（data.json の civs の id。例: rome, han）
+  year     年。紀元前はマイナス（前44年 → -44）。人物は生年
+  year2    人物の没年（出来事は空）
+  name     名前
+  approx   year が推定なら 1（それ以外は空）
+  approx2  year2 が推定なら 1
+  desc     説明文
+"""
+import argparse
+import csv
+import sys
+
+import datafile
+
+COLUMNS = ["type", "civ", "year", "year2", "name", "approx", "approx2", "desc"]
+
+
+def read_csv(path):
+    """UTF-8（BOM 付き可）で読み、だめなら Excel がよく使う Shift-JIS で読む。"""
+    for enc in ("utf-8-sig", "cp932"):
+        try:
+            with open(path, encoding=enc, newline="") as f:
+                return list(csv.DictReader(f))
+        except UnicodeDecodeError:
+            continue
+    raise ValueError("文字コードを判別できませんでした（UTF-8 で保存してください）")
+
+
+def to_item(row, line):
+    """CSV の1行を data.json の項目にする。書き方の問題は ValueError で知らせる。"""
+    def text(k):
+        return (row.get(k) or "").strip()
+
+    def year(k):
+        v = text(k)
+        try:
+            return int(v)
+        except ValueError:
+            raise ValueError(f"{line}行目: {k} \"{v}\" は整数ではありません") from None
+
+    def flag(k):
+        v = text(k).lower()
+        if v in ("", "0", "false", "no"):
+            return False
+        if v in ("1", "true", "yes", "頃", "○"):
+            return True
+        raise ValueError(f"{line}行目: {k} は 1 か空にしてください（今は \"{v}\"）")
+
+    item = {"type": text("type"), "civ": text("civ"), "year": year("year")}
+    if text("year2"):
+        item["year2"] = year("year2")
+    item["name"] = text("name")
+    if not item["name"]:
+        raise ValueError(f"{line}行目: name が空です")
+    if flag("approx"):
+        item["approx"] = True
+    if flag("approx2"):
+        item["approx2"] = True
+    item["desc"] = text("desc")
+    return item
+
+
+def main():
+    datafile.setup_console()
+    ap = argparse.ArgumentParser(description="CSV の項目を data.json に追加する")
+    ap.add_argument("csv", help="追加する項目を書いた CSV ファイル")
+    ap.add_argument("--data", default=datafile.DEFAULT_PATH, help="追加先の JSON（既定: data.json）")
+    ap.add_argument("--dry-run", action="store_true", help="保存せずに結果だけ表示する")
+    args = ap.parse_args()
+
+    try:
+        rows = read_csv(args.csv)
+    except (OSError, ValueError) as e:
+        print("CSV を読み込めませんでした:", e)
+        return 1
+    if rows and set(COLUMNS) - set(rows[0].keys()):
+        print("CSV の見出しが足りません:", ", ".join(c for c in COLUMNS if c not in rows[0]))
+        print("1行目は次のようにしてください:", ",".join(COLUMNS))
+        return 1
+
+    new, problems = [], []
+    for i, row in enumerate(rows, start=2):  # 1行目は見出しなので、データは2行目から
+        if not any((v or "").strip() for v in row.values()):
+            continue  # 空行は飛ばす
+        try:
+            new.append(to_item(row, i))
+        except ValueError as e:
+            problems.append(str(e))
+    if problems:
+        for p in problems:
+            print("  エラー:", p)
+        print("CSV に書き方の問題があるので、何も追加しませんでした。")
+        return 1
+    if not new:
+        print("追加する行がありません。")
+        return 0
+
+    data = datafile.load(args.data)
+    before = len(data["items"])
+    data["items"].extend(new)
+    data["items"].sort(key=lambda o: o["year"])  # 保存時と同じく年順にしてからチェックする
+    print(f"追加する項目 {len(new)} 件:")
+    for o in new:
+        years = datafile.fy(o["year"]) + (f"〜{datafile.fy(o['year2'])}" if "year2" in o else "")
+        print(f"  + {o['name']}（{years}・{o['civ']}・{'人物' if o['type'] == 'person' else '出来事'}）")
+
+    errors, warnings = datafile.validate(data)
+    ok = datafile.report(errors, warnings)
+    if not ok:
+        print("エラーがあるので、data.json は変更していません。")
+        return 1
+    if args.dry_run:
+        print(f"--dry-run なので保存していません（保存すると {before} 件 → {len(data['items'])} 件）。")
+        return 0
+    datafile.save(data, args.data)
+    print(f"保存しました: {before} 件 → {len(data['items'])} 件")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

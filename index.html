@@ -28,7 +28,14 @@ nav#dims button span{font-size:13px}
 nav#dims button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1}
 nav#dims button:hover{opacity:1}
 #ctl{border-bottom:1px solid var(--line)}
-#ctl .wrap{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:10px 18px;padding-block:14px}
+#ctl .wrap{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:10px 18px;padding-block:14px}
+.sr{position:relative}
+#q{width:100%;font-size:16px;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+#qs{position:absolute;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px #0003;max-height:60vh;overflow-y:auto}
+#qs li{padding:8px 10px;border-radius:6px;cursor:pointer;line-height:1.35}
+#qs li small{display:block;color:var(--mut);font-size:13px;margin-left:18px}
+#qs li[aria-selected=true]{background:var(--soft);outline:2px solid var(--acc);outline-offset:-2px}
+#qs li.none{color:var(--mut);cursor:default}
 #ctl label{font-size:13px;color:var(--mut);display:block}
 #ctl .sl{grid-column:1/-1;order:3}
 #ctl .sl label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -109,6 +116,10 @@ h3{font:700 20px/1.3 "Shippori Mincho B1",serif;margin:0 0 10px}
 .strip b{font:700 20px/1.2 "Shippori Mincho B1",serif}
 .strip span{color:var(--mut)}
 footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding-block:18px 28px}
+@media(max-width:1100px){
+ #ctl .wrap{grid-template-columns:auto auto minmax(0,1fr)}
+ #ctl .sr{grid-column:1/-1;order:2}
+}
 @media(max-width:900px){
  .d0{grid-template-columns:minmax(0,1fr)}
  .map{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"eu st" "or sa" "af ea" "jp am"}
@@ -135,6 +146,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding-
  <div class="wrap">
   <div><label for="focus">起点の文明</label><select id="focus"></select></div>
   <div id="yl" aria-live="polite">前44年</div>
+  <div class="sr"><label for="q">さがす</label><input id="q" type="search" placeholder="人物・出来事・文明を検索（/ キー）" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="qs" aria-autocomplete="list"><ul id="qs" role="listbox" aria-label="検索結果" hidden></ul></div>
   <div class="sl"><label for="yr">年をうごかす<span class="kh">（← → キーで10年、Shift を押しながらで100年）</span></label><input id="yr" type="range" min="-3000" max="2000" step="1" value="-44"></div>
   <div class="steps">
    <button class="btn" id="pv" title="起点の文明の前の出来事へ">← 前の出来事</button>
@@ -369,6 +381,56 @@ function render(full){
  if(full&&S.dim===0)st.scrollIntoView&&window.scrollY>st.offsetTop&&window.scrollTo({top:st.offsetTop-120});
 }
 
+// ===== 検索 =====
+// 比べやすい形にそろえる：英字は小文字、カタカナはひらがな、中黒と空白は取りのぞく
+const norm=s=>String(s).toLowerCase().replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/[・\s　]/g,'');
+let SX=null,hits=[],hi=-1;
+function search(q){
+ q=norm(q);if(!q||!S)return[];
+ if(!SX)SX=[...CVL.map(c=>({c,n:norm(c.n),d:'',y:c.s})),...I.map(o=>({o,n:norm(o.t),d:norm(o.d),y:o.y}))];
+ const r=[];
+ for(const x of SX){const s=x.n.startsWith(q)?0:x.n.includes(q)?1:x.d.includes(q)?2:-1;if(s>=0)r.push([s,x])}
+ // 名前の前方一致 → 名前の部分一致 → 説明文の一致。同じ順位なら文明を先に、あとは年順
+ r.sort((a,b)=>a[0]-b[0]||(b[1].c?1:0)-(a[1].c?1:0)||a[1].y-b[1].y);
+ return r.slice(0,10).map(e=>e[1]);
+}
+function markHit(){
+ $('#qs').querySelectorAll('[role=option]').forEach((li,i)=>li.setAttribute('aria-selected',i===hi));
+ if(hi>=0){$('#q').setAttribute('aria-activedescendant','qh'+hi);$('#qh'+hi).scrollIntoView({block:'nearest'})}
+ else $('#q').removeAttribute('aria-activedescendant');
+}
+function closeQ(){$('#qs').hidden=true;$('#q').setAttribute('aria-expanded','false');$('#q').removeAttribute('aria-activedescendant');hi=-1}
+function showHits(){
+ const q=$('#q').value;
+ if(!q.trim()){closeQ();return}
+ hits=search(q);hi=hits.length?0:-1;
+ $('#qs').innerHTML=hits.length?hits.map((x,i)=>{
+  const c=x.c,o=x.o,name=c?c.n:o.t,sub=c?`${fc(c)} ・ ${RGm[c.r].n} ・ 文明`:`${fyr(o)} ・ ${CV[o.c].n} ・ ${o.p?'人物':'出来事'}`;
+  return `<li id="qh${i}" role="option" data-i="${i}"><span class="dot" style="background:${RGm[c?c.r:o.r].c}"></span>${esc(name)}<small>${esc(sub)}</small></li>`;
+ }).join(''):'<li class="none">見つかりません</li>';
+ $('#qs').hidden=false;$('#q').setAttribute('aria-expanded','true');
+ markHit();
+}
+function pick(i){
+ const x=hits[i];if(!x)return;
+ $('#q').value='';closeQ();$('#q').blur();
+ if(x.c){setFocus(x.c.id);setDim(1)}else select(x.o.k);
+}
+$('#q').addEventListener('input',e=>{if(!e.isComposing)showHits()});
+$('#q').addEventListener('compositionend',showHits);
+$('#q').addEventListener('focus',()=>{if($('#q').value.trim())showHits()});
+$('#q').addEventListener('keydown',e=>{
+ if(e.isComposing)return;
+ const open=!$('#qs').hidden;
+ if(e.key==='ArrowDown'&&open&&hits.length){e.preventDefault();hi=(hi+1)%hits.length;markHit()}
+ else if(e.key==='ArrowUp'&&open&&hits.length){e.preventDefault();hi=(hi-1+hits.length)%hits.length;markHit()}
+ else if(e.key==='Enter'&&open&&hits.length){e.preventDefault();pick(hi<0?0:hi)}
+ else if(e.key==='Escape'){if(open)closeQ();else{$('#q').value='';$('#q').blur()}}
+});
+$('#qs').addEventListener('mousedown',e=>e.preventDefault());
+$('#qs').addEventListener('click',e=>{const li=e.target.closest('[data-i]');if(li)pick(+li.dataset.i)});
+addEventListener('click',e=>{if(!e.target.closest('.sr'))closeQ()});
+
 // ===== 操作 =====
 $('#dims').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)setDim(+b.dataset.d)});
 $('#focus').addEventListener('change',e=>setFocus(e.target.value));
@@ -400,6 +462,7 @@ addEventListener('keydown',e=>{
  if(!S||e.target.matches('input,select,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setYear(S.year+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?100:10))}
  else if(/^[0-3]$/.test(e.key))setDim(+e.key);
+ else if(e.key==='/'){e.preventDefault();$('#q').focus()}
 });
 const ro=new ResizeObserver(()=>{if(S&&S.dim===3)draw3()});
 ro.observe($('#stage'));
