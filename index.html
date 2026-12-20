@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>世界史 次元の旅</title>
-<meta name="claude:search" content="世界の歴史を0次元から3次元へズームアウトしながら探検するインタラクティブな年表アプリ。人物や出来事（点）、ひとつの文明の時の流れ（線）、ある年の世界を世界地図上の都と出来事の点で輪切りにした図（面）、すべての文明を重ねた世界史全体図（立体）を切り替えて見られる。ローマ帝国を起点に、年スライダーや名前の検索で時代と文明を移動し、同時代の他地域の人物や出来事へ飛べる。歴史年表、ヒストマップ、同時代史ビューアのようなもの。">
+<meta name="claude:search" content="世界の歴史を0次元から3次元へズームアウトしながら探検するインタラクティブな年表アプリ。人物や出来事（点）、ひとつの文明の時の流れ（線）、ある年の世界を世界地図上の都と出来事の点で輪切りにした図（面）、すべての文明を重ねた世界史全体図（俯瞰）を切り替えて見られる。ローマ帝国を起点に、年スライダーや名前の検索で時代と文明を移動し、同時代の他地域の人物や出来事へ飛べる。歴史年表、ヒストマップ、同時代史ビューアのようなもの。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
@@ -138,10 +138,6 @@ html[lang=en] .it.p::before{content:"Person · "}
 .hm3{flex:1;min-width:0;overflow-x:auto}
 #hm{display:block;touch-action:pan-y;cursor:crosshair;user-select:none}
 #hm text{font-family:"Zen Kaku Gothic New",sans-serif}
-.cb{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;margin-top:4px}
-#cube{display:block;width:100%;height:auto;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
-#cube [data-k],#cube [data-c]{cursor:pointer}
-#cube text{paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round}
 .strip{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:14px;padding:14px 16px;background:var(--soft);border-radius:14px}
 .strip b{font:700 20px/1.2 "Shippori Mincho B1",serif}
 .strip span{color:var(--mut)}
@@ -164,7 +160,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding-
    <button id="d0" data-d="0"><b>0</b><span>点 ・ 人と出来事</span></button>
    <button id="d1" data-d="1"><b>1</b><span>線 ・ 時の流れ</span></button>
    <button id="d2" data-d="2"><b>2</b><span>面 ・ 同時代の世界</span></button>
-   <button id="d3" data-d="3"><b>3</b><span>立体 ・ 世界史全体</span></button>
+   <button id="d3" data-d="3"><b>3</b><span>俯瞰 ・ 世界史全体</span></button>
   </nav>
  </div>
 </header>
@@ -223,7 +219,7 @@ const ds=o=>(EN()&&o.de)||o.d;
 const era=e=>e&&((EN()&&e[3])||e[2]);
 // 画面の文言（数が入るものは関数）
 const TX={
- ja:{ttl:'世界史 次元の旅',dimsL:'次元',dims:['点 ・ 人と出来事','線 ・ 時の流れ','面 ・ 同時代の世界','立体 ・ 世界史全体'],
+ ja:{ttl:'世界史 次元の旅',dimsL:'次元',dims:['点 ・ 人と出来事','線 ・ 時の流れ','面 ・ 同時代の世界','俯瞰 ・ 世界史全体'],
   q:'さがす',qph:'人物・出来事・文明を検索（/ キー）',qs:'検索結果',yr:'年をうごかす',kh:'（← → キーで10年、Shift を押しながらで100年）',
   pv:'← 前の出来事',pvT:'いまの文明の前の出来事へ',nx:'次の出来事 →',nxT:'いまの文明の次の出来事へ',m100:'−100年',p100:'＋100年',
   foot:n=>`年代は代表的な説にもとづく概数を含みます（特に古代の年代・生没年には諸説あり）。推定の年には「頃」を付けています。収録データは学習用に選んだ${n}件のサンプルで、data.json を書きかえると増やせます。`,
@@ -234,15 +230,13 @@ const TX={
   mapErr:'世界地図を読み込めませんでした（インターネット接続か、maps/land-110m.json を確認してください）。',paren:s=>`（${s}）`,cap:'都：',
   rangeL:'表示する範囲',ranges:{focus:'この文明の周辺',all:'全史',anc:'古代',med:'中世',mod:'近世・近代'},hmL:'地域ごとの文明の年表',
   stIn:(y,e)=>`${y}は${e||'存続中'}`,alive:(y,n)=>`${y}に並び立つ文明 ${n}`,go1:'この文明の流れを見る（1次元）',go2:y=>`${y}の世界を見る（2次元）`,
-  none:'見つかりません',viewL:'表示のしかた',v3c:'年表',v3q:'時空キューブ',reset:'向きを戻す',cubeL:'地図を底に、上へ年を積み上げた時空キューブ',
-  lead3c:'立体 ― 地図を底に、上へ年を積み上げた時空キューブ。縦の線は文明の都、点は出来事と人物、青い面がいまの年の世界です。ドラッグで回せます。',
- cn:'つながり',cnB:'この前',cnA:'この後',src:'出典：',noSrc:'出典未確認',ty:{cause:'きっかけ',influence:'影響',related:'関わり'},
+  none:'見つかりません',cn:'つながり',cnB:'この前',cnA:'この後',src:'出典：',noSrc:'出典未確認',ty:{cause:'きっかけ',influence:'影響',related:'関わり'},
  cols:['年','地域','文明','種類','名前','説明'],
   lead:['点 ― ひとりの人物、ひとつの出来事。同じころ世界のどこで、だれが何をしていたかへつながります。',
    '線 ― いま見ている文明の始まりから終わりまで。点が時の流れの上に並びます。項目を押すと0次元へ。',
    '面 ― 選んだ年で世界を輪切りに。同じ時代の各地の文明と出来事が見えます。',
-   '立体 ― すべての文明の流れを地域ごとに重ねた世界史の全体図。図を押すかドラッグで年が動きます。']},
- en:{ttl:'World History in Dimensions',dimsL:'Dimensions',dims:['Point · People & events','Line · Flow of time','Plane · The world at once','Solid · All of history'],
+   '俯瞰 ― すべての文明の流れを地域ごとに並べ、世界史全体を見渡す図。図を押すかドラッグで年が動きます。']},
+ en:{ttl:'World History in Dimensions',dimsL:'Dimensions',dims:['Point · People & events','Line · Flow of time','Plane · The world at once','Overview · All of history'],
   q:'Search',qph:'Search people, events, civilizations (/ key)',qs:'Search results',yr:'Move the year',kh:' (← → keys: 10 years; with Shift: 100 years)',
   pv:'← Previous event',pvT:'Previous event of this civilization',nx:'Next event →',nxT:'Next event of this civilization',m100:'−100 yrs',p100:'+100 yrs',
   foot:n=>`Dates include approximate figures based on commonly accepted views (ancient dates and lifespans in particular are debated). Estimated years are marked "c.". The data is a sample of ${n} entries chosen for learning; edit data.json to add more.`,
@@ -253,14 +247,12 @@ const TX={
   mapErr:'Could not load the world map (check your internet connection or maps/land-110m.json).',paren:s=>` (${s})`,cap:'Capital: ',
   rangeL:'Show',ranges:{focus:'Around this civilization',all:'All of history',anc:'Ancient',med:'Medieval',mod:'Early modern & modern'},hmL:'Timeline of civilizations by region',
   stIn:(y,e)=>`${y}: ${e||'in existence'}`,alive:(y,n)=>`${n} civilizations side by side in ${y}`,go1:'See the flow of this civilization (1D)',go2:y=>`See the world in ${y} (2D)`,
-  none:'No results',viewL:'View',v3c:'Chart',v3q:'Space-time cube',reset:'Reset view',cubeL:'Space-time cube: the map at the bottom, years stacked upward',
-  lead3c:'Solid — a space-time cube with the map at the bottom and the years rising upward. Vertical lines are capitals of civilizations, dots are events and people, and the blue plane is the world in the current year. Drag to rotate.',
- cn:'Connections',cnB:'Before',cnA:'After',src:'Source: ',noSrc:'Source not yet checked',ty:{cause:'Led to',influence:'Influence',related:'Connection'},
+  none:'No results',cn:'Connections',cnB:'Before',cnA:'After',src:'Source: ',noSrc:'Source not yet checked',ty:{cause:'Led to',influence:'Influence',related:'Connection'},
  cols:['Year','Region','Civilization','Type','Name','Description'],
   lead:['Point — one person, one event. See who was doing what, and where in the world, at the same time.',
    'Line — the civilization you are viewing, from beginning to end. The points line up on the flow of time. Click an entry to go to 0D.',
    'Plane — a slice of the world at the chosen year. See the civilizations and events of every region in the same era.',
-   'Solid — the whole of world history, with every civilization stacked by region. Click or drag the chart to move the year.']}
+   'Overview — the whole of world history at a glance, with every civilization laid out by region. Click or drag the chart to move the year.']}
 };
 const t=k=>TX[EN()?'en':'ja'][k];
 // 文字幅の見積もり（全角は1文字1em、英字は約0.6em）
@@ -466,73 +458,9 @@ function layout3(){
  });
 }
 function v3(){
- const cube=S.v3m==='cube';
- return `<div class="win"><span>${t('viewL')}</span>${[['chart',t('v3c')],['cube',t('v3q')]].map(([k,v])=>`<button class="btn" data-v3m="${k}" aria-pressed="${(cube?'cube':'chart')===k}">${v}</button>`).join('')}</div>
- <div class="win"><span>${t('rangeL')}</span>${Object.entries(t('ranges')).map(([k,v])=>`<button class="btn" data-rg="${k}" aria-pressed="${S.range===k}">${v}</button>`).join('')}${cube?`<button class="btn" data-cr="1">${t('reset')}</button>`:''}</div>
- ${cube?`<div class="cb"><svg id="cube" role="img" aria-label="${t('cubeL')}"></svg></div>`:`<div class="hm"><svg id="hml" class="hml" aria-hidden="true"></svg><div class="hm3" id="hm3"><svg id="hm" role="img" aria-label="${t('hmL')}"></svg></div></div>`}
+ return `<div class="win"><span>${t('rangeL')}</span>${Object.entries(t('ranges')).map(([k,v])=>`<button class="btn" data-rg="${k}" aria-pressed="${S.range===k}">${v}</button>`).join('')}</div>
+ <div class="hm"><svg id="hml" class="hml" aria-hidden="true"></svg><div class="hm3" id="hm3"><svg id="hm" role="img" aria-label="${t('hmL')}"></svg></div></div>
  <div class="strip" id="strip"></div>`;
-}
-// ===== 時空キューブ（地図×年） =====
-// 底の面が世界地図（経度が横、緯度が奥行き）、上方向が年。正射影で、向き yaw と傾き pitch で回す
-const YAW0=-.45,PIT0=.6;let LAND3=null;
-function drawCube(){
- const svg=$('#cube');if(!svg)return;
- const W=Math.max(300,svg.parentNode.clientWidth),H=Math.round(Math.min(760,Math.max(320,W*.8)));
- const [va,vb]=Array.isArray(S.v3)&&S.v3.length===2?S.v3:rangeYears();
- const yaw=S.yaw==null?YAW0:S.yaw,pit=S.pitch==null?PIT0:S.pitch,HC=1.25;
- const cs=Math.cos(yaw),sn=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit);
- const sc=Math.min((W-Math.min(190,W*.3))/2.24,(H-60)/(HC*cp+2.24*sp)),cx=W/2,cy=H/2+HC/2*cp*sc;
- // 経度・緯度・年 → 画面の x, y と奥行き（大きいほど奥）
- const P=(lon,lat,y)=>{const X=lon/180,D=(Math.max(-60,Math.min(85,lat))-12.5)/145,Y=(y-va)/(vb-va)*HC,xr=X*cs-D*sn,dr=X*sn+D*cs;return[cx+xr*sc,cy-(Y*cp+dr*sp)*sc,dr*cp-Y*sp]};
- const f1=v=>v.toFixed(1);
- const corners=[[-180,-60],[180,-60],[180,85],[-180,85]];
- const poly=y=>corners.map(([a,b])=>{const q=P(a,b,y);return f1(q[0])+','+f1(q[1])}).join(' ');
- // 南極は省く。180度の経線をまたぐ陸地（フィジー、ロシア東端）は、経度をつなげてから端に寄せる（反対側へ横線が走らないように）
- if(LAND&&!LAND3){const ps=[];for(const f of LAND.features||[LAND]){const gm=f.geometry||f;if(gm.type==='MultiPolygon')ps.push(...gm.coordinates);else if(gm.type==='Polygon')ps.push(gm.coordinates)}const fix=r=>{let pv=null;return r.map(([lo,la])=>{if(pv!=null){while(lo-pv>180)lo-=360;while(lo-pv<-180)lo+=360}pv=lo;return[Math.max(-180,Math.min(180,lo)),la]})};
-  LAND3={type:'MultiPolygon',coordinates:ps.filter(pg=>pg[0].some(([,la])=>la>-55)).map(pg=>pg.map(fix))}}
- const land=y=>LAND3&&window.d3?d3.geoPath(d3.geoTransform({point(x,yy){const q=P(x,yy,y);this.stream.point(q[0],q[1])}}))(LAND3)||'':'';
- // 底の地図と、キューブの枠
- let g=`<polygon points="${poly(va)}" fill="var(--sea)" stroke="var(--line)"/><path d="${land(va)}" fill="var(--landc)" stroke="var(--landl)" stroke-width=".6"/>`;
- for(const[a,b]of corners){const p=P(a,b,va),q=P(a,b,vb);g+=`<line x1="${f1(p[0])}" y1="${f1(p[1])}" x2="${f1(q[0])}" y2="${f1(q[1])}" stroke="currentColor" opacity=".18"/>`}
- g+=`<polygon points="${poly(vb)}" fill="none" stroke="currentColor" opacity=".18" stroke-dasharray="4 4"/>`;
- // 年の目盛り：画面でいちばん左の縦の辺に付ける
- const ac=corners.reduce((m,c)=>P(c[0],c[1],va)[0]<P(m[0],m[1],va)[0]?c:m);
- const step=[25,50,100,200,250,500,1000].find(s=>(vb-va)/s<=7)||1000;
- for(let y=Math.ceil(va/step)*step;y<=vb;y+=step){const q=P(ac[0],ac[1],y||1);g+=`<line x1="${f1(q[0]-6)}" x2="${f1(q[0])}" y1="${f1(q[1])}" y2="${f1(q[1])}" stroke="currentColor" opacity=".5"/><text x="${f1(q[0]-9)}" y="${f1(q[1]+4)}" font-size="12" text-anchor="end" fill="currentColor" opacity=".75">${fy(y||1)}</text>`}
- // 柱（文明の都）と点（出来事・人物）。いまの年より下と上に分け、奥から順に描く
- const Y0=S.year,lo=[],hi=[],lab=[];
- const put=(y,d,str)=>(y<=Y0?lo:hi).push([d,str]);
- for(const c of CVL){
-  if(!c.caps.length||c.e<va||c.s>vb)continue;
-  const col0=RGm[c.r].c,f=c.id===S.focus,tt=`<title>${esc(nm(c))}${t('paren')(fc(c))}</title>`;
-  c.caps.forEach((k,i)=>{
-   const a=Math.max(c.s,va,i?k.f:-1e9),b=Math.min(c.e,vb,i+1<c.caps.length?c.caps[i+1].f:1e9);
-   if(a>=b)return;
-   const seg=(y1,y2)=>{const p=P(k.lo,k.la,y1),q=P(k.lo,k.la,y2);put((y1+y2)/2,(p[2]+q[2])/2,`<line data-c="${c.id}" x1="${f1(p[0])}" y1="${f1(p[1])}" x2="${f1(q[0])}" y2="${f1(q[1])}" stroke="${col0}" stroke-width="${f?5:2.5}" stroke-linecap="round" opacity="${f?1:.75}">${tt}</line>`)};
-   if(a<Y0&&Y0<b){seg(a,Y0);seg(Y0,b)}else seg(a,b);
-   // いま見ている文明は、柱のいちばん上に名前を出す
-   if(f&&!(lab.b>=b)){lab.b=b;const q=P(k.lo,k.la,b);lab[0]=`<text data-c="${c.id}" x="${f1(q[0]+8)}" y="${f1(q[1]+4)}" font-size="13" font-weight="700" fill="currentColor">${esc(nm(c))}</text>`}
-  });
- }
- for(const o of I){
-  if(o.y<va||o.y>vb)continue;
-  const p=posOf(o);if(!p)continue;
-  const q=P(p.lo,p.la,o.y),cl=col(o);
-  put(o.y,q[2],`<circle data-k="${esc(o.k)}" cx="${f1(q[0])}" cy="${f1(q[1])}" r="${o.k===S.sel?5:3.5}" fill="${o.p?'var(--card)':cl}" stroke="${cl}" stroke-width="${o.p?2:1}"><title>${esc(nm(o))}${t('paren')(fyr(o)+(p.n?t('sep')+esc(p.n):''))}</title></circle>`);
- }
- const draw=a=>a.sort((x,z)=>z[0]-x[0]).map(x=>x[1]).join('');
- // いまの年の切り口：半透明の面と地図の線、その年にある文明の都の印
- let sl='';
- if(Y0>=va&&Y0<=vb){
-  sl=`<polygon points="${poly(Y0)}" fill="var(--acc)" fill-opacity=".1" stroke="var(--acc)" stroke-width="1.5"/><path d="${land(Y0)}" fill="none" stroke="var(--acc)" stroke-opacity=".45" stroke-width=".7"/>`;
-  for(const c of CVL){if(!c.caps.length||c.s>Y0||c.e<Y0)continue;const k=capAt(c,Y0),q=P(k.lo,k.la,Y0);sl+=`<circle data-c="${c.id}" cx="${f1(q[0])}" cy="${f1(q[1])}" r="${c.id===S.focus?6:4.5}" fill="${RGm[c.r].c}" stroke="var(--card)" stroke-width="1.5"><title>${esc(nm(c))}${t('sep')}${t('cap')}${esc(nm(k))}</title></circle>`}
-  // 年の札は、画面でいちばん右の角の外側に置く（左の目盛りと重ならないように）
-  const rc=corners.reduce((m,c)=>P(c[0],c[1],Y0)[0]>P(m[0],m[1],Y0)[0]?c:m),q=P(rc[0],rc[1],Y0),tx=Math.min(q[0]+8,W-76);
-  sl+=`<rect x="${f1(tx)}" y="${f1(q[1]-11)}" width="72" height="22" rx="4" fill="var(--acc)"/><text x="${f1(tx+36)}" y="${f1(q[1]+4)}" font-size="12" font-weight="700" text-anchor="middle" fill="var(--bg)" style="stroke:none">${fy(Y0)}</text>`;
- }
- svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
- svg.style.color=getComputedStyle(document.body).color;
- svg.innerHTML=g+draw(lo)+sl+draw(hi)+lab.join('');
 }
 // 3次元の年表を作る。全体（A3〜B3）を描き、見える範囲 S.v3 の始まりまでスクロールする
 function draw3(){
@@ -590,12 +518,7 @@ function place3(follow){
   if(cx<box.scrollLeft+m)box.scrollLeft=cx-m;
   else if(cx>box.scrollLeft+box.clientWidth-m)box.scrollLeft=cx-box.clientWidth+m;
  }
- strip3();
-}
-// 3次元の下の帯（いま見ている文明と、その年に並び立つ文明の数）
-function strip3(){
- const st=$('#strip');if(!st)return;
- const c=CV[S.focus],alive=CVL.filter(v=>v.s<=S.year&&v.e>=S.year).length;
+ const st=$('#strip'),c=CV[S.focus],alive=CVL.filter(v=>v.s<=S.year&&v.e>=S.year).length;
  st.innerHTML=`<span class="dot" style="background:${RGm[c.r].c}"></span><b>${esc(nm(c))}</b><span>${fc(c)}${S.year>=c.s&&S.year<=c.e?t('sep')+esc(t('stIn')(fy(S.year),eraAt(c,S.year))):''}${t('sep')}${t('alive')(fy(S.year),alive)}</span>
   <button class="btn" data-go="1">${t('go1')}</button><button class="btn" data-go="2">${t('go2')(fy(S.year))}</button>`;
 }
@@ -620,7 +543,7 @@ function moveCur1(tl){
 function ctl(){
  for(let d=0;d<4;d++)$('#d'+d).setAttribute('aria-pressed',S.dim===d);
  $('#yr').value=S.year;$('#yl').textContent=fy(S.year);$('#fc').innerHTML=`<span class="dot" style="background:${RGm[CV[S.focus].r].c}"></span>${esc(nm(CV[S.focus]))}`;
- $('#lead').innerHTML=`<b>${t('dimB')(S.dim)}</b>${S.dim===3&&S.v3m==='cube'?t('lead3c'):t('lead')[S.dim]}`;
+ $('#lead').innerHTML=`<b>${t('dimB')(S.dim)}</b>${t('lead')[S.dim]}`;
  // スライダーの下に、いま見ている文明の期間を帯で示す
  const c=CV[S.focus],yb=$('#yt .yb'),p=y=>(Math.max(-3000,Math.min(2000,y))+3000)/5000;
  if(yb){yb.style.left=`calc(8px + (100% - 16px) * ${p(c.s)})`;yb.style.width=`calc((100% - 16px) * ${p(c.e)-p(c.s)})`;yb.style.background=RGm[c.r].c;yb.title=nm(c)+t('paren')(fc(c))}
@@ -637,14 +560,13 @@ function ticks(){
 function render(full){
  ctl();save();
  const st=$('#stage');
- if(S.dim===3&&!full&&S.v3m==='cube'&&$('#cube')){drawCube();strip3();return}
  if(S.dim===3&&$('#hm')&&!full){if($('#hm').dataset.f===S.focus)place3(true);else draw3();return}
  // 1次元で文明が同じなら、作り直さずにカーソルだけ動かす
  const tl0=$('#tl');
  if(S.dim===1&&!full&&tl0&&tl0.dataset.c===S.focus){moveCur1(tl0);return}
  st.classList.toggle('anim',!!full); // フェードインは次元を切り替えたときだけ
  st.innerHTML=[v0,v1,v2,v3][S.dim]();
- if(S.dim===3){if(S.v3m==='cube'){drawCube();strip3()}else{draw3();if(!jump3)place3(true)}jump3=false}
+ if(S.dim===3){draw3();if(!jump3)place3(true);jump3=false}
  if(S.dim===2)drawMap();
  if(S.dim===1){const sc=$('#tls'),tl=$('#tl');const cx=20+(S.year-+tl.dataset.a)/+tl.dataset.sp*(+tl.dataset.w-40);sc.scrollLeft=cx-sc.clientWidth/2}
  if(full&&S.dim===0)st.scrollIntoView&&window.scrollY>st.offsetTop&&window.scrollTo({top:st.offsetTop-120});
@@ -709,18 +631,15 @@ $('#p100').onclick=()=>setYear(S.year+100);
 $('#pv').onclick=()=>stepEvent(-1);
 $('#nx').onclick=()=>stepEvent(1);
 $('#stage').addEventListener('click',e=>{
- if(noClick){noClick=false;return} // キューブを回したあとのクリックは無視する
  const k=e.target.closest('[data-k]');if(k){select(k.dataset.k);return}
- const c=e.target.closest('button[data-c],#wmap [data-c],#cube [data-c]');if(c){S.focus=c.dataset.c;S.dim=1;render(true);return}
+ const c=e.target.closest('button[data-c],#wmap [data-c]');if(c){S.focus=c.dataset.c;S.dim=1;render(true);return}
  const w=e.target.closest('[data-w]');if(w&&w.tagName==='BUTTON'){S.win=+w.dataset.w;render(true);return}
  const r=e.target.closest('[data-rg]');if(r){S.range=r.dataset.rg;S.v3=null;jump3=true;render(true);return}
  const g=e.target.closest('[data-go]');if(g){setDim(+g.dataset.go);return}
- const m=e.target.closest('[data-v3m]');if(m){S.v3m=m.dataset.v3m;render(true);return}
- if(e.target.closest('[data-cr]')){S.yaw=YAW0;S.pitch=PIT0;save();drawCube();return}
  const tl=e.target.closest('#tl');
  if(tl){const bx=tl.getBoundingClientRect(),px=e.clientX-bx.left;setYear(+tl.dataset.a+(px-20)/(+tl.dataset.w-40)*+tl.dataset.sp)}
 });
-let drag=false,jump3=false,cubeDr=null,noClick=false,raf=0; // jump3: 範囲ボタンのときはプリセットの位置をそのまま見せる
+let drag=false,jump3=false; // jump3: 範囲ボタンのときはプリセットの位置をそのまま見せる
 $('#stage').addEventListener('scroll',e=>{if(e.target.id==='hm3')scrolled3()},true);
 const yAt=(svg,e)=>A3+(e.clientX-svg.getBoundingClientRect().left-+svg.dataset.pad)/+svg.dataset.ppy;
 $('#stage').addEventListener('pointerdown',e=>{
@@ -729,29 +648,15 @@ $('#stage').addEventListener('pointerdown',e=>{
  drag=true;svg.setPointerCapture(e.pointerId);setYear(yAt(svg,e));
 });
 $('#stage').addEventListener('pointermove',e=>{if(!drag)return;const svg=$('#hm');if(svg)setYear(yAt(svg,e))});
-// キューブ：5px 以上動かしたら回す（それより小さい動きはクリックとして点や柱を押せる）
-$('#stage').addEventListener('pointerdown',e=>{
- const cb=e.target.closest('#cube');if(!cb)return;
- cubeDr={x:e.clientX,y:e.clientY,yaw:S.yaw==null?YAW0:S.yaw,pit:S.pitch==null?PIT0:S.pitch,mv:false,id:e.pointerId,el:cb};
-});
-$('#stage').addEventListener('pointermove',e=>{
- if(!cubeDr)return;
- const dx=e.clientX-cubeDr.x,dy=e.clientY-cubeDr.y;
- if(!cubeDr.mv){if(Math.hypot(dx,dy)<5)return;cubeDr.mv=true;try{cubeDr.el.setPointerCapture(cubeDr.id)}catch(_){}}
- S.yaw=cubeDr.yaw+dx*.008;S.pitch=Math.max(.17,Math.min(1.4,cubeDr.pit+dy*.006));
- if(!raf)raf=requestAnimationFrame(()=>{raf=0;drawCube()});
-});
-addEventListener('pointerup',()=>{drag=false;if(cubeDr){if(cubeDr.mv){noClick=true;setTimeout(()=>{noClick=false});save()}cubeDr=null}});
-addEventListener('pointercancel',()=>{drag=false;cubeDr=null});
+addEventListener('pointerup',()=>{drag=false});
+addEventListener('pointercancel',()=>{drag=false});
 addEventListener('keydown',e=>{
  if(!S||e.target.matches('input,select,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setYear(S.year+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?100:10))}
  else if(/^[0-3]$/.test(e.key))setDim(+e.key);
  else if(e.key==='/'){e.preventDefault();$('#q').focus()}
 });
-// 幅が変わったときだけ描き直す（図の高さが変わって、また呼ばれるのを防ぐ）
-let roW=0;
-const ro=new ResizeObserver(en=>{const w=Math.round(en[0].contentRect.width);if(w===roW)return;roW=w;requestAnimationFrame(()=>{if(S&&S.dim===3){if(S.v3m==='cube')drawCube();else draw3()}if(S&&S.dim===2)drawMap()})});
+const ro=new ResizeObserver(()=>{if(S&&S.dim===3)draw3();if(S&&S.dim===2)drawMap()});
 ro.observe($('#stage'));
 addEventListener('claude:export',e=>{const k=t('cols');e.detail.setRows('#stage',I.map(o=>({[k[0]]:fyr(o),[k[1]]:nm(RGm[o.r]),[k[2]]:nm(CV[o.c]),[k[3]]:o.p?t('person'):t('event'),[k[4]]:nm(o),[k[5]]:ds(o)})))});
 
