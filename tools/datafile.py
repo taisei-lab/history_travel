@@ -12,7 +12,7 @@ DEFAULT_PATH = Path(__file__).resolve().parent.parent / "data.json"
 # 項目を書き出すときのキーの順番
 # name_en / place_en / desc_en は英語表示用（なければ日本語で表示される）
 ITEM_KEYS = ["type", "civ", "year", "year2", "name", "name_en", "approx", "approx2",
-             "place", "place_en", "lat", "lon", "desc", "desc_en"]
+             "place", "place_en", "lat", "lon", "desc", "desc_en", "img"]
 
 
 def setup_console():
@@ -188,6 +188,7 @@ def validate(data):
     if unsorted:
         warnings.append("items が年順に並んでいません（check_data.py --fix で並べ替えられます）")
     _check_links(data, seen, errors, warnings)
+    _check_images(data, errors, warnings)
     _check_english(data, warnings)
     return errors, warnings
 
@@ -224,6 +225,33 @@ def _check_links(data, item_keys, errors, warnings):
             warnings.append(f"{label}: 出典 src がありません（画面では「出典未確認」と出ます）")
         elif not all(isinstance(s, dict) and s.get("title") and str(s.get("url", "")).startswith("https://") for s in src):
             errors.append(f"{label}: 出典は {{\"title\": 記事名, \"url\": \"https://…\"}} の形で書いてください")
+
+
+def _check_images(data, errors, warnings):
+    """画像 img を調べる。ファイルは data.json と同じフォルダの images/ に置く。"""
+    used = set()
+    for o in data["items"]:
+        img = o.get("img")
+        if img is None:
+            continue
+        label = f"「{o.get('name', '?')}」の画像"
+        lack = [k for k in ("file", "w", "h", "lic", "page") if not img.get(k)]
+        if lack:
+            errors.append(f"{label}: {', '.join(lack)} がありません")
+            continue
+        used.add(img["file"])
+        if not (DEFAULT_PATH.parent / img["file"]).is_file():
+            errors.append(f"{label}: ファイル {img['file']} がありません")
+        if not str(img["page"]).startswith("https://"):
+            errors.append(f"{label}: 元のページ page は https:// で始まる URL で書いてください")
+        if img["lic"].lower().startswith("cc by") and not (img.get("by") and img.get("lic_url")):
+            errors.append(f"{label}: {img['lic']} の画像には作者 by とライセンスの URL lic_url が必要です")
+        if img.get("note") and not img.get("note_en"):
+            warnings.append(f"{label}: 説明の英語 note_en がありません")
+    folder = DEFAULT_PATH.parent / "images"
+    rest = sorted(f.name for f in folder.glob("*") if f"images/{f.name}" not in used) if folder.is_dir() else []
+    if rest:
+        warnings.append(f"使われていない画像 {len(rest)}件: {'、'.join(rest[:5])}")
 
 
 def _check_english(data, warnings):

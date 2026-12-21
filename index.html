@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>世界史 次元の旅</title>
-<meta name="claude:search" content="世界の歴史を0次元から3次元へズームアウトしながら探検するインタラクティブな年表アプリ。人物や出来事（点）、ひとつの文明の時の流れ（線）、ある年の世界を世界地図上の都と出来事の点で輪切りにした図（面）、すべての文明を重ねた世界史全体図（俯瞰）を切り替えて見られる。ローマ帝国を起点に、年スライダーや名前の検索で時代と文明を移動し、同時代の他地域の人物や出来事へ飛べる。歴史年表、ヒストマップ、同時代史ビューアのようなもの。">
+<meta name="claude:search" content="世界の歴史を0次元から3次元へズームアウトしながら探検するインタラクティブな年表アプリ。人物や出来事（点）、ひとつの文明の時の流れ（線）、ある年の世界を世界地図上の都と出来事の点で輪切りにした図（面）、すべての文明を重ねた世界史全体図（俯瞰）を切り替えて見られる。ローマ帝国を起点に、人物には肖像などの画像が付く。年スライダーや名前の検索で時代と文明を移動し、同時代の他地域の人物や出来事へ飛べる。歴史年表、ヒストマップ、同時代史ビューアのようなもの。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
@@ -74,6 +74,13 @@ html[lang=en] .it.p::before{content:"Person · "}
 .meta{margin:0;font-size:14px;color:var(--mut)}
 .yrs{font:700 22px/1.2 "Shippori Mincho B1",serif;margin:0 0 14px}
 .desc{font-size:17px;max-width:36em}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,190px);gap:20px;align-items:start}
+.pic{margin:4px 0 0}
+.pic img{display:block;height:auto;border-radius:10px}
+.pic figcaption{font-size:12px;line-height:1.5;color:var(--mut);margin-top:6px;overflow-wrap:anywhere}
+.pic p{margin:0 0 4px}
+.pic .nt{font-size:13px;color:var(--ink)}
+.pic a{color:var(--acc)}
 .pos{margin:24px 0 8px}
 .pos .bar{position:relative;height:14px;border-radius:7px}
 .pos .mk{position:absolute;top:-6px;height:26px;min-width:6px;border-radius:4px;background:var(--ink);border:2px solid var(--soft)}
@@ -148,7 +155,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding-
  #ctl .wrap{grid-template-columns:auto minmax(0,1fr)}
  #ctl .steps{grid-column:1/-1;order:4;justify-content:flex-start}
 }
-@media(max-width:560px){.yt span.h{display:none}#ctl .kh{display:none}#ctl .sr{grid-column:1/-1;order:2}.map{grid-template-columns:minmax(0,1fr);grid-template-areas:"eu" "or" "af" "st" "sa" "ea" "jp" "am"}nav#dims button{padding:8px 10px 10px}nav#dims button span{display:none}}
+@media(max-width:560px){.top{grid-template-columns:minmax(0,1fr);gap:12px}.top .pic{order:-1}.yt span.h{display:none}#ctl .kh{display:none}#ctl .sr{grid-column:1/-1;order:2}.map{grid-template-columns:minmax(0,1fr);grid-template-areas:"eu" "or" "af" "st" "sa" "ea" "jp" "am"}nav#dims button{padding:8px 10px 10px}nav#dims button span{display:none}}
 @media(prefers-reduced-motion:no-preference){#stage.anim>*{animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:scale(.985)}}}
 </style>
 </head>
@@ -200,7 +207,7 @@ async function load(){
  RGm=Object.fromEntries(RG.map(r=>[r.id,r]));
  CVL=D.civs.map(c=>({id:c.id,n:c.name,ne:c.name_en,r:c.region,s:c.start,e:c.end,as:!!c.approxStart,ae:!!c.approxEnd,eras:c.eras||[],caps:(c.capitals||[]).map(k=>({f:k.from,n:k.name,ne:k.name_en,la:k.lat,lo:k.lon}))}));
  CV=Object.fromEntries(CVL.map(c=>[c.id,c]));
- I=D.items.filter(o=>CV[o.civ]).map(o=>({y:o.year,y2:o.year2,c:o.civ,t:o.name,te:o.name_en,d:o.desc||'',de:o.desc_en,p:o.type==='person'?1:0,a:!!o.approx,a2:!!o.approx2,pl:o.place,ple:o.place_en,la:o.lat,lo:o.lon}));
+ I=D.items.filter(o=>CV[o.civ]).map(o=>({y:o.year,y2:o.year2,c:o.civ,t:o.name,te:o.name_en,d:o.desc||'',de:o.desc_en,p:o.type==='person'?1:0,a:!!o.approx,a2:!!o.approx2,pl:o.place,ple:o.place_en,la:o.lat,lo:o.lon,img:o.img}));
  I.forEach(o=>{o.k=o.c+':'+o.t;o.r=CV[o.c].r});
  I.sort((x,z)=>x.y-z.y);
  IK=Object.fromEntries(I.map(o=>[o.k,o]));
@@ -230,7 +237,7 @@ const TX={
   mapErr:'世界地図を読み込めませんでした（インターネット接続か、maps/land-110m.json を確認してください）。',paren:s=>`（${s}）`,cap:'都：',
   rangeL:'表示する範囲',ranges:{focus:'この文明の周辺',all:'全史',anc:'古代',med:'中世',mod:'近世・近代'},hmL:'地域ごとの文明の年表',
   stIn:(y,e)=>`${y}は${e||'存続中'}`,alive:(y,n)=>`${y}に並び立つ文明 ${n}`,go1:'この文明の流れを見る（1次元）',go2:y=>`${y}の世界を見る（2次元）`,
-  none:'見つかりません',cn:'つながり',cnB:'この前',cnA:'この後',src:'出典：',noSrc:'出典未確認',ty:{cause:'きっかけ',influence:'影響',related:'関わり'},
+  none:'見つかりません',by:'作者：',unk:'不明',small:'縮小して掲載',old:'後の時代の想像による姿の場合があります。',cn:'つながり',cnB:'この前',cnA:'この後',src:'出典：',noSrc:'出典未確認',ty:{cause:'きっかけ',influence:'影響',related:'関わり'},
  cols:['年','地域','文明','種類','名前','説明'],
   lead:['点 ― ひとりの人物、ひとつの出来事。同じころ世界のどこで、だれが何をしていたかへつながります。',
    '線 ― いま見ている文明の始まりから終わりまで。点が時の流れの上に並びます。項目を押すと0次元へ。',
@@ -247,7 +254,7 @@ const TX={
   mapErr:'Could not load the world map (check your internet connection or maps/land-110m.json).',paren:s=>` (${s})`,cap:'Capital: ',
   rangeL:'Show',ranges:{focus:'Around this civilization',all:'All of history',anc:'Ancient',med:'Medieval',mod:'Early modern & modern'},hmL:'Timeline of civilizations by region',
   stIn:(y,e)=>`${y}: ${e||'in existence'}`,alive:(y,n)=>`${n} civilizations side by side in ${y}`,go1:'See the flow of this civilization (1D)',go2:y=>`See the world in ${y} (2D)`,
-  none:'No results',cn:'Connections',cnB:'Before',cnA:'After',src:'Source: ',noSrc:'Source not yet checked',ty:{cause:'Led to',influence:'Influence',related:'Connection'},
+  none:'No results',by:'By ',unk:'unknown',small:'resized',old:'May be an imagined likeness from a later period.',cn:'Connections',cnB:'Before',cnA:'After',src:'Source: ',noSrc:'Source not yet checked',ty:{cause:'Led to',influence:'Influence',related:'Connection'},
  cols:['Year','Region','Civilization','Type','Name','Description'],
   lead:['Point — one person, one event. See who was doing what, and where in the world, at the same time.',
    'Line — the civilization you are viewing, from beginning to end. The points line up on the flow of time. Click an entry to go to 0D.',
@@ -303,6 +310,12 @@ function stepEvent(dir){
 }
 
 // ===== 0次元 =====
+// 画像と、その作者・ライセンス・元のページ。古い時代の人物は想像図が多いので、ひとこと添える
+const pic=o=>{
+ const g=o.img,nt=(EN()&&g.note_en)||g.note||(o.p&&o.y2<1500?t('old'):''),sep=EN()?', ':'、',url=u=>/^https:/.test(u)?esc(u):'#';
+ return `<figure class="pic"><img src="${esc(g.file)}" width="${+g.w}" height="${+g.h}" style="width:min(100%,${Math.round(300*g.w/g.h)}px)" alt="${esc(nm(o))}">
+  <figcaption>${nt?`<p class="nt">${esc(nt)}</p>`:''}${t('by')}${esc(g.by||t('unk'))}${sep}${g.lic_url?`<a href="${url(g.lic_url)}" target="_blank" rel="noopener">${esc(g.lic)}</a>`:esc(g.lic)}${sep}<a href="${url(g.page)}" target="_blank" rel="noopener">Wikimedia Commons</a>${sep}${t('small')}</figcaption></figure>`;
+};
 function v0(){
  const o=IK[S.sel]||nearestIn(S.focus,S.year);S.sel=o.k;
  const c=CV[o.c],[a,b]=rng(o);
@@ -322,8 +335,8 @@ function v0(){
   <article class="hero">
    <p class="meta"><span class="dot" style="background:${col(o)}"></span>${esc(nm(c))}${eraAt(c,a)?t('sep')+esc(eraAt(c,a)):''}${t('sep')}${o.p?t('person'):t('event')}</p>
    <h2>${esc(nm(o))}</h2>
-   <p class="yrs">${fyr(o)}</p>
-   <p class="desc">${esc(ds(o))}</p>
+   ${o.img?'<div class="top"><div>':''}<p class="yrs">${fyr(o)}</p>
+   <p class="desc">${esc(ds(o))}</p>${o.img?`</div>${pic(o)}</div>`:''}
    <div class="pos" aria-label="${esc(t('posL')(nm(c)))}">
     <div class="bar" style="background:${col(o)}33"><div class="mk" style="left:calc(${ml}% - 3px);width:calc(${mw}% + 6px)"></div></div>
     <div class="ends"><span>${esc(nm(c))} ${fcs(c)}</span><span>${fce(c)}</span></div>
@@ -640,6 +653,8 @@ $('#stage').addEventListener('click',e=>{
  if(tl){const bx=tl.getBoundingClientRect(),px=e.clientX-bx.left;setYear(+tl.dataset.a+(px-20)/(+tl.dataset.w-40)*+tl.dataset.sp)}
 });
 let drag=false,jump3=false; // jump3: 範囲ボタンのときはプリセットの位置をそのまま見せる
+// 画像が読み込めなかったら、画像の欄ごと消して元の並びに戻す
+$('#stage').addEventListener('error',e=>{const f=e.target.closest?.('.pic');if(f){f.parentElement.classList.remove('top');f.remove()}},true);
 $('#stage').addEventListener('scroll',e=>{if(e.target.id==='hm3')scrolled3()},true);
 const yAt=(svg,e)=>A3+(e.clientX-svg.getBoundingClientRect().left-+svg.dataset.pad)/+svg.dataset.ppy;
 $('#stage').addEventListener('pointerdown',e=>{

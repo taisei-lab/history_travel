@@ -70,3 +70,24 @@ Excel で編集した場合は「CSV UTF-8」で保存するのがおすすめ�
 
 項目の名前を変えると、その項目を指すつながりが切れます。`check_data.py` がエラーで知らせるので、`from` / `to` も直してください。
 出典がないつながりは「注意」になり、画面では「出典未確認」と表示されます。
+
+## 画像
+
+0次元のカードに出す画像は `images/` に置き、`data.json` の項目の `img` に書きます。次のツールが Wikimedia Commons から集めて、両方を自動で書き込みます。
+
+```
+python tools/fetch_images.py --dry-run            # 調べるだけ
+python tools/fetch_images.py                      # 画像のない人物すべて（--type event で出来事）
+python tools/fetch_images.py --redo "japan:空海"   # 指定した項目だけ取り直す
+```
+
+- 英語版 Wikipedia の `name_en` と同じ名前の記事から、代表画像を取ります。集めたあとは、別人や地図になっていないかを目で確かめてください。
+- 記事名が違うときや画像を替えたいときは `tools/image_sources.json` に書いて `--redo` します。値は、記事名、`File:画像名`、`null`（付けない）、または説明付きの `{"title": 記事名, "note": 日本語, "note_en": 英語}` です。
+- 使うのはパブリックドメイン・CC0・CC BY・CC BY-SA の画像だけです。作者とライセンスは画面にも出るので、消さないでください。
+
+| img の欄 | 中身 |
+|---|---|
+| file, w, h | ファイルの場所と大きさ |
+| by, lic, lic_url | 作者・ライセンス名・ライセンスの URL |
+| page | Wikimedia Commons の元のページ |
+| note, note_en | （任意）何の画像かの説明 |

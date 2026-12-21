@@ -1,0 +1,79 @@
+{
+ "zhou:荀子": "Xunzi (philosopher)",
+ "zhou:荘子": "Zhuang Zhou",
+ "zhou:韓非": "Han Fei",
+ "maurya:カウティリヤ": "Chanakya",
+ "persia:キュロス2世": "Cyrus the Great",
+ "persia:ダレイオス1世": "Darius the Great",
+ "magadha:ブッダ（ガウタマ・シッダールタ）": "The Buddha",
+ "han:劉邦（高祖）": "Emperor Gaozu of Han",
+ "han:光武帝（劉秀）": "Emperor Guangwu of Han",
+ "egypt:クレオパトラ7世": "Cleopatra",
+ "rome:コンスタンティヌス": "Constantine the Great",
+ "rome:テオドシウス": "Theodosius I",
+ "rome:アウグスティヌス": "Augustine of Hippo",
+ "byz:ユスティニアヌス": "Justinian I",
+ "sixd:諸葛亮（孔明）": "Zhuge Liang",
+ "japan:聖徳太子（厩戸王）": "Prince Shōtoku",
+ "hre:オットー1世": "Otto the Great",
+ "hre:カール5世": "Charles V, Holy Roman Emperor",
+ "islam:イブン・シーナー": "Avicenna",
+ "mongol:フレグ": "Hulegu Khan",
+ "ottoman:スレイマン1世": "Suleiman the Magnificent",
+ "songhai:アスキア・ムハンマド": {
+  "title": "File:Askia.jpg",
+  "note": "ガオにあるアスキアの墓",
+  "note_en": "The Tomb of Askia in Gao"
+ },
+ "southafrica:シャカ": {
+  "title": "Shaka",
+  "note": "19世紀に描かれた想像上の姿",
+  "note_en": "Imagined portrait drawn in the 19th century"
+ },
+ "ethiopia:ハイレ・セラシエ1世": "Haile Selassie",
+ "huns:アッティラ": {
+  "title": "File:Képes krónika - 10.oldal - Attila király a trónuson.jpg",
+  "note": "14世紀の『彩飾年代記』に描かれた想像上の姿",
+  "note_en": "Imagined portrait in the 14th-century Illuminated Chronicle"
+ },
+ "aztec:ネサワルコヨトル": {
+  "title": "File:Nezahualcoyotl.jpg",
+  "note": "16世紀の『イシュトリルショチトル絵文書』に描かれた姿",
+  "note_en": "As depicted in the 16th-century Codex Ixtlilxochitl"
+ },
+ "korea:世宗": {
+  "title": "File:Hunminjeongum.jpg",
+  "note": "世宗が公布した文字を説明する本『訓民正音』",
+  "note_en": "The Hunminjeongeum, the book explaining the script Sejong introduced"
+ },
+ "karakhanid:マフムード・カーシュガリー": {
+  "title": "File:Mahmud al-Kashgari map.jpg",
+  "note": "『トルコ語辞典』にのせた世界地図",
+  "note_en": "The world map from his dictionary of the Turkic languages"
+ },
+ "mali:スンジャタ・ケイタ": {
+  "title": "File:Djenne Terracotta Archer (13th-15th cent).jpg",
+  "note": "本人の像ではなく、マリ帝国のころ（13〜15世紀）の弓を射る人の像",
+  "note_en": "Not Sundiata himself: a terracotta archer from Mali, 13th–15th century"
+ },
+ "islam:ムハンマド": {
+  "title": "Muhammad",
+  "note": "預言者のモスク（メディナ）の扉に書かれた、ムハンマドの名",
+  "note_en": "Muhammad's name on a door of the Prophet's Mosque in Medina"
+ },
+ "islam:ハールーン・アッラシード": {
+  "title": "Harun al-Rashid",
+  "note": "治世に造られた金貨",
+  "note_en": "A gold dinar minted during his reign"
+ },
+ "maurya:アショーカ王": {
+  "title": "Ashoka",
+  "note": "サーンチーの仏塔の浮き彫り。仏塔を訪ねるアショーカ王",
+  "note_en": "Relief at Sanchi showing Ashoka visiting a stupa"
+ },
+ "meso:ネブカドネザル2世": {
+  "title": "Nebuchadnezzar II",
+  "note": "王の姿を刻んだ石碑の一部",
+  "note_en": "Part of a stele carved with the king's figure"
+ }
+}
