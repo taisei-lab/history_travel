@@ -20,6 +20,7 @@ import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import datafile
@@ -120,10 +121,10 @@ def main():
     # 2. ファイル → 作者・ライセンス・縮小版の URL
     infos = api(COMMONS, sorted(set(files.values())), prop="imageinfo",
                 iiprop="extmetadata|url|mime|size", iiurlwidth=WIDTH, iiextmetadatalanguage="en",
-                iiextmetadatafilter="LicenseShortName|LicenseUrl|Artist|Attribution")
+                iiextmetadatafilter="LicenseShortName|LicenseUrl|Artist|Attribution|Credit")
 
-    # 3. 確かめて保存
-    done = 0
+    # 3. 使ってよい画像かを確かめる
+    plan = {}
     for k, f in files.items():
         ii = (infos[f].get("imageinfo") or [None])[0]
         if not ii:
@@ -132,6 +133,9 @@ def main():
         meta = {n: plain(m.get("value")) for n, m in ii.get("extmetadata", {}).items()}
         lic = meta.get("LicenseShortName", "")
         by = meta.get("Attribution") or meta.get("Artist") or ""
+        # 作者の欄が空でも、出典の欄に「自分で撮影」以外の名前があればそれを使う
+        if not by and lic.lower().startswith("cc by") and len(meta.get("Credit", "")) < 120:
+            by = re.sub(r"^own work$", "", meta.get("Credit", ""), flags=re.I)
         if not OK_LICENSE.match(lic):
             skipped[k] = f"ライセンス「{lic or '不明'}」は使わない（{f}）"
             continue
@@ -143,21 +147,34 @@ def main():
         w, h = (ii["width"], ii["height"]) if small else (ii["thumbwidth"], ii["thumbheight"])
         img = {"file": "", "w": w, "h": h, "by": by, "lic": lic,
                "lic_url": meta.get("LicenseUrl", "").replace("http://", "https://"), "page": ii["descriptionurl"], **notes.get(k, {})}
-        if not args.dry_run:
-            body, mime = get(ii["thumburl"])
-            if mime not in EXT:
-                skipped[k] = f"画像の形式 {mime} は使えない（{f}）"
-                continue
-            old = items[k].get("img")
-            if old:
-                (ROOT / old["file"]).unlink(missing_ok=True)
-            img["file"] = "images/" + slug(items[k]) + EXT[mime]
-            IMAGES.mkdir(exist_ok=True)
-            (ROOT / img["file"]).write_bytes(body)
-            time.sleep(0.5)
-        items[k]["img"] = img
-        done += 1
-        print(f"  + {k} ← {f}（{lic}）", flush=True)
+        plan[k] = (f, ii["thumburl"], img)
+
+    # 4. 画像を取って保存（相手に負担をかけないよう、同時に3つまで）
+    done = 0
+    with ThreadPoolExecutor(3) as pool:
+        bodies = {} if args.dry_run else {k: pool.submit(get, p[1]) for k, p in plan.items()}
+        for k, (f, _, img) in plan.items():
+            if not args.dry_run:
+                try:
+                    body, mime = bodies[k].result()
+                except OSError as e:
+                    skipped[k] = f"画像を取れなかった（{f}: {e}）"
+                    continue
+                if mime not in EXT:
+                    skipped[k] = f"画像の形式 {mime} は使えない（{f}）"
+                    continue
+                img["file"] = "images/" + slug(items[k]) + EXT[mime]
+                if any(o is not items[k] and o.get("img", {}).get("file") == img["file"] for o in data["items"]):
+                    skipped[k] = f"ファイル名 {img['file']} がほかの項目と重なる"
+                    continue
+                old = items[k].get("img")
+                if old:
+                    (ROOT / old["file"]).unlink(missing_ok=True)
+                IMAGES.mkdir(exist_ok=True)
+                (ROOT / img["file"]).write_bytes(body)
+            items[k]["img"] = img
+            done += 1
+            print(f"  + {k} ← {f}（{img['lic']}）", flush=True)
 
     for k, why in skipped.items():
         print(f"  - {k}: {why}")
