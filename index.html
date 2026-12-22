@@ -134,11 +134,16 @@ html[lang=en] .it.p::before{content:"Person · "}
 .map{display:grid;gap:12px;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:"am eu eu st ea jp" "am af or sa ea jp"}
 .tile{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);display:flex;flex-direction:column}
 .tile.fx{box-shadow:0 0 0 3px var(--acc)}
-.civs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 10px 4px}
 .chip{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:4px 10px;font-size:13px;min-height:32px;line-height:1.3}
 .chip.f{background:var(--acc);color:var(--bg);border-color:var(--acc)}
-.tile .body{padding:2px 4px 8px}
-.more{font-size:13px;color:var(--mut);padding:0 8px}
+.civs2{display:flex;flex-direction:column;gap:8px;padding:10px 10px 6px}
+.cv1{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px;color:var(--ink)}
+.cv2{font-size:12px;color:var(--mut);margin:2px 0 0 4px}
+.nm2{padding:4px 10px 8px;border-top:1px solid var(--line)}
+.nm2 h4{margin:4px 0 4px;font-size:12px;color:var(--mut);font-weight:500}
+.lk{border:0;background:none;padding:2px 0;margin-right:12px;font:inherit;font-size:13px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;line-height:1.6;text-align:left}
+.lk:hover{text-decoration-color:currentColor}
+.more2{font-size:12px;color:var(--mut)}
 /* 3D */
 .hm{display:flex;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);margin-top:4px}
 .hml{flex:none;display:block;border-right:1px solid var(--line)}
@@ -232,7 +237,7 @@ const TX={
   foot:n=>`年代は代表的な説にもとづく概数を含みます（特に古代の年代・生没年には諸説あり）。推定の年には「頃」を付けています。収録データは学習用に選んだ${n}件のサンプルで、data.json を書きかえると増やせます。`,
   dimB:d=>`${d}次元`,sep:' ・ ',person:'人物',event:'出来事',civ:'文明',cnt:n=>`${n}件`,posL:c=>`${c}の歴史の中の位置`,
   samP:'同時代の人物',samE:'同時代の出来事',noneP:'この時期のほかの文明の人物は、まだ収録していません。',noneE:'この時期のほかの文明の出来事は、まだ収録していません。年を動かすか、2次元で見てみてください。',
-  span:n=>`約${n}年`,flowT:c=>`${c}の流れを見る（1次元）`,noCiv:'このアプリに収録した国家・文明はなし',more:n=>`ほか${n}件（幅をせまくすると絞れます）`,
+  span:n=>`約${n}年`,flowT:c=>`${c}の流れを見る（1次元）`,noCiv:'このアプリに収録した国家・文明はなし',nth:(n,a)=>`建国から${a?'約':''}${n}年目`,left:(n,a)=>n>0?`${a?'約':''}${n}年後に終わる`:'この年に終わる',ppl2:'このころの人',evs2:w=>`前後${w}年の出来事`,moreP:n=>`ほか${n}人`,moreE:n=>`ほか${n}件`,
   world:y=>`${y}の世界`,win:'前後の幅',pm:v=>`±${v}年`,mapL:y=>`${y}ごろの世界地図。都と出来事の場所`,
   mapErr:'世界地図を読み込めませんでした（インターネット接続か、maps/land-110m.json を確認してください）。',paren:s=>`（${s}）`,cap:'都：',
   rangeL:'表示する範囲',ranges:{focus:'この文明の周辺',all:'全史',anc:'古代',med:'中世',mod:'近世・近代'},hmL:'地域ごとの文明の年表',
@@ -249,7 +254,7 @@ const TX={
   foot:n=>`Dates include approximate figures based on commonly accepted views (ancient dates and lifespans in particular are debated). Estimated years are marked "c.". The data is a sample of ${n} entries chosen for learning; edit data.json to add more.`,
   dimB:d=>`${d}D`,sep:' · ',person:'Person',event:'Event',civ:'Civilization',cnt:n=>`${n}`,posL:c=>`Position in the history of ${c}`,
   samP:'People of the same era',samE:'Events of the same era',noneP:'No people from other civilizations are recorded for this period yet.',noneE:'No events from other civilizations are recorded for this period yet. Try moving the year, or look at 2D.',
-  span:n=>`about ${n} years`,flowT:c=>`See the flow of ${c} (1D)`,noCiv:'No states or civilizations recorded here',more:n=>`${n} more (narrow the window to filter)`,
+  span:n=>`about ${n} years`,flowT:c=>`See the flow of ${c} (1D)`,noCiv:'No states or civilizations recorded here',nth:(n,a)=>`Year ${a?'c. ':''}${n}`,left:(n,a)=>n>0?`ends ${a?'c. ':''}${n} year${n>1?'s':''} later`:'ends this year',ppl2:'People alive',evs2:w=>`Events within ${w} years`,moreP:n=>`${n} more`,moreE:n=>`${n} more`,
   world:y=>`The world in ${y}`,win:'Window',pm:v=>`±${v} yrs`,mapL:y=>`World map around ${y}: capitals and places of events`,
   mapErr:'Could not load the world map (check your internet connection or maps/land-110m.json).',paren:s=>` (${s})`,cap:'Capital: ',
   rangeL:'Show',ranges:{focus:'Around this civilization',all:'All of history',anc:'Ancient',med:'Medieval',mod:'Early modern & modern'},hmL:'Timeline of civilizations by region',
@@ -395,13 +400,22 @@ function v1(){
 // ===== 2次元 =====
 function v2(){
  const y=S.year,w=S.win;
+ // 地域カード：その年の文明の様子（時代・都・何年目か）と、このころの人・前後の出来事の名前
+ const lk=(L,n,more)=>L.slice(0,n).map(o=>`<button class="lk" data-k="${esc(o.k)}">${esc(nm(o))}</button>`).join('')+(L.length>n?`<span class="more2">${more(L.length-n)}</span>`:'');
  const tiles=RG.map(r=>{
   const civs=CVL.filter(c=>c.r===r.id&&c.s<=y&&c.e>=y);
-  const its=I.filter(o=>o.r===r.id&&dist(o,y)<=w).sort((p,q)=>dist(p,y)-dist(q,y));
+  const its=I.filter(o=>o.r===r.id&&dist(o,y)<=w);
+  const ppl=I.filter(o=>o.r===r.id&&o.p&&o.y<=y&&o.y2>=y).sort((p,q)=>p.y-q.y);
+  const evs=its.filter(o=>!o.p).sort((p,q)=>dist(p,y)-dist(q,y));
   const fx=civs.some(c=>c.id===S.focus);
+  const row=c=>{const e=eraAt(c,y),k=c.caps.length?capAt(c,y):null;
+   const n=y-c.s+1-(c.s<0&&y>0?1:0),left=c.e-y-(y<0&&c.e>0?1:0);
+   return `<div class="cv"><div class="cv1"><button class="chip${c.id===S.focus?' f':''}" data-c="${c.id}" title="${esc(t('flowT')(nm(c)))}">${esc(nm(c))}</button>${e?`<span>${esc(e)}</span>`:''}${k?`<span>${t('cap')}${esc(nm(k))}</span>`:''}</div>
+    <div class="cv2">${t('nth')(n,c.as)}${c.e<2000?t('sep')+t('left')(left,c.ae):''}</div></div>`};
   return `<div class="tile${fx?' fx':''}" style="grid-area:${r.id}"><header style="background:${r.c}">${esc(nm(r))}<small>${its.length?t('cnt')(its.length):''}</small></header>
-   <div class="civs">${civs.length?civs.map(c=>`<button class="chip${c.id===S.focus?' f':''}" data-c="${c.id}" title="${esc(t('flowT')(nm(c)))}">${esc(nm(c))}${eraAt(c,y)?t('sep')+esc(eraAt(c,y)):''}</button>`).join(''):`<span class="empty">${t('noCiv')}</span>`}</div>
-   <div class="body">${its.slice(0,5).map(itemBtn).join('')}${its.length>5?`<p class="more">${t('more')(its.length-5)}</p>`:''}</div></div>`;
+   <div class="civs2">${civs.length?civs.map(row).join(''):`<span class="empty">${t('noCiv')}</span>`}</div>
+   ${ppl.length?`<div class="nm2"><h4>${t('ppl2')}</h4>${lk(ppl,6,t('moreP'))}</div>`:''}
+   ${evs.length?`<div class="nm2"><h4>${t('evs2')(w)}</h4>${lk(evs,5,t('moreE'))}</div>`:''}</div>`;
  }).join('');
  return `<h2>${t('world')(fy(y))}</h2>
  <div class="win"><span>${t('win')}</span>${[25,50,100,200].map(v=>`<button class="btn" data-w="${v}" aria-pressed="${S.win===v}">${t('pm')(v)}</button>`).join('')}</div>
@@ -464,7 +478,8 @@ function drawMap(){
  const box=svg.parentNode;
  if(W>box.clientWidth){
   const m=caps.find(m=>m.f);
-  if(map2.f!==S.focus&&m){box.scrollLeft=m.x-box.clientWidth/2;map2.f=S.focus}else box.scrollLeft=map2.x;
+  // 見ている文明がその年にないときは、旧大陸のまん中（ヨーロッパ〜アジア）から見せる
+  if(map2.f!==S.focus){box.scrollLeft=(m?m.x:W*.6)-box.clientWidth/2;map2.f=S.focus}else box.scrollLeft=map2.x;
   map2.x=box.scrollLeft;
  }
 }
