@@ -24,6 +24,10 @@ h1{font:800 clamp(26px,4vw,40px)/1.05 "Shippori Mincho B1",serif;margin:0}
 .ttl{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:0 0 14px}
 #lang{background:transparent;color:#fff;border:1px solid #fff9;border-radius:999px;padding:4px 14px;min-height:36px;font-size:14px}
 #lang:hover{background:#ffffff1f}
+.nv{display:flex;align-items:center;gap:4px 12px}
+#bk{margin-bottom:6px;background:transparent;color:#fff;border:1px solid #fff9;border-radius:999px;padding:4px 14px;min-height:44px;font-size:14px;white-space:nowrap}
+#bk:hover{background:#ffffff1f}
+#bk:disabled{opacity:.45;background:transparent;cursor:default}
 nav#dims{display:flex;gap:4px;flex-wrap:wrap}
 nav#dims button{background:transparent;border:0;color:#fff;opacity:.78;padding:10px 14px 12px;min-height:44px;border-radius:10px 10px 0 0;text-align:left;line-height:1.2}
 nav#dims button b{display:block;font:800 22px/1 "Shippori Mincho B1",serif}
@@ -168,12 +172,13 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding-
 <header>
  <div class="wrap">
   <div class="ttl"><h1 id="ttl">世界史 次元の旅</h1><button id="lang" type="button" lang="en">English</button></div>
+  <div class="nv"><button id="bk" type="button" disabled>← 戻る</button>
   <nav id="dims" aria-label="次元">
    <button id="d0" data-d="0"><b>0</b><span>点 ・ 人と出来事</span></button>
    <button id="d1" data-d="1"><b>1</b><span>線 ・ 時の流れ</span></button>
    <button id="d2" data-d="2"><b>2</b><span>面 ・ 同時代の世界</span></button>
    <button id="d3" data-d="3"><b>3</b><span>俯瞰 ・ 世界史全体</span></button>
-  </nav>
+  </nav></div>
  </div>
 </header>
 <section id="ctl">
@@ -233,7 +238,7 @@ const era=e=>e&&((EN()&&e[3])||e[2]);
 const TX={
  ja:{ttl:'世界史 次元の旅',dimsL:'次元',dims:['点 ・ 人と出来事','線 ・ 時の流れ','面 ・ 同時代の世界','俯瞰 ・ 世界史全体'],
   q:'さがす',qph:'人物・出来事・文明を検索（/ キー）',qs:'検索結果',yr:'年をうごかす',kh:'（← → キーで10年、Shift を押しながらで100年）',
-  pv:'← 前の出来事',pvT:'いまの文明の前の出来事へ',nx:'次の出来事 →',nxT:'いまの文明の次の出来事へ',m100:'−100年',p100:'＋100年',
+  bk:'← 戻る',bkT:'ひとつ前に見ていた画面へ',pv:'← 前の出来事',pvT:'いまの文明の前の出来事へ',nx:'次の出来事 →',nxT:'いまの文明の次の出来事へ',m100:'−100年',p100:'＋100年',
   foot:n=>`年代は代表的な説にもとづく概数を含みます（特に古代の年代・生没年には諸説あり）。推定の年には「頃」を付けています。収録データは学習用に選んだ${n}件のサンプルで、data.json を書きかえると増やせます。`,
   dimB:d=>`${d}次元`,sep:' ・ ',person:'人物',event:'出来事',civ:'文明',cnt:n=>`${n}件`,posL:c=>`${c}の歴史の中の位置`,
   samP:'同時代の人物',samE:'同時代の出来事',noneP:'この時期のほかの文明の人物は、まだ収録していません。',noneE:'この時期のほかの文明の出来事は、まだ収録していません。年を動かすか、2次元で見てみてください。',
@@ -250,7 +255,7 @@ const TX={
    '俯瞰 ― すべての文明の流れを地域ごとに並べ、世界史全体を見渡す図。図を押すかドラッグで年が動きます。']},
  en:{ttl:'World History in Dimensions',dimsL:'Dimensions',dims:['Point · People & events','Line · Flow of time','Plane · The world at once','Overview · All of history'],
   q:'Search',qph:'Search people, events, civilizations (/ key)',qs:'Search results',yr:'Move the year',kh:' (← → keys: 10 years; with Shift: 100 years)',
-  pv:'← Previous event',pvT:'Previous event of this civilization',nx:'Next event →',nxT:'Next event of this civilization',m100:'−100 yrs',p100:'+100 yrs',
+  bk:'← Back',bkT:'Back to the previous screen',pv:'← Previous event',pvT:'Previous event of this civilization',nx:'Next event →',nxT:'Next event of this civilization',m100:'−100 yrs',p100:'+100 yrs',
   foot:n=>`Dates include approximate figures based on commonly accepted views (ancient dates and lifespans in particular are debated). Estimated years are marked "c.". The data is a sample of ${n} entries chosen for learning; edit data.json to add more.`,
   dimB:d=>`${d}D`,sep:' · ',person:'Person',event:'Event',civ:'Civilization',cnt:n=>`${n}`,posL:c=>`Position in the history of ${c}`,
   samP:'People of the same era',samE:'Events of the same era',noneP:'No people from other civilizations are recorded for this period yet.',noneE:'No events from other civilizations are recorded for this period yet. Try moving the year, or look at 2D.',
@@ -615,12 +620,31 @@ function ticks(){
  $('#yt').innerHTML=s;
 }
 // ブラウザの「戻る」用：次元・文明・選んだ項目が変わったら履歴に積み、年だけの変化は今の履歴を書きかえる
-let navBack=false;
+// HS は通った画面の控え、hn はいま何番目か。画面の「← 戻る」は hn が0より大きいときだけ押せる
+let navBack=false,hn=+(history.state&&history.state.n)||0,bkT=0,bkN=null; // bkN は「← 戻る」で向かっている先の番号
+const HS=[];
 function nav(full){
- const k={dim:S.dim,focus:S.focus,sel:S.sel,year:S.year},c=history.state&&history.state.hd;
- try{if(full&&!navBack&&c&&(c.dim!==k.dim||c.focus!==k.focus||c.sel!==k.sel))history.pushState({hd:k},'');else history.replaceState({hd:k},'')}catch(e){}
+ const k={dim:S.dim,focus:S.focus,sel:S.sel,year:S.year},c=HS[hn]||(history.state&&history.state.hd);
+ const add=full&&!navBack&&c&&(c.dim!==k.dim||c.focus!==k.focus||c.sel!==k.sel);
+ if(add){clearTimeout(bkT);bkN=null;HS.length=++hn}
+ HS[hn]=k;
+ if(!navBack)try{history[add?'pushState':'replaceState']({hd:k,n:hn},'')}catch(e){}
+ $('#bk').disabled=hn<1;
 }
-addEventListener('popstate',e=>{const h=e.state&&e.state.hd;if(!h||!S)return;Object.assign(S,h);navBack=true;closeQ();render(true);navBack=false});
+function goTo(h,n){hn=n;Object.assign(S,h);navBack=true;closeQ();render(true);navBack=false}
+addEventListener('popstate',e=>{const h=e.state&&e.state.hd;if(!h||!S)return;
+ const n=+e.state.n||0;goTo(h,n);
+ if(bkN!==null&&n>bkN)history.go(bkN-n); // 続けて押されたときは、残りの分も戻る
+ else{clearTimeout(bkT);bkN=null}
+});
+// ブラウザの履歴が使えない場所（アプリの中など）では popstate が来ないので、少し待って控えから戻す
+$('#bk').addEventListener('click',()=>{
+ const first=bkN===null,n=(first?hn:bkN)-1;
+ if(!S||n<0)return;
+ bkN=n;clearTimeout(bkT);
+ bkT=setTimeout(()=>{bkN=null;if(HS[n])goTo(HS[n],n)},400);
+ if(first)try{history.back()}catch(e){}
+});
 function render(full){
  ctl();save();nav(full);
  const st=$('#stage');
@@ -740,6 +764,7 @@ function applyLang(){
  $('#ql').textContent=t('q');$('#q').placeholder=t('qph');$('#qs').setAttribute('aria-label',t('qs'));
  $('#yrl').textContent=t('yr');$('#ctl .kh').textContent=t('kh');
  for(const k of ['pv','nx','m100','p100'])$('#'+k).textContent=t(k);
+ $('#bk').textContent=t('bk');$('#bk').title=t('bkT');
  $('#pv').title=t('pvT');$('#nx').title=t('nxT');
  $('#foot').textContent=t('foot')(I.length);
  ticks();SX=null;
