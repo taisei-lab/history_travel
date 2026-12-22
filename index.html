@@ -318,9 +318,22 @@ function stepEvent(dir){
 // 画像と、その作者・ライセンス・元のページ。古い時代の人物は想像図が多いので、ひとこと添える
 const pic=o=>{
  const g=o.img,nt=(EN()&&g.note_en)||g.note||(o.p&&o.y2<1500?t('old'):''),sep=EN()?', ':'、',url=u=>/^https:/.test(u)?esc(u):'#';
- return `<figure class="pic"><img src="${esc(g.file)}" width="${+g.w}" height="${+g.h}" style="width:min(100%,${Math.round(300*g.w/g.h)}px)" alt="${esc(nm(o))}">
+ return `<figure class="pic"><img data-f="${esc(g.file)}" data-c="${esc(o.c)}" width="${+g.w}" height="${+g.h}" style="width:min(100%,${Math.round(300*g.w/g.h)}px)" alt="${esc(nm(o))}">
   <figcaption>${nt?`<p class="nt">${esc(nt)}</p>`:''}${t('by')}${esc(g.by||t('unk'))}${sep}${g.lic_url?`<a href="${url(g.lic_url)}" target="_blank" rel="noopener">${esc(g.lic)}</a>`:esc(g.lic)}${sep}<a href="${url(g.page)}" target="_blank" rel="noopener">Wikimedia Commons</a>${sep}${t('small')}</figcaption></figure>`;
 };
+// アーティファクトでは、画像を文明ごとのまとめ（imgpack/、tools/pack_images.py で作る）から読む。
+// imgpack/index.json に「どの画像がどのまとめにあるか」が書いてある。
+// まとめが無いとき（手元で開いたときなど）は images/ の画像をそのまま使う
+const PK={},getJ=u=>fetch(u).then(r=>r.ok?r.json():{}).catch(()=>({}));
+let PX=null;
+function pics(){
+ document.querySelectorAll('img[data-f]').forEach(async im=>{
+  const f=im.dataset.f;im.removeAttribute('data-f');
+  const n=(await(PX||(PX=getJ('imgpack/index.json'))))[f];
+  const p=typeof n==='string'&&/^[\w-]+$/.test(n)?await(PK[n]||(PK[n]=getJ('imgpack/'+n+'.json'))):{};
+  im.src=typeof p[f]==='string'&&p[f].startsWith('data:image/')?p[f]:f;
+ });
+}
 function v0(){
  const o=IK[S.sel]||nearestIn(S.focus,S.year);S.sel=o.k;
  const c=CV[o.c],[a,b]=rng(o);
@@ -619,6 +632,7 @@ function render(full){
  st.innerHTML=[v0,v1,v2,v3][S.dim]();
  if(S.dim===3){draw3();if(!jump3)place3(true);jump3=false}
  if(S.dim===2)drawMap();
+ if(S.dim===0)pics();
  if(S.dim===1){const sc=$('#tls'),tl=$('#tl');const cx=20+(S.year-+tl.dataset.a)/+tl.dataset.sp*(+tl.dataset.w-40);sc.scrollLeft=cx-sc.clientWidth/2}
  if(full&&S.dim===0)st.scrollIntoView&&window.scrollY>st.offsetTop&&window.scrollTo({top:st.offsetTop-120});
 }

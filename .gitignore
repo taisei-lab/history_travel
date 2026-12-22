@@ -1,3 +1,6 @@
 # Python が自動で作るキャッシュ
 __pycache__/
 *.pyc
+
+# アーティファクト用に作る画像のまとめ（tools/pack_images.py）
+imgpack/

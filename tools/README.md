@@ -91,3 +91,13 @@ python tools/fetch_images.py --redo "japan:空海"   # 指定した項目だけ�
 | by, lic, lic_url | 作者・ライセンス名・ライセンスの URL |
 | page | Wikimedia Commons の元のページ |
 | note, note_en | （任意）何の画像かの説明 |
+
+### アーティファクトに送るとき
+
+アーティファクトは1つの版に入れられるファイルが512個までなので、画像は1枚ずつではなく、まとめて送ります。
+
+```
+python tools/pack_images.py   # imgpack/ に、文明ごとのまとめ（1ファイル約1.5MBまで）と index.json を作る
+```
+
+画面は `imgpack/` があればそこから画像を読み、なければ `images/` を使います。`imgpack/` は作り直せるので git には入れません（`.gitignore`）。画像を変えたら、送る前に毎回作り直してください。
