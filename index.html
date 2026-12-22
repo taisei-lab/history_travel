@@ -123,8 +123,8 @@ html[lang=en] .it.p::before{content:"Person · "}
 .tl .cur b{position:absolute;top:0;left:4px;background:var(--acc);color:var(--bg);font-size:12px;padding:1px 6px;border-radius:4px;white-space:nowrap}
 .sel{outline:2px solid var(--acc)}
 /* 2D */
-.wm{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--sea);margin-bottom:16px}
-#wmap{display:block;width:100%;height:auto}
+.wm{border:1px solid var(--line);border-radius:14px;overflow-x:auto;overflow-y:hidden;background:var(--sea);margin-bottom:16px}
+#wmap{display:block}
 #wmap .sea{fill:var(--sea)}#wmap .land{fill:var(--landc);stroke:var(--landl);stroke-width:.6}#wmap .grat{fill:none;stroke:var(--landl);stroke-opacity:.35;stroke-width:.5}
 #wmap text{font:12px "Zen Kaku Gothic New",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:3px;stroke-linejoin:round}
 #wmap text.f{font-weight:700;font-size:13px}
@@ -143,7 +143,7 @@ html[lang=en] .it.p::before{content:"Person · "}
 .hm{display:flex;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);margin-top:4px}
 .hml{flex:none;display:block;border-right:1px solid var(--line)}
 .hm3{flex:1;min-width:0;overflow-x:auto}
-#hm{display:block;touch-action:pan-y;cursor:crosshair;user-select:none}
+#hm{display:block;touch-action:pan-x pan-y;cursor:crosshair;user-select:none}
 #hm text{font-family:"Zen Kaku Gothic New",sans-serif}
 .strip{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:14px;padding:14px 16px;background:var(--soft);border-radius:14px}
 .strip b{font:700 20px/1.2 "Shippori Mincho B1",serif}
@@ -421,7 +421,8 @@ function posOf(o){
 function drawMap(){
  const svg=$('#wmap');if(!svg)return;
  if(!window.d3||!LAND){svg.parentNode.outerHTML=`<p class="empty">${t('mapErr')}</p>`;return}
- const W=Math.max(320,svg.parentNode.clientWidth);
+ // スマホなど狭い画面では大きく描いて、枠の中で横にスクロールして見る
+ const VW=Math.max(320,svg.parentNode.clientWidth),W=VW<600?Math.min(1200,VW*3):VW;
  // 南緯50°〜北緯72°が横幅いっぱいに入るように投影を合わせる（南極は省く）
  const ext={type:'MultiPoint',coordinates:[[-180,0],[180,0],[0,72],[0,-50]]};
  const pr=d3.geoEqualEarth().fitWidth(W,ext),P=d3.geoPath(pr);
@@ -459,7 +460,15 @@ function drawMap(){
  }
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('width',W);svg.setAttribute('height',H);
  svg.innerHTML=g+dots+cg+tg; // 点 → 都の円 → 文明名の順に重ねる
+ // 横にスクロールできるとき：見ている文明が変わったらその都を真ん中に、同じなら前の位置のまま
+ const box=svg.parentNode;
+ if(W>box.clientWidth){
+  const m=caps.find(m=>m.f);
+  if(map2.f!==S.focus&&m){box.scrollLeft=m.x-box.clientWidth/2;map2.f=S.focus}else box.scrollLeft=map2.x;
+  map2.x=box.scrollLeft;
+ }
 }
+let map2={f:null,x:0}; // 2次元の地図の横スクロール位置（描き直しても保つ）
 
 // ===== 3次元 =====
 let rows3=null;
@@ -480,7 +489,8 @@ function draw3(){
  const svg=$('#hm'),box=$('#hm3'),lb=$('#hml');if(!svg)return;
  if(!rows3)layout3();
  if(!Array.isArray(S.v3)||S.v3.length!==2)S.v3=rangeYears();
- const VW=Math.max(box.clientWidth,320),pad=14,T=34,RH=26,LW=132;
+ const nar=$('.hm').clientWidth<600; // 狭い画面では地域名の列を細くし、名前は折り返す
+ const VW=Math.max(box.clientWidth,320),pad=14,T=34,RH=26,LW=nar?84:132,fs=nar?11:13;
  const [va,vb]=S.v3;
  const ppy=Math.min((VW-pad*2)/Math.max(50,vb-va),16000/(B3-A3)); // 1年あたりの px
  const W=Math.max(VW,Math.round((B3-A3)*ppy+pad*2)),x=y=>pad+(y-A3)*ppy;
@@ -490,7 +500,7 @@ function draw3(){
  for(const{r,cs,n}of rows3){
   const h=n*RH;
   g+=`<rect x="0" y="${yy-4}" width="${W}" height="${h+8}" fill="${r.c}" opacity=".07"/>`;
-  lg+=`<rect x="0" y="${yy-4}" width="${LW}" height="${h+8}" fill="${r.c}" opacity=".07"/><text x="10" y="${yy+h/2+5}" font-size="13" font-weight="700" fill="${r.c}">${esc(nm(r))}</text>`;
+  lg+=`<rect x="0" y="${yy-4}" width="${LW}" height="${h+8}" fill="${r.c}" opacity=".07"/>${lab3(nm(r),LW-12,fs).map((s,i,a)=>`<text x="${nar?6:10}" y="${yy+h/2+fs*.4+(i-(a.length-1)/2)*(fs+2)}" font-size="${fs}" font-weight="700" fill="${r.c}">${esc(s)}</text>`).join('')}`;
   for(const c of cs){
    if(c.e<A3||c.s>B3)continue;
    const x1=x(Math.max(c.s,A3)),x2=x(Math.min(c.e,B3)),wd=Math.max(2,x2-x1),y0=yy+c.row*RH,f=c.id===S.focus;
@@ -516,6 +526,12 @@ function draw3(){
  lb.setAttribute('width',LW);lb.setAttribute('height',H);lb.setAttribute('viewBox',`0 0 ${LW} ${H}`);lb.innerHTML=lg;
  box.scrollLeft=x(va)-pad;
  place3(false);
+}
+// 地域名を幅 w に収まるように行に分ける（英語は単語ごと、日本語は漢字とカタカナの境目か「・」の後）
+function lab3(s,w,fs){
+ const tk=/\s/.test(s)?s.split(' ').map((x,i,a)=>i<a.length-1?x+' ':x):s.match(/[一-龥々]+|[ァ-ヶー]+・?|[^一-龥々ァ-ヶー]+/g).flatMap(x=>tw(x,fs)<=w?[x]:[...x]);
+ const L=[''];for(const x of tk){const c=L[L.length-1];if(c&&tw((c+x).trim(),fs)>w)L.push(x);else L[L.length-1]=c+x}
+ return L.map(x=>x.trim());
 }
 // 年→年表上の x（px）
 const x3=(svg,y)=>+svg.dataset.pad+(Math.max(A3,Math.min(B3,y))-A3)*+svg.dataset.ppy;
@@ -649,16 +665,18 @@ $('#stage').addEventListener('click',e=>{
  const w=e.target.closest('[data-w]');if(w&&w.tagName==='BUTTON'){S.win=+w.dataset.w;render(true);return}
  const r=e.target.closest('[data-rg]');if(r){S.range=r.dataset.rg;S.v3=null;jump3=true;render(true);return}
  const g=e.target.closest('[data-go]');if(g){setDim(+g.dataset.go);return}
+ const hm=e.target.closest('#hm'); // 3次元：タップ（クリック）した年と文明に合わせる
+ if(hm){const c=e.target.closest('[data-c]');if(c)S.focus=c.dataset.c;setYear(yAt(hm,e));return}
  const tl=e.target.closest('#tl');
  if(tl){const bx=tl.getBoundingClientRect(),px=e.clientX-bx.left;setYear(+tl.dataset.a+(px-20)/(+tl.dataset.w-40)*+tl.dataset.sp)}
 });
 let drag=false,jump3=false; // jump3: 範囲ボタンのときはプリセットの位置をそのまま見せる
 // 画像が読み込めなかったら、画像の欄ごと消して元の並びに戻す
 $('#stage').addEventListener('error',e=>{const f=e.target.closest?.('.pic');if(f){f.parentElement.classList.remove('top');f.remove()}},true);
-$('#stage').addEventListener('scroll',e=>{if(e.target.id==='hm3')scrolled3()},true);
+$('#stage').addEventListener('scroll',e=>{if(e.target.id==='hm3')scrolled3();else if(e.target.classList?.contains('wm'))map2.x=e.target.scrollLeft},true);
 const yAt=(svg,e)=>A3+(e.clientX-svg.getBoundingClientRect().left-+svg.dataset.pad)/+svg.dataset.ppy;
 $('#stage').addEventListener('pointerdown',e=>{
- const svg=e.target.closest('#hm');if(!svg)return;
+ const svg=e.target.closest('#hm');if(!svg||e.pointerType==='touch')return; // 指ではドラッグせず、年表をスクロールできるようにする
  const c=e.target.closest('[data-c]');if(c)S.focus=c.dataset.c;
  drag=true;svg.setPointerCapture(e.pointerId);setYear(yAt(svg,e));
 });
