@@ -131,7 +131,7 @@ html[lang=en] .it.p::before{content:"Person · "}
 #wmap [data-c],#wmap [data-k]{cursor:pointer}
 #wmap circle[data-k]:hover{stroke-width:3}
 .win{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:14px;color:var(--mut);font-size:14px}
-.map{display:grid;gap:12px;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:"am eu eu st ea jp" "am af or sa ea jp"}
+.map{display:grid;gap:12px;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:"am eu eu st ea jp" "am af or sa se oc"}
 .tile{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);display:flex;flex-direction:column}
 .tile.fx{box-shadow:0 0 0 3px var(--acc)}
 .chip{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:4px 10px;font-size:13px;min-height:32px;line-height:1.3}
@@ -156,11 +156,11 @@ html[lang=en] .it.p::before{content:"Person · "}
 footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding-block:18px 28px}
 @media(max-width:900px){
  .d0{grid-template-columns:minmax(0,1fr)}
- .map{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"eu st" "or sa" "af ea" "jp am"}
+ .map{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"eu st" "or sa" "af ea" "se jp" "oc am"}
  #ctl .wrap{grid-template-columns:auto minmax(0,1fr)}
  #ctl .steps{grid-column:1/-1;order:4;justify-content:flex-start}
 }
-@media(max-width:560px){.top{grid-template-columns:minmax(0,1fr);gap:12px}.top .pic{order:-1}.yt span.h{display:none}#ctl .kh{display:none}#ctl .sr{grid-column:1/-1;order:2}.map{grid-template-columns:minmax(0,1fr);grid-template-areas:"eu" "or" "af" "st" "sa" "ea" "jp" "am"}nav#dims button{padding:8px 10px 10px}nav#dims button span{display:none}}
+@media(max-width:560px){.top{grid-template-columns:minmax(0,1fr);gap:12px}.top .pic{order:-1}.yt span.h{display:none}#ctl .kh{display:none}#ctl .sr{grid-column:1/-1;order:2}.map{grid-template-columns:minmax(0,1fr);grid-template-areas:"eu" "or" "af" "st" "sa" "se" "ea" "jp" "oc" "am"}nav#dims button{padding:8px 10px 10px}nav#dims button span{display:none}}
 @media(prefers-reduced-motion:no-preference){#stage.anim>*{animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:scale(.985)}}}
 </style>
 </head>
@@ -601,8 +601,15 @@ function ticks(){
  }
  $('#yt').innerHTML=s;
 }
+// ブラウザの「戻る」用：次元・文明・選んだ項目が変わったら履歴に積み、年だけの変化は今の履歴を書きかえる
+let navBack=false;
+function nav(full){
+ const k={dim:S.dim,focus:S.focus,sel:S.sel,year:S.year},c=history.state&&history.state.hd;
+ try{if(full&&!navBack&&c&&(c.dim!==k.dim||c.focus!==k.focus||c.sel!==k.sel))history.pushState({hd:k},'');else history.replaceState({hd:k},'')}catch(e){}
+}
+addEventListener('popstate',e=>{const h=e.state&&e.state.hd;if(!h||!S)return;Object.assign(S,h);navBack=true;closeQ();render(true);navBack=false});
 function render(full){
- ctl();save();
+ ctl();save();nav(full);
  const st=$('#stage');
  if(S.dim===3&&$('#hm')&&!full){if($('#hm').dataset.f===S.focus)place3(true);else draw3();return}
  // 1次元で文明が同じなら、作り直さずにカーソルだけ動かす
