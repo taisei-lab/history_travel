@@ -16,6 +16,7 @@ CSV の列（1行目は見出し）:
   （任意）place, lat, lon  都と違う場所なら、地名と緯度・経度（例: 関ヶ原, 35.37, 136.47）。
                           書かなければ、地図ではその年の文明の都に表示される
   （任意）name_en, desc_en, place_en  英語表示用の名前・説明・地名。空なら英語表示でも日本語で出る
+  （任意）more, more_en  詳しい説明（その後の影響や意味）と、その英語
 """
 import argparse
 import csv
@@ -23,7 +24,7 @@ import sys
 
 import datafile
 
-COLUMNS = ["type", "civ", "year", "year2", "name", "approx", "approx2", "desc"]  # 必須の列（place, lat, lon, name_en, desc_en, place_en は任意）
+COLUMNS = ["type", "civ", "year", "year2", "name", "approx", "approx2", "desc"]  # 必須の列（place, lat, lon, name_en, desc_en, place_en, more, more_en は任意）
 
 
 def read_csv(path):
@@ -79,6 +80,9 @@ def to_item(row, line):
     item["desc"] = text("desc")
     if text("desc_en"):
         item["desc_en"] = text("desc_en")
+    for k in ("more", "more_en"):
+        if text(k):
+            item[k] = text(k)
     return item
 
 

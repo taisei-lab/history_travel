@@ -10,9 +10,10 @@ from pathlib import Path
 DEFAULT_PATH = Path(__file__).resolve().parent.parent / "data.json"
 
 # 項目を書き出すときのキーの順番
-# name_en / place_en / desc_en は英語表示用（なければ日本語で表示される）
+# name_en / place_en / desc_en / more_en は英語表示用（なければ日本語で表示される）
+# more は詳しい説明（なくてもよい）
 ITEM_KEYS = ["type", "civ", "year", "year2", "name", "name_en", "approx", "approx2",
-             "place", "place_en", "lat", "lon", "desc", "desc_en", "img"]
+             "place", "place_en", "lat", "lon", "desc", "desc_en", "more", "more_en", "img"]
 
 
 def setup_console():
@@ -256,7 +257,7 @@ def _check_images(data, errors, warnings):
 
 def _check_english(data, warnings):
     """英語表示用の欄（name_en など）が欠けているものを、種類ごとにまとめて注意として出す。"""
-    lack = {"地域": [], "文明": [], "時代名": [], "都": [], "項目の名前": [], "項目の説明": [], "項目の場所": [], "つながりの説明": []}
+    lack = {"地域": [], "文明": [], "時代名": [], "都": [], "項目の名前": [], "項目の説明": [], "詳しい説明": [], "項目の場所": [], "つながりの説明": []}
     for r in data["regions"]:
         if not r.get("name_en"):
             lack["地域"].append(r.get("name", "?"))
@@ -275,6 +276,10 @@ def _check_english(data, warnings):
             lack["項目の名前"].append(name)
         if o.get("desc") and not o.get("desc_en"):
             lack["項目の説明"].append(name)
+        if o.get("more") and not o.get("more_en"):
+            lack["詳しい説明"].append(name)
+        if o.get("more_en") and not o.get("more"):
+            warnings.append(f"「{name}」: more_en があるのに、日本語の詳しい説明 more がありません")
         if o.get("place") and not o.get("place_en"):
             lack["項目の場所"].append(name)
     for l in data.get("links") or []:
