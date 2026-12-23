@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>世界史 次元の旅</title>
-<meta name="claude:search" content="世界の歴史を0次元から3次元へズームアウトしながら探検するインタラクティブな年表アプリ。人物や出来事（点）、ひとつの文明の時の流れ（線）、ある年の世界を世界地図上の都と出来事の点で輪切りにした図（面）、すべての文明を重ねた世界史全体図（俯瞰）を切り替えて見られる。ローマ帝国を起点に、人物と出来事には画像が付く。年スライダーや名前の検索で時代と文明を移動し、同時代の他地域の人物や出来事へ飛べる。歴史年表、ヒストマップ、同時代史ビューアのようなもの。">
+<meta name="claude:search" content="世界の歴史を0次元から3次元へズームアウトしながら探検するインタラクティブな年表アプリ。人物や出来事（点）、ひとつの文明の時の流れ（線）、ある年の世界を世界地図上の都と出来事の点で輪切りにした図（面）、すべての文明を重ねた世界史全体図（俯瞰）を切り替えて見られる。ローマ帝国を起点に、人物と出来事には画像が付く。年スライダーや名前の検索で時代と文明を移動し、同時代の他地域の人物や出来事へ飛べる。同じころの世界や説明文から答える4択クイズもある。歴史年表、ヒストマップ、同時代史ビューアのようなもの。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--sea:light-dark(#e2ecf2,#132029);--landc:light-dark(#ece3d3,#2e2724);--landl:light-dark(#c4b69f,#4d433d);--bg:light-dark(#ffffff,#141011);--ink:light-dark(#1e1a18,#efe8e2);--mut:light-dark(#6a615b,#a89e97);--line:light-dark(#e6e0da,#372e2c);--soft:light-dark(#f4f1ed,#1f1a19);--card:light-dark(#ffffff,#1a1515);--band:light-dark(#9b2826,#5c1a1a);--acc:light-dark(#1f4fa8,#8db0ff)}
+:root{color-scheme:light dark;--sea:light-dark(#e2ecf2,#132029);--landc:light-dark(#ece3d3,#2e2724);--landl:light-dark(#c4b69f,#4d433d);--bg:light-dark(#ffffff,#141011);--ink:light-dark(#1e1a18,#efe8e2);--mut:light-dark(#6a615b,#a89e97);--line:light-dark(#e6e0da,#372e2c);--soft:light-dark(#f4f1ed,#1f1a19);--card:light-dark(#ffffff,#1a1515);--band:light-dark(#9b2826,#5c1a1a);--acc:light-dark(#1f4fa8,#8db0ff);--okc:light-dark(#1d7040,#6fcf97);--ngc:light-dark(#b3261e,#ff9c92)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -22,8 +22,22 @@ header{background:var(--band);color:#fff}
 header .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;padding-block:20px 0}
 h1{font:800 clamp(26px,4vw,40px)/1.05 "Shippori Mincho B1",serif;margin:0}
 .ttl{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:0 0 14px}
-#lang{background:transparent;color:#fff;border:1px solid #fff9;border-radius:999px;padding:4px 14px;min-height:36px;font-size:14px}
-#lang:hover{background:#ffffff1f}
+#lang,#qz{background:transparent;color:#fff;border:1px solid #fff9;border-radius:999px;padding:4px 14px;min-height:36px;font-size:14px}
+#lang:hover,#qz:hover{background:#ffffff1f}
+#qz[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+.qz{max-width:760px}
+.qz h2{font:800 clamp(21px,3vw,28px)/1.45 "Shippori Mincho B1",serif;margin:6px 0 16px;outline:0}
+.qz h3{margin:18px 0 8px;font-size:16px}
+.qz .no{color:var(--mut);font-size:14px;margin:0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.qz .ds{font-size:18px;line-height:1.8;margin:0 0 18px}
+.qz .chs{display:grid;gap:8px}
+.ch{display:flex;gap:10px;align-items:center;text-align:left;width:100%;min-height:52px;padding:8px 14px;border:1px solid var(--line);background:var(--card);border-radius:10px;line-height:1.4}
+.ch>b{flex:none;color:var(--mut);font-weight:500;width:1em}.ch>span{flex:1}.ch small{display:block;color:var(--mut);font-size:13px}.ch em{flex:none;font-style:normal;font-weight:700;font-size:14px}
+.ch:not(:disabled):hover{border-color:var(--ink)}.ch:disabled{cursor:default}
+.ch.ok{border:2px solid var(--okc);padding:7px 13px}.ch.ng{border:2px solid var(--ngc);padding:7px 13px}.ch.ok em{color:var(--okc)}.ch.ng em{color:var(--ngc)}
+.qz .ans{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.qz .ans p{margin:4px 0 12px}
+.qz .btn.go{background:var(--ink);color:var(--bg);border-color:var(--ink);padding-inline:20px}.qz .btn:disabled{opacity:.45;cursor:default}
+.qz .sc{font:800 44px/1.2 "Shippori Mincho B1",serif;margin:0 0 6px}
 .nv{display:flex;align-items:center;gap:4px 12px}
 #bk{margin-bottom:6px;background:transparent;color:#fff;border:1px solid #fff9;border-radius:999px;padding:4px 14px;min-height:44px;font-size:14px;white-space:nowrap}
 #bk:hover{background:#ffffff1f}
@@ -164,14 +178,14 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding-
  #ctl .wrap{grid-template-columns:auto minmax(0,1fr)}
  #ctl .steps{grid-column:1/-1;order:4;justify-content:flex-start}
 }
-@media(max-width:560px){.top{grid-template-columns:minmax(0,1fr);gap:12px}.top .pic{order:-1}.yt span.h{display:none}#ctl .kh{display:none}#ctl .sr{grid-column:1/-1;order:2}.map{grid-template-columns:minmax(0,1fr);grid-template-areas:"eu" "or" "af" "st" "sa" "se" "ea" "jp" "oc" "am"}nav#dims button{padding:8px 10px 10px}nav#dims button span{display:none}}
+@media(max-width:560px){.ttl{gap:8px}h1{font-size:23px}#lang,#qz{padding-inline:9px}.top{grid-template-columns:minmax(0,1fr);gap:12px}.top .pic{order:-1}.yt span.h{display:none}#ctl .kh{display:none}#ctl .sr{grid-column:1/-1;order:2}.map{grid-template-columns:minmax(0,1fr);grid-template-areas:"eu" "or" "af" "st" "sa" "se" "ea" "jp" "oc" "am"}nav#dims button{padding:8px 10px 10px}nav#dims button span{display:none}}
 @media(prefers-reduced-motion:no-preference){#stage.anim>*{animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:scale(.985)}}}
 </style>
 </head>
 <body>
 <header>
  <div class="wrap">
-  <div class="ttl"><h1 id="ttl">世界史 次元の旅</h1><button id="lang" type="button" lang="en">English</button></div>
+  <div class="ttl"><h1 id="ttl">世界史 次元の旅</h1><button id="lang" type="button" lang="en">English</button><button id="qz" type="button">クイズ</button></div>
   <div class="nv"><button id="bk" type="button" disabled>← 戻る</button>
   <nav id="dims" aria-label="次元">
    <button id="d0" data-d="0"><b>0</b><span>点 ・ 人と出来事</span></button>
@@ -248,6 +262,10 @@ const TX={
   rangeL:'表示する範囲',ranges:{focus:'この文明の周辺',all:'全史',anc:'古代',med:'中世',mod:'近世・近代'},hmL:'地域ごとの文明の年表',
   stIn:(y,e)=>`${y}は${e||'存続中'}`,alive:(y,n)=>`${y}に並び立つ文明 ${n}`,go1:'この文明の流れを見る（1次元）',go2:y=>`${y}の世界を見る（2次元）`,
   none:'見つかりません',by:'作者：',unk:'不明',small:'縮小して掲載',old:'後の時代の想像による姿の場合があります。',cn:'つながり',cnB:'この前',cnA:'この後',src:'出典：',noSrc:'出典未確認',ty:{cause:'きっかけ',influence:'影響',related:'関わり'},
+ qz:'クイズ',qzL:'4択で、覚えたことを試せます。',qzR:'地域',qzE:'時代',qzAll:'すべて',qzEr:{anc:'古代（〜600年）',med:'中世（600〜1500年）',mod:'近世・近代（1500年〜）'},
+  qzN:(n,q)=>q?`この範囲の人物・出来事は${n}件。${q}問出ます。`:`この範囲（${n}件）では問題を作れません。範囲を広げてください。`,qzGo:'はじめる',qzNo:(i,n)=>`${i} / ${n}問目`,
+  qzS:(o,c,y)=>o.p?`${o.t}（${c}、${y}）と同じ時代に生きていた人は？`:`「${o.t.replace(/「/g,'『').replace(/」/g,'』')}」（${c}、${y}）のころ、生きていた人は？`,qzD:p=>p?'これはだれの説明？':'これは何の説明？',bl:'〇〇',
+  qzOk:'○ 正解',qzNg:'× ちがいます',qzA:'正解',qzMore:'くわしく見る',qzNx:'次の問題 →',qzEnd:'結果を見る →',qzQuit:'やめる',qzSc:(a,n)=>`${n}問中 ${a}問正解`,qzW:'間違えた問題',qzP:'全問正解です。',qzRe:'間違えた問題だけもう一度',qzAg:'もう一度',qzCh:'範囲を変える',
  cols:['年','地域','文明','種類','名前','説明'],
   lead:['点 ― ひとりの人物、ひとつの出来事。同じころ世界のどこで、だれが何をしていたかへつながります。',
    '線 ― いま見ている文明の始まりから終わりまで。点が時の流れの上に並びます。項目を押すと0次元へ。',
@@ -265,6 +283,10 @@ const TX={
   rangeL:'Show',ranges:{focus:'Around this civilization',all:'All of history',anc:'Ancient',med:'Medieval',mod:'Early modern & modern'},hmL:'Timeline of civilizations by region',
   stIn:(y,e)=>`${y}: ${e||'in existence'}`,alive:(y,n)=>`${n} civilizations side by side in ${y}`,go1:'See the flow of this civilization (1D)',go2:y=>`See the world in ${y} (2D)`,
   none:'No results',by:'By ',unk:'unknown',small:'resized',old:'May be an imagined likeness from a later period.',cn:'Connections',cnB:'Before',cnA:'After',src:'Source: ',noSrc:'Source not yet checked',ty:{cause:'Led to',influence:'Influence',related:'Connection'},
+ qz:'Quiz',qzL:'Test what you remember, with four choices each.',qzR:'Region',qzE:'Era',qzAll:'All',qzEr:{anc:'Ancient (to 600)',med:'Medieval (600–1500)',mod:'Early modern & modern (1500 on)'},
+  qzN:(n,q)=>q?`${n} people and events in this range. Questions: ${q}.`:`No questions can be made from this range (${n}). Try a wider one.`,qzGo:'Start',qzNo:(i,n)=>`Question ${i} of ${n}`,
+  qzS:(o,c,y)=>o.p?`Who lived at the same time as ${o.te||o.t} (${c}, ${y})?`:`Who was alive at the time of “${o.te||o.t}” (${c}, ${y})?`,qzD:p=>p?'Who is this?':'Which event is this?',bl:'____',
+  qzOk:'○ Correct',qzNg:'× Not this one',qzA:'Answer',qzMore:'See more',qzNx:'Next question →',qzEnd:'See the result →',qzQuit:'Quit',qzSc:(a,n)=>`${a} of ${n} correct`,qzW:'Questions you missed',qzP:'You got them all.',qzRe:'Retry the missed ones',qzAg:'Play again',qzCh:'Change the range',
  cols:['Year','Region','Civilization','Type','Name','Description'],
   lead:['Point — one person, one event. See who was doing what, and where in the world, at the same time.',
    'Line — the civilization you are viewing, from beginning to end. The points line up on the flow of time. Click an entry to go to 0D.',
@@ -605,7 +627,8 @@ function moveCur1(tl){
 function ctl(){
  for(let d=0;d<4;d++)$('#d'+d).setAttribute('aria-pressed',S.dim===d);
  $('#yr').value=S.year;$('#yl').textContent=fy(S.year);$('#fc').innerHTML=`<span class="dot" style="background:${RGm[CV[S.focus].r].c}"></span>${esc(nm(CV[S.focus]))}`;
- $('#lead').innerHTML=`<b>${t('dimB')(S.dim)}</b>${t('lead')[S.dim]}`;
+ const zq=S.dim===4;$('#qz').setAttribute('aria-pressed',zq);$('#ctl').hidden=zq; // クイズ中は、答えが見えてしまう検索と年の欄を隠す
+ $('#lead').innerHTML=zq?`<b>${t('qz')}</b>${t('qzL')}`:`<b>${t('dimB')(S.dim)}</b>${t('lead')[S.dim]}`;
  // スライダーの下に、いま見ている文明の期間を帯で示す
  const c=CV[S.focus],yb=$('#yt .yb'),p=y=>(Math.max(-3000,Math.min(2000,y))+3000)/5000;
  if(yb){yb.style.left=`calc(8px + (100% - 16px) * ${p(c.s)})`;yb.style.width=`calc((100% - 16px) * ${p(c.e)-p(c.s)})`;yb.style.background=RGm[c.r].c;yb.title=nm(c)+t('paren')(fc(c))}
@@ -653,12 +676,118 @@ function render(full){
  const tl0=$('#tl');
  if(S.dim===1&&!full&&tl0&&tl0.dataset.c===S.focus){moveCur1(tl0);return}
  st.classList.toggle('anim',!!full); // フェードインは次元を切り替えたときだけ
- st.innerHTML=[v0,v1,v2,v3][S.dim]();
+ st.innerHTML=[v0,v1,v2,v3,v4][S.dim]();
  if(S.dim===3){draw3();if(!jump3)place3(true);jump3=false}
  if(S.dim===2)drawMap();
  if(S.dim===0)pics();
  if(S.dim===1){const sc=$('#tls'),tl=$('#tl');const cx=20+(S.year-+tl.dataset.a)/+tl.dataset.sp*(+tl.dataset.w-40);sc.scrollLeft=cx-sc.clientWidth/2}
  if(full&&S.dim===0)st.scrollIntoView&&window.scrollY>st.offsetTop&&window.scrollTo({top:st.offsetTop-120});
+}
+
+// ===== クイズ =====
+// QZ は進み具合。問題は項目のキーだけで持ち、文は表示のときに今の言語で作る
+// at: set=範囲選び q=問題 end=結果 ／ qs: {ty: same=同じころ desc=説明から, k: 題材, ch: 選択肢, a: 正解の番号, p: 選んだ番号}
+let QZ={at:'set',rg:'all',er:'all',qs:[],i:0};
+try{const z=JSON.parse(sessionStorage.getItem('histdim.quiz'));if(z&&z.qs)QZ=z}catch(e){}
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const eraOf=y=>y<600?'anc':y<1500?'med':'mod';
+// 説明文の中の、名前と重なる言葉を伏せる（答えがもれないように）
+const SMALL=new Set('the of and in to on at by for from with into a an its is as or de al'.split(' '));
+function blank(d,name,en){
+ const M='\u0001';
+ if(en){
+  for(const w of name.match(/[\p{L}\p{N}]+/gu)||[]){
+   const l=w.toLowerCase();if(SMALL.has(l)||l.length<2)continue;
+   // 長い語は語尾のちがい（Persia と Persian など）もまとめて伏せる
+   d=l.length>4?d.replace(new RegExp('(?<![\\p{L}\\p{N}])'+l.slice(0,Math.max(5,l.length-2))+'[\\p{L}\\p{N}]*','giu'),M):d.replace(new RegExp('(?<![\\p{L}\\p{N}])'+l+'(?![\\p{L}\\p{N}])','giu'),M);
+  }
+  return d.replace(/\u0001([\s'’-]*\u0001)*/g,M);
+ }
+ const hit=new Array(d.length).fill(false);
+ // 漢字2文字以上・カタカナ3文字以上の重なり
+ const scan=(re,n)=>{const ns=name.match(re)||[];for(const m of d.matchAll(re))for(let i=0;i+n<=m[0].length;i++)if(ns.some(x=>x.includes(m[0].substr(i,n))))for(let j=0;j<n;j++)hit[m.index+i+j]=true};
+ scan(/[一-龥々〇]+/g,2);scan(/[ァ-ヴー]+/g,3);
+ // 「殷の成立」の「殷」のような、1文字の国名など
+ for(const m of name.matchAll(/(?<![一-龥々])[一-龥々](?=[のをへとが（]|$)/g))for(const x of d.matchAll(new RegExp('(?<![一-龥々])'+m[0]+'(?![一-龥々])','g')))hit[x.index]=true;
+ let o='';for(let i=0;i<d.length;i++)o+=hit[i]?(hit[i-1]?'':M):d[i];
+ return o.replace(/\u0001(・?\u0001)+/g,M);
+}
+const qText=(o,en)=>blank(en?o.de||o.d:o.d,en?o.te||o.t:o.t,en&&!!o.de);
+// 伏せたあとも手がかりが十分に残るものだけ、「説明から」の問題に使う
+const canDesc=o=>{const j=qText(o,false),e=qText(o,true);return j.replace(/[\u0001、。・]/g,'').length>=14&&j.split('\u0001').length<=3&&(e.match(/[\p{L}\p{N}]+/gu)||[]).length>=7&&e.split('\u0001').length<=4};
+const gap=(a,b)=>{const[p,q]=rng(a),[u,v]=rng(b);return Math.max(u-q,p-v)}; // 期間のへだたり（負なら重なる年数）
+function makeQ(o,ty){
+ let ok,no;
+ if(ty==='same'){
+  // 出来事は、生没年の両端から少し離れた年のものだけを「生きていた」とする（年が推定でもまちがいにならないように）
+  const m=o.a?25:8;
+  ok=mix(I.filter(x=>x.p&&x.r!==o.r&&(o.p?gap(o,x)<=-20:o.y-x.y>=m&&x.y2-o.y>=m)))[0];
+  if(!ok)return null;
+  const far=mix(I.filter(x=>x.p&&gap(o,x)>=100));
+  no=[...far.filter(x=>gap(o,x)<=450),...far.filter(x=>gap(o,x)>450)].slice(0,3); // 近い時代から選ぶ（離れすぎると簡単になる）
+ }else{
+  if(!canDesc(o))return null;
+  ok=o;
+  const c=mix(I.filter(x=>x!==o&&x.p===o.p&&(o.p||Math.abs(x.y-o.y)>3)&&x.t!==o.t));
+  const near=x=>(x.r===o.r?0:2)+(Math.abs(x.y-o.y)<=400?0:1);
+  no=c.sort((x,z)=>near(x)-near(z)).slice(0,3);
+ }
+ if(no.length<3)return null;
+ const ch=mix([ok,...no]);
+ return{ty,k:o.k,ch:ch.map(x=>x.k),a:ch.indexOf(ok),p:null};
+}
+const inRange=()=>I.filter(o=>(QZ.rg==='all'||o.r===QZ.rg)&&(QZ.er==='all'||eraOf(o.y)===QZ.er));
+function makeQuiz(n=10){
+ const qs=[],want={same:Math.ceil(n/2),desc:Math.floor(n/2)},rest=[];
+ for(const o of mix(inRange())){
+  if(qs.length>=n)break;
+  const a=want.same>=want.desc?['same','desc']:['desc','same'];let q=null;
+  for(const ty of a)if(!q&&want[ty]>0)q=makeQ(o,ty);
+  if(q){want[q.ty]--;qs.push(q)}else rest.push(o);
+ }
+ // 片方の種類が足りないときは、もう片方で補う
+ for(const o of rest){if(qs.length>=n)break;const q=makeQ(o,'same')||makeQ(o,'desc');if(q)qs.push(q)}
+ return mix(qs);
+}
+const ansOf=q=>IK[q.ch[q.a]];
+const qHead=q=>{const o=IK[q.k];return q.ty==='same'?t('qzS')(o,nm(CV[o.c]),fyr(o)):t('qzD')(o.p)};
+const qDesc=q=>q.ty==='desc'?qText(IK[q.k],EN()).replace(/\u0001/g,t('bl')):'';
+function v4(){
+ if(QZ.qs.some(q=>!IK[q.k]||q.ch.some(k=>!IK[k])))QZ={at:'set',rg:'all',er:'all',qs:[],i:0}; // データが変わって項目がなくなったとき
+ const btn=(z,v,s,on)=>`<button class="btn" data-z="${z}" data-v="${v}" aria-pressed="${on}">${esc(s)}</button>`;
+ const act=(z,s,go,dis)=>`<button class="btn${go?' go':''}" data-z="${z}"${dis?' disabled':''}>${esc(s)}</button>`;
+ if(QZ.at==='set'){
+  const n=inRange().length,q=makeQuiz().length;
+  return `<div class="qz"><h3>${t('qzR')}</h3><div class="steps">${btn('rg','all',t('qzAll'),QZ.rg==='all')}${RG.map(x=>btn('rg',x.id,nm(x),QZ.rg===x.id)).join('')}</div>
+   <h3>${t('qzE')}</h3><div class="steps">${btn('er','all',t('qzAll'),QZ.er==='all')}${Object.entries(t('qzEr')).map(([k,x])=>btn('er',k,x,QZ.er===k)).join('')}</div>
+   <p role="status">${t('qzN')(n,q)}</p>${act('go',t('qzGo'),true,!q)}</div>`;
+ }
+ if(QZ.at==='end'){
+  const bad=QZ.qs.filter(q=>q.p!==q.a);
+  return `<div class="qz"><h2 class="sc" tabindex="-1">${t('qzSc')(QZ.qs.length-bad.length,QZ.qs.length)}</h2>
+   ${bad.length?`<h3>${t('qzW')}</h3><div class="chs">${bad.map(q=>{const o=ansOf(q);return `<button class="ch" data-k="${esc(o.k)}"><span>${esc(nm(o))}<small>${esc(q.ty==='same'?qHead(q):qDesc(q))}</small></span></button>`}).join('')}</div>`:`<p>${t('qzP')}</p>`}
+   <div class="steps" style="margin-top:20px">${bad.length?act('re',t('qzRe'),true):''}${act('go',t('qzAg'),!bad.length)}${act('set',t('qzCh'))}</div></div>`;
+ }
+ const q=QZ.qs[QZ.i],o=ansOf(q),done=q.p!==null;
+ return `<div class="qz"><div class="no"><span>${t('qzNo')(QZ.i+1,QZ.qs.length)}</span>${act('set',t('qzQuit'))}</div>
+  <h2 tabindex="-1">${esc(qHead(q))}</h2>${q.ty==='desc'?`<p class="ds">${esc(qDesc(q))}</p>`:''}
+  <div class="chs">${q.ch.map((k,i)=>{const x=IK[k],ok=done&&i===q.a,ng=done&&i===q.p&&!ok,sub=[...(done||q.ty==='same'?[nm(CV[x.c])]:[]),...(done?[fyr(x)]:[])].join(t('sep'));
+   return `<button class="ch${ok?' ok':ng?' ng':''}" data-z="pick" data-v="${i}"${done?' disabled':''}><b>${i+1}</b><span>${esc(nm(x))}${sub?`<small>${esc(sub)}</small>`:''}</span>${ok?`<em>${q.p===q.a?t('qzOk'):t('qzA')}</em>`:ng?`<em>${t('qzNg')}</em>`:''}</button>`}).join('')}</div>
+  ${done?`<div class="ans" role="status"><b>${q.p===q.a?t('qzOk'):t('qzNg')}</b><p><b>${esc(nm(o))}</b>${t('paren')(esc(nm(CV[o.c])+t('sep')+fyr(o)))}<br>${esc(ds(o))}</p><div class="steps">${act('next',QZ.i+1<QZ.qs.length?t('qzNx'):t('qzEnd'),true)}<button class="btn" data-k="${esc(o.k)}">${t('qzMore')}</button></div></div>`:''}</div>`;
+}
+function quizDo(z,v){
+ const q=QZ.qs[QZ.i];
+ if(z==='pick'){v=+v;if(QZ.at!=='q'||!q||q.p!==null||!q.ch[v])return;q.p=v}
+ else if(z==='rg'||z==='er')QZ[z]=v;
+ else if(z==='set')QZ.at='set';
+ else if(z==='go'){const qs=makeQuiz();if(!qs.length)return;Object.assign(QZ,{at:'q',qs,i:0})}
+ else if(z==='re')Object.assign(QZ,{at:'q',i:0,qs:mix(QZ.qs.filter(x=>x.p!==x.a)).map(x=>{const ch=mix(x.ch);return{...x,ch,a:ch.indexOf(x.ch[x.a]),p:null}})});
+ else if(z==='next'){if(QZ.at!=='q'||q.p===null)return;if(QZ.i+1<QZ.qs.length)QZ.i++;else QZ.at='end'}
+ try{sessionStorage.setItem('histdim.quiz',JSON.stringify(QZ))}catch(e){}
+ render();
+ // 描き直すとフォーカスが外れるので、次に使うところへ移す
+ const f=z==='rg'||z==='er'?$(`.qz [data-z=${z}][data-v="${v}"]`):z==='pick'?$('.qz .go'):$('.qz h2');
+ if(f){f.focus({preventScroll:true});(z==='pick'?f.closest('.ans'):f).scrollIntoView({block:'nearest'})}
 }
 
 // ===== 検索 =====
@@ -714,12 +843,14 @@ addEventListener('click',e=>{if(!e.target.closest('.sr'))closeQ()});
 
 // ===== 操作 =====
 $('#dims').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)setDim(+b.dataset.d)});
+$('#qz').addEventListener('click',()=>{if(S&&S.dim!==4)setDim(4)});
 $('#yr').addEventListener('input',e=>setYear(+e.target.value));
 $('#m100').onclick=()=>setYear(S.year-100);
 $('#p100').onclick=()=>setYear(S.year+100);
 $('#pv').onclick=()=>stepEvent(-1);
 $('#nx').onclick=()=>stepEvent(1);
 $('#stage').addEventListener('click',e=>{
+ const z=e.target.closest('[data-z]');if(z){quizDo(z.dataset.z,z.dataset.v);return}
  const k=e.target.closest('[data-k]');if(k){select(k.dataset.k);return}
  const c=e.target.closest('button[data-c],#wmap [data-c]');if(c){S.focus=c.dataset.c;S.dim=1;render(true);return}
  const w=e.target.closest('[data-w]');if(w&&w.tagName==='BUTTON'){S.win=+w.dataset.w;render(true);return}
@@ -745,6 +876,11 @@ addEventListener('pointerup',()=>{drag=false});
 addEventListener('pointercancel',()=>{drag=false});
 addEventListener('keydown',e=>{
  if(!S||e.target.matches('input,select,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(S.dim===4){ // クイズ：1〜4で答え、Enter で次へ
+  if(/^[1-4]$/.test(e.key))quizDo('pick',e.key-1);
+  else if(e.key==='Enter'&&!e.target.closest('button,a')){const b=$('.qz .go:not(:disabled)');if(b){e.preventDefault();b.click()}}
+  return;
+ }
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setYear(S.year+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?100:10))}
  else if(/^[0-3]$/.test(e.key))setDim(+e.key);
  else if(e.key==='/'){e.preventDefault();$('#q').focus()}
@@ -765,6 +901,7 @@ function applyLang(){
  $('#yrl').textContent=t('yr');$('#ctl .kh').textContent=t('kh');
  for(const k of ['pv','nx','m100','p100'])$('#'+k).textContent=t(k);
  $('#bk').textContent=t('bk');$('#bk').title=t('bkT');
+ $('#qz').textContent=t('qz');
  $('#pv').title=t('pvT');$('#nx').title=t('nxT');
  $('#foot').textContent=t('foot')(I.length);
  ticks();SX=null;
