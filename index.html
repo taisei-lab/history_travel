@@ -433,15 +433,19 @@ function v1(){
  const c=CV[S.focus],L=byC(c.id);
  const a=c.s-30,b=c.e+30,span=b-a;
  const W0=Math.max(320,$('#stage').clientWidth-2);
- const W=Math.min(16000,Math.max(W0,span*2.6));
+ // 札や帯の名前は、年まで入れた幅で場所をとる。年表は、いちばん長い名前が入る幅にする
+ const tw1=(o,ex)=>tw(ex+nm(o),14)+tw(fyr(o),12)+34;
+ const SY=sysOf(c.id);
+ const W=Math.min(16000,Math.max(W0,span*2.6,...L.map(o=>tw1(o,'')+8),...SY.map(o=>tw1(o,t('system'))+8)));
  const x=y=>20+(y-a)/span*(W-40);
- const tw1=s=>tw(s,14)+64;
  const lane=arr=>{const ends=[];arr.sort((p,q)=>p.l-q.l);for(const o of arr){let i=ends.findIndex(e=>e<o.l-8);if(i<0){i=ends.length;ends.push(0)}ends[i]=o.rr;o.ln=i}return ends.length};
- const evs=L.filter(o=>!o.p&&!o.s).map(o=>({o,l:x(o.y)-10,rr:x(o.y)-10+tw1(nm(o))}));
+ const evs=L.filter(o=>!o.p&&!o.s).map(o=>{const n=tw1(o,''),l=Math.max(4,Math.min(x(o.y)-10,W-4-n));return{o,l,rr:l+n}});
  // 文明より前に生まれた人物は、帯を年表の左端から描く（名前が年表の外に出ないように）
- const ps=L.filter(o=>o.p).map(o=>{const l=Math.max(4,x(o.y));return{o,l,rr:Math.max(x(o.y2),l+tw1(nm(o)))}});
- // しくみは、国をまたぐものも含めて人物の下に並べる。右の端に近いものは、名前が外に出ないように左へ寄せる
- const sy=sysOf(c.id).map(o=>{const n=tw(t('system')+nm(o),14)+tw(fyr(o),12)+34,x1=Math.max(4,x(Math.max(a,o.y))),x2=Math.min(W-4,x(Math.min(b,o.y2))),l=Math.max(4,Math.min(x1,W-4-n));return{o,l,x1,x2,rr:Math.max(x2,l+n)}});
+ // 右の端に近いものは、名前が外に出ないように左へ寄せる
+ const bar=(o,ex,y1,y2)=>{const n=tw1(o,ex),x1=Math.max(4,x(y1)),x2=Math.min(W-4,x(y2)),l=Math.max(4,Math.min(x1,W-4-n));return{o,l,x1,x2,rr:Math.max(x2,l+n)}};
+ const ps=L.filter(o=>o.p).map(o=>bar(o,'',o.y,o.y2));
+ // しくみは、国をまたぐものも含めて人物の下に並べる
+ const sy=SY.map(o=>bar(o,t('system'),Math.max(a,o.y),Math.min(b,o.y2)));
  const nt=lane(evs),np=lane(ps),ns=lane(sy);
  const ax=30+nt*30+14,sy0=ax+56+np*30+(ns&&np?10:0),H=sy0+ns*30+14;
  const pxy=(W-40)/span,step=[10,25,50,100,200,250,500,1000,2000].find(s=>s*pxy>=80)||5000;
@@ -454,7 +458,7 @@ function v1(){
   ${(c.eras.length?c.eras:[[c.s,c.e,c.n,c.ne]]).map(e=>`<div class="era" style="top:${ax}px;left:${x(e[0])}px;width:${x(e[1])-x(e[0])}px;background:${RGm[c.r].c}">${esc(era(e))}</div>`).join('')}
   ${tks.map(t=>`<div class="tk" style="left:${x(t)}px;top:${ax+30}px">${fy(t)}</div>`).join('')}
   ${evs.map(e=>{const top=ax-30-e.ln*30,px=x(e.o.y);return `<div class="st" style="left:${px}px;top:${top+24}px;height:${ax-top-24}px"></div><div class="pt" style="left:${px}px;top:${ax}px;background:${RGm[c.r].c}"></div><div class="ev${S.sel===e.o.k?' sel':''}" style="left:${e.l}px;top:${top}px" data-k="${esc(e.o.k)}">${esc(nm(e.o))}<small>${fyi(e.o)}</small></div>`}).join('')}
-  ${ps.map(p=>`<div class="ps${S.sel===p.o.k?' sel':''}" style="left:${p.l}px;top:${ax+56+p.ln*30}px" data-k="${esc(p.o.k)}"><i style="width:${Math.max(4,x(p.o.y2)-p.l)}px;background:${RGm[c.r].c}"></i><span>${esc(nm(p.o))}<small>${fyr(p.o)}</small></span></div>`).join('')}
+  ${ps.map(p=>`<div class="ps${S.sel===p.o.k?' sel':''}" style="left:${p.l}px;top:${ax+56+p.ln*30}px" data-k="${esc(p.o.k)}"><i style="left:${p.x1-p.l}px;width:${Math.max(4,p.x2-p.x1)}px;background:${RGm[c.r].c}"></i><span>${esc(nm(p.o))}<small>${fyr(p.o)}</small></span></div>`).join('')}
   ${sy.map(p=>`<div class="ps sy${S.sel===p.o.k?' sel':''}" style="left:${p.l}px;width:${p.rr-p.l}px;top:${sy0+p.ln*30}px" data-k="${esc(p.o.k)}"><i style="left:${p.x1-p.l}px;width:${Math.max(4,p.x2-p.x1)}px;border-color:${RGm[c.r].c}"></i><span><em>${t('system')}</em>${esc(nm(p.o))}<small>${fyr(p.o)}</small></span></div>`).join('')}
   <div class="cur" style="left:${cx}px"><b>${fy(S.year)}</b></div>
  </div></div>`;
