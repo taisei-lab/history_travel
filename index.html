@@ -566,7 +566,7 @@ function draw3(){
    for(const o of byC(c.id))if(!o.p&&o.y>=A3&&o.y<=B3)g+=`<rect data-c="${c.id}" x="${x(o.y)-1}" y="${y0+RH-8}" width="2" height="4" fill="#fff" opacity=".85"/>`;
    const lw=tw(nm(c),13)+10;
    if(wd>lw)g+=`<text data-c="${c.id}" x="${x1+6}" y="${y0+RH/2+4}" font-size="13" fill="#fff" font-weight="${f?700:500}">${esc(nm(c))}</text>`;
-   else if(f)g+=`<text x="${x2+6}" y="${y0+RH/2+4}" font-size="13" fill="currentColor" font-weight="700">${esc(nm(c))}</text>`;
+   else if(f)g+=`<text ${x2+lw>W?`x="${x1-6}" text-anchor="end"`:`x="${x2+6}"`} y="${y0+RH/2+4}" font-size="13" fill="currentColor" font-weight="700" stroke="var(--bg)" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${esc(nm(c))}</text>`;
    g+='</g>';
   }
   yy+=h+14;

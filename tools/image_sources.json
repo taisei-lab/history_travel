@@ -1989,5 +1989,135 @@
   "title": "File:Miniature of Rudaki by Hossein Behzad.jpg",
   "note": "1958年にベフザードが描いた想像図",
   "note_en": "An imagined portrait painted by Hossein Behzad in 1958"
+ },
+ "congo:コンゴの独立（「アフリカの年」）": {
+  "title": "File:Patrice Lumumba, 1960.jpg",
+  "note": "初代首相のルムンバ",
+  "note_en": "Patrice Lumumba, the first prime minister"
+ },
+ "koreamod:韓国併合": {
+  "title": "Japan–Korea Treaty of 1910",
+  "note": "条約を結ぶため、皇帝純宗が李完用に渡した委任状",
+  "note_en": "Emperor Sunjong's letter giving Lee Wan-yong power to conclude the treaty"
+ },
+ "cambodia:ポル・ポト政権の成立": {
+  "title": "File:2016 Phnom Penh, Muzeum Ludobójstwa Tuol Sleng (34).jpg",
+  "note": "収容所の跡に作られたトゥール・スレン虐殺博物館",
+  "note_en": "Tuol Sleng Genocide Museum, on the site of a prison"
+ },
+ "poland:第二次世界大戦の開始": "Invasion of Poland",
+ "germany:第一次世界大戦の開始": "World War I",
+ "poland:アウシュヴィッツ強制収容所とホロコースト": "Auschwitz concentration camp",
+ "usa:国際連合の成立": {
+  "title": "United Nations",
+  "note": "国際連合の旗",
+  "note_en": "The flag of the United Nations"
+ },
+ "poland:自主管理労組「連帯」の結成": {
+  "title": "File:Lech Walesa - 2009.jpg",
+  "note": "「連帯」を率いたワレサ（2009年）",
+  "note_en": "Lech Wałęsa, leader of Solidarity (2009)"
+ },
+ "israel:イスラエルの建国と第1次中東戦争": "1948 Arab–Israeli War",
+ "germany:ヒトラーの政権獲得": {
+  "title": "File:Reichstagsbrand.jpg",
+  "note": "1933年2月に燃えた国会議事堂",
+  "note_en": "The burning Reichstag, February 1933"
+ },
+ "germany:ドイツの大インフレ": "Hyperinflation in the Weimar Republic",
+ "eng:リヴァプール・マンチェスター鉄道の開通": "Liverpool and Manchester Railway",
+ "hre:七年戦争の開始": "Seven Years' War",
+ "austria:オーストリア＝ハンガリー帝国の成立": "Austro-Hungarian Compromise of 1867",
+ "germany:ドイツ帝国の成立": "Proclamation of the German Empire",
+ "china:天安門事件": "1989 Tiananmen Square protests and massacre",
+ "china:改革開放の始まり": {
+  "title": "Reform and opening up",
+  "note": "深圳にある鄧小平の像",
+  "note_en": "Statue of Deng Xiaoping in Shenzhen"
+ },
+ "austria:ウィーン会議": {
+  "title": "File:CongressVienna.jpg",
+  "note": "会議に集まった各国の代表たち",
+  "note_en": "Delegates at the congress"
+ },
+ "poland:ポーランド分割": {
+  "title": "File:Allegory of the 1st partition of Poland.jpg",
+  "note": "地図を引きさく君主たちを描いた当時の風刺画",
+  "note_en": "Satirical print of the time: monarchs tearing up a map of Poland"
+ },
+ "ottoman:ギリシア独立戦争": {
+  "title": "File:Naval Battle of Navarino by Garneray1.jpg",
+  "note": "1827年のナヴァリノの海戦",
+  "note_en": "The Battle of Navarino, 1827"
+ },
+ "fra:普仏戦争": {
+  "title": "File:Wilhelm Camphausen - Napoleon III and Bismarck after the Battle of Sedan.jpg",
+  "note": "スダンの戦いのあとのナポレオン3世とビスマルク",
+  "note_en": "Napoleon III and Bismarck after the Battle of Sedan"
+ },
+ "qing:戊戌の変法": {
+  "title": "File:Kang Youwei.jpg",
+  "note": "改革を進めた康有為",
+  "note_en": "Kang Youwei, a leader of the reforms"
+ },
+ "japan:日清戦争": {
+  "title": "File:Yōshū Chikanobu Sino-Japanese War.jpg",
+  "note": "戦いを描いた楊洲周延の錦絵",
+  "note_en": "Woodblock print of the war by Yōshū Chikanobu"
+ },
+ "usa:米西戦争": {
+  "title": "File:USS Maine (ACR-1) starboard bow view, 1898 (26510673494).jpg",
+  "note": "ハバナの港で爆発して沈み、開戦のきっかけとなった戦艦メイン号",
+  "note_en": "USS Maine, whose explosion in Havana harbour helped bring on the war"
+ },
+ "usa:モンロー宣言": {
+  "title": "Monroe Doctrine",
+  "note": "南北アメリカにまたがるアメリカを描いた、のちの時代の風刺画",
+  "note_en": "A later cartoon of Uncle Sam straddling the Americas"
+ },
+ "usa:先住民の強制移住（涙の旅路）": {
+  "title": "Trail of Tears",
+  "note": "強制移住を伝える記念碑",
+  "note_en": "A memorial to the forced removal"
+ },
+ "rus:血の日曜日事件": {
+  "title": "File:Vladimir Makovsky — The 9th of January 1905 on Vasilievsky Island — Bloody Sunday (1905).jpg",
+  "note": "マコフスキーが描いた事件の日のようす",
+  "note_en": "The day as painted by Vladimir Makovsky"
+ },
+ "usa:マーシャル・プラン": {
+  "title": "File:Marshall Plan poster.JPG",
+  "note": "計画を伝えるポスター",
+  "note_en": "A poster for the plan"
+ },
+ "usa:公民権法の成立": {
+  "title": "File:Lyndon Johnson signing Civil Rights Act, July 2, 1964.jpg",
+  "note": "法律に署名するジョンソン大統領。後ろにキング牧師がいる",
+  "note_en": "President Johnson signing the act, with Martin Luther King Jr. behind him"
+ },
+ "latam:キューバ危機": {
+  "title": "File:Cuban missiles.jpg",
+  "note": "アメリカの偵察機がとったミサイル基地の写真",
+  "note_en": "US reconnaissance photograph of a missile site"
+ },
+ "arab:石油危機": {
+  "title": "File:U.S. gas rationing stamps 1974.jpg",
+  "note": "ガソリン不足に備えてアメリカで印刷された配給券",
+  "note_en": "Ration stamps printed in the US in case of a gasoline shortage"
+ },
+ "china:文化大革命": {
+  "title": "File:Red Guards in Tian'anmen Square.jpg",
+  "note": "1966年、天安門広場に集まった紅衛兵",
+  "note_en": "Red Guards in Tiananmen Square, 1966"
+ },
+ "iran:イラン革命": {
+  "title": "File:Ruhollah Khomeini press conference of 17 January 1979, Neauphle-le-Château.jpg",
+  "note": "帰国する前、フランスで会見するホメイニ",
+  "note_en": "Khomeini at a press conference in France before his return"
+ },
+ "china:蔣介石": {
+  "title": "File:Franklin D. Roosevelt, Chiang Kai-shek, and Winston Churchill at the Cairo Conference, 1943.jpg",
+  "note": "1943年のカイロ会談。左端が蔣介石",
+  "note_en": "The Cairo Conference, 1943; Chiang is at far left"
  }
 }
