@@ -22,10 +22,22 @@ header{background:var(--band);color:#fff}
 header .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;padding-block:20px 0}
 h1{font:800 clamp(26px,4vw,40px)/1.05 "Shippori Mincho B1",serif;margin:0}
 .ttl{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:0 0 14px}
-#lang,#qz{background:transparent;color:#fff;border:1px solid #fff9;border-radius:999px;padding:4px 14px;min-height:36px;font-size:14px}
-#lang:hover,#qz:hover{background:#ffffff1f}
+#lang,#qz,#hb{background:transparent;color:#fff;border:1px solid #fff9;border-radius:999px;padding:4px 14px;min-height:36px;font-size:14px}
+#lang:hover,#qz:hover,#hb:hover{background:#ffffff1f}
 #qz[aria-pressed=true]{background:var(--bg);color:var(--ink)}
 .qz{max-width:760px}
+#help{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 16px 48px #0005}
+#help::backdrop{background:#0008}
+#help>div{padding:20px clamp(16px,4vw,28px) 22px}
+#help .hh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+#help h2{font-size:24px;line-height:1.3;margin:0}
+#help p{margin:0 0 12px}
+#help .hd{display:flex;gap:14px;align-items:center;width:100%;text-align:left;min-height:60px;padding:8px 14px;margin-bottom:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);line-height:1.45}
+#help .hd:hover{border-color:var(--ink)}
+#help .hd>b{flex:none;width:1em;text-align:center;font:800 26px/1 "Shippori Mincho B1",serif}
+#help .hd small{display:block;color:var(--mut);font-size:14px}
+#help ul{margin:14px 0 0;padding-left:1.2em;font-size:15px}
+#help li{margin-bottom:4px}
 .qz h2{font:800 clamp(21px,3vw,28px)/1.45 "Shippori Mincho B1",serif;margin:6px 0 16px;outline:0}
 .qz h3{margin:18px 0 8px;font-size:16px}
 .qz .no{color:var(--mut);font-size:14px;margin:0;display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -185,14 +197,14 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding-
  #ctl .wrap{grid-template-columns:auto minmax(0,1fr)}
  #ctl .steps{grid-column:1/-1;order:4;justify-content:flex-start}
 }
-@media(max-width:560px){.ttl{gap:8px}h1{font-size:23px}#lang,#qz{padding-inline:9px}.top{grid-template-columns:minmax(0,1fr);gap:12px}.top .pic{order:-1}.yt span.h{display:none}#ctl .kh{display:none}#ctl .sr{grid-column:1/-1;order:2}.map{grid-template-columns:minmax(0,1fr);grid-template-areas:"eu" "or" "af" "st" "sa" "se" "ea" "jp" "oc" "am"}nav#dims button{padding:8px 10px 10px}nav#dims button span{display:none}}
+@media(max-width:560px){.ttl{gap:6px}h1{font-size:21px}#lang,#qz,#hb{padding-inline:7px;font-size:13px}#help .kh{display:none}.top{grid-template-columns:minmax(0,1fr);gap:12px}.top .pic{order:-1}.yt span.h{display:none}#ctl .kh{display:none}#ctl .sr{grid-column:1/-1;order:2}.map{grid-template-columns:minmax(0,1fr);grid-template-areas:"eu" "or" "af" "st" "sa" "se" "ea" "jp" "oc" "am"}nav#dims button{padding:8px 10px 10px}nav#dims button span{display:none}}
 @media(prefers-reduced-motion:no-preference){#stage.anim>*{animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:scale(.985)}}}
 </style>
 </head>
 <body>
 <header>
  <div class="wrap">
-  <div class="ttl"><h1 id="ttl">世界史 次元の旅</h1><button id="lang" type="button" lang="en">English</button><button id="qz" type="button">クイズ</button></div>
+  <div class="ttl"><h1 id="ttl">世界史 次元の旅</h1><button id="lang" type="button" lang="en">English</button><button id="qz" type="button">クイズ</button><button id="hb" type="button" aria-haspopup="dialog">見方</button></div>
   <div class="nv"><button id="bk" type="button" disabled>← 戻る</button>
   <nav id="dims" aria-label="次元">
    <button id="d0" data-d="0"><b>0</b><span>点 ・ 人と出来事</span></button>
@@ -220,6 +232,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding-
  <div id="stage"><p class="empty">データを読み込み中…</p></div>
 </main>
 <footer><div class="wrap" id="foot"></div></footer>
+<dialog id="help" aria-labelledby="helpT"></dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
@@ -272,10 +285,13 @@ const TX={
   rangeL:'表示する範囲',ranges:{focus:'この文明の周辺',all:'全史',anc:'古代',med:'中世',mod:'近世・近代'},hmL:'地域ごとの文明の年表',
   stIn:(y,e)=>`${y}は${e||'存続中'}`,alive:(y,n)=>`${y}に並び立つ文明 ${n}`,go1:'この文明の流れを見る（1次元）',go2:y=>`${y}の世界を見る（2次元）`,
   none:'見つかりません',by:'作者：',unk:'不明',small:'縮小して掲載',old:'後の時代の想像による姿の場合があります。',cn:'つながり',cnB:'この前',cnA:'この後',src:'出典：',noSrc:'出典未確認',ty:{cause:'きっかけ',influence:'影響',related:'関わり'},
- mrH:'その後と意味',qz:'クイズ',qzL:'4択で、覚えたことを試せます。',qzR:'地域',qzE:'時代',qzAll:'すべて',qzEr:{anc:'古代（〜600年）',med:'中世（600〜1500年）',mod:'近世・近代（1500年〜）'},
+ mrH:'歴史的な意義',qz:'クイズ',qzL:'4択で、覚えたことを試せます。',qzR:'地域',qzE:'時代',qzAll:'すべて',qzEr:{anc:'古代（〜600年）',med:'中世（600〜1500年）',mod:'近世・近代（1500年〜）'},
   qzN:(n,q)=>q?`この範囲の項目は${n}件。${q}問出ます。`:`この範囲（${n}件）では問題を作れません。範囲を広げてください。`,qzGo:'はじめる',qzNo:(i,n)=>`${i} / ${n}問目`,
   qzS:(o,c,y)=>o.p?`${o.t}（${c}、${y}）と同じ時代に生きていた人は？`:`「${o.t.replace(/「/g,'『').replace(/」/g,'』')}」（${c}、${y}）のころ、生きていた人は？`,qzD:o=>o.p?'これはだれの説明？':o.s?'これは何というしくみの説明？':'これは何の説明？',bl:'〇〇',
   qzOk:'○ 正解',qzNg:'× ちがいます',qzA:'正解',qzMore:'くわしく見る',qzNx:'次の問題 →',qzEnd:'結果を見る →',qzQuit:'やめる',qzSc:(a,n)=>`${n}問中 ${a}問正解`,qzW:'間違えた問題',qzP:'全問正解です。',qzRe:'間違えた問題だけもう一度',qzAg:'もう一度',qzCh:'範囲を変える',
+ hb:'見方',hbC:'閉じる',hbL:'世界史を4つの見方で行き来できます。押すとその画面へ移ります。',
+  hbD:[['点','ひとりの人物、ひとつの出来事やしくみを、くわしく見る'],['線','ひとつの国や文明を、始まりから終わりまで見る'],['面','ある年の世界を、地図で見くらべる'],['俯瞰','すべての文明を並べて、世界史全体を見渡す']],
+  hbT:['上のつまみを動かすと、見ている年が変わります。','「さがす」に人物や出来事の名前を入れると、すぐに開けます。','「← 戻る」で、ひとつ前の画面に戻ります。','「クイズ」では、4択で覚えたことを試せます。'],hbK:'キーボードでは、0〜3で見方を切りかえ、← → で年を動かせます。',
  cols:['年','地域','文明','種類','名前','説明'],
   lead:['点 ― ひとりの人物、ひとつの出来事、ひとつのしくみ。同じころ世界のどこで、だれが何をしていたかへつながります。',
    '線 ― いま見ている文明の始まりから終わりまで。点が時の流れの上に並びます。項目を押すと0次元へ。',
@@ -297,6 +313,9 @@ const TX={
   qzN:(n,q)=>q?`${n} entries in this range. Questions: ${q}.`:`No questions can be made from this range (${n}). Try a wider one.`,qzGo:'Start',qzNo:(i,n)=>`Question ${i} of ${n}`,
   qzS:(o,c,y)=>o.p?`Who lived at the same time as ${o.te||o.t} (${c}, ${y})?`:`Who was alive at the time of “${o.te||o.t}” (${c}, ${y})?`,qzD:o=>o.p?'Who is this?':o.s?'Which system is this?':'Which event is this?',bl:'____',
   qzOk:'○ Correct',qzNg:'× Not this one',qzA:'Answer',qzMore:'See more',qzNx:'Next question →',qzEnd:'See the result →',qzQuit:'Quit',qzSc:(a,n)=>`${a} of ${n} correct`,qzW:'Questions you missed',qzP:'You got them all.',qzRe:'Retry the missed ones',qzAg:'Play again',qzCh:'Change the range',
+ hb:'How to use',hbC:'Close',hbL:'Move between four ways of seeing world history. Choose one to go there.',
+  hbD:[['Point','One person, event or system, in detail'],['Line','One country or civilization, from beginning to end'],['Plane','The world in a single year, compared on a map'],['Overview','All civilizations side by side, across all of history']],
+  hbT:['Move the slider at the top to change the year.','Type a name into Search to open a person or event right away.','“← Back” returns to the previous screen.','Quiz tests what you remember, with four choices each.'],hbK:'On a keyboard, 0–3 switch the view and ← → move the year.',
  cols:['Year','Region','Civilization','Type','Name','Description'],
   lead:['Point — one person, one event, one system. See who was doing what, and where in the world, at the same time.',
    'Line — the civilization you are viewing, from beginning to end. The points line up on the flow of time. Click an entry to go to 0D.',
@@ -874,6 +893,14 @@ addEventListener('click',e=>{if(!e.target.closest('.sr'))closeQ()});
 // ===== 操作 =====
 $('#dims').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)setDim(+b.dataset.d)});
 $('#qz').addEventListener('click',()=>{if(S&&S.dim!==4)setDim(4)});
+// 見方の案内：ボタンを押したときだけ開く。開いているかどうかは S にも履歴にも残さない
+const HB=$('#help');
+$('#hb').addEventListener('click',()=>{if(S&&!HB.open){closeQ();HB.showModal();HB.scrollTop=0}});
+HB.addEventListener('click',e=>{
+ if(e.target===HB||e.target.closest('[data-x]')){HB.close();return} // 外側（背景）を押しても閉じる
+ const b=e.target.closest('[data-h]');if(b){HB.close();setDim(+b.dataset.h)}
+});
+HB.addEventListener('close',()=>$('#hb').focus({preventScroll:true}));
 $('#yr').addEventListener('input',e=>setYear(+e.target.value));
 $('#m100').onclick=()=>setYear(S.year-100);
 $('#p100').onclick=()=>setYear(S.year+100);
@@ -905,7 +932,7 @@ $('#stage').addEventListener('pointermove',e=>{if(!drag)return;const svg=$('#hm'
 addEventListener('pointerup',()=>{drag=false});
 addEventListener('pointercancel',()=>{drag=false});
 addEventListener('keydown',e=>{
- if(!S||e.target.matches('input,select,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(!S||HB.open||e.target.matches('input,select,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;
  if(S.dim===4){ // クイズ：1〜4で答え、Enter で次へ
   if(/^[1-4]$/.test(e.key))quizDo('pick',e.key-1);
   else if(e.key==='Enter'&&!e.target.closest('button,a')){const b=$('.qz .go:not(:disabled)');if(b){e.preventDefault();b.click()}}
@@ -931,7 +958,8 @@ function applyLang(){
  $('#yrl').textContent=t('yr');$('#ctl .kh').textContent=t('kh');
  for(const k of ['pv','nx','m100','p100'])$('#'+k).textContent=t(k);
  $('#bk').textContent=t('bk');$('#bk').title=t('bkT');
- $('#qz').textContent=t('qz');
+ $('#qz').textContent=t('qz');$('#hb').textContent=t('hb');
+ $('#help').innerHTML=`<div><div class="hh"><h2 id="helpT">${t('hb')}</h2><button class="btn" type="button" data-x>${t('hbC')}</button></div><p>${t('hbL')}</p>${t('hbD').map((x,d)=>`<button class="hd" type="button" data-h="${d}"><b>${d}</b><span>${x[0]}<small>${x[1]}</small></span></button>`).join('')}<ul>${t('hbT').map(x=>`<li>${x}</li>`).join('')}<li class="kh">${t('hbK')}</li></ul></div>`;
  $('#pv').title=t('pvT');$('#nx').title=t('nxT');
  $('#foot').textContent=t('foot')(I.length);
  ticks();SX=null;

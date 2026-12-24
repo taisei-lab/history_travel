@@ -17,7 +17,7 @@ CSV の列（1行目は見出し）:
                           書かなければ、地図ではその年の文明の都に表示される
   （任意）name_en, desc_en, place_en  英語表示用の名前・説明・地名。空なら英語表示でも日本語で出る
   （任意）also  しくみが続いた・関わったほかの文明ID。空白で区切る（例: tang song yuan）
-  （任意）more, more_en  詳しい説明（その後の影響や意味）と、その英語
+  （任意）more, more_en  詳しい説明（画面では「歴史的な意義」）と、その英語
 """
 import argparse
 import csv
