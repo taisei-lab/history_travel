@@ -12,8 +12,12 @@ DEFAULT_PATH = Path(__file__).resolve().parent.parent / "data.json"
 # 項目を書き出すときのキーの順番
 # name_en / place_en / desc_en / more_en は英語表示用（なければ日本語で表示される）
 # more は詳しい説明（なくてもよい）
-ITEM_KEYS = ["type", "civ", "year", "year2", "name", "name_en", "approx", "approx2",
+ITEM_KEYS = ["type", "civ", "also", "year", "year2", "name", "name_en", "approx", "approx2",
              "place", "place_en", "lat", "lon", "desc", "desc_en", "more", "more_en", "img"]
+
+
+# 項目の種類（event: 出来事、person: 人物、system: しくみ＝長く続いた制度や経済）
+ITEM_TYPES = ("event", "person", "system")
 
 
 def setup_console():
@@ -152,8 +156,8 @@ def validate(data):
         if not isinstance(o["year"], int) or ("year2" in o and not isinstance(o["year2"], int)):
             errors.append(f"{label}: 年は整数で書いてください（紀元前はマイナス）")
             continue
-        if o["type"] not in ("event", "person"):
-            errors.append(f"{label}: type は \"event\" か \"person\" です（今は \"{o['type']}\"）")
+        if o["type"] not in ITEM_TYPES:
+            errors.append(f"{label}: type は {' / '.join(ITEM_TYPES)} のどれかです（今は \"{o['type']}\"）")
         civ = civs.get(o["civ"])
         if civ is None:
             errors.append(f"{label}: 文明ID \"{o['civ']}\" は civs にありません")
@@ -167,6 +171,10 @@ def validate(data):
                 errors.append(f"{label}: 人物には没年 year2 が必要です")
             elif o["year"] > o["year2"]:
                 errors.append(f"{label}: 生年 {fy(o['year'])} が没年 {fy(o['year2'])} より後です")
+        if o["type"] == "system":
+            _check_system(o, label, civs, errors, warnings)
+        elif "also" in o:
+            errors.append(f"{label}: also を書けるのは、しくみ（system）だけです")
         _check_latlon(o, label, errors)
         if "place" in o and "lat" not in o:
             errors.append(f"{label}: place を書いたときは lat / lon も必要です")
@@ -192,6 +200,26 @@ def validate(data):
     _check_images(data, errors, warnings)
     _check_english(data, warnings)
     return errors, warnings
+
+
+def _check_system(o, label, civs, errors, warnings):
+    """しくみを調べる。year2 がなければ「今も続く」。also は続いた・関わったほかの文明ID。"""
+    end = o.get("year2", 9999)
+    if o["year"] > end:
+        errors.append(f"{label}: 始まり {fy(o['year'])} が終わり {fy(end)} より後です")
+    also = o.get("also", [])
+    if not isinstance(also, list):
+        errors.append(f"{label}: also は文明IDの配列で書いてください")
+        also = []
+    if len(set(also)) != len(also) or o["civ"] in also:
+        errors.append(f"{label}: also に同じ文明が2回あります（civ に書いた文明は also に書きません）")
+    for cid in [o["civ"], *also]:
+        c = civs.get(cid)
+        if c is None:
+            if cid != o["civ"]:  # civ のまちがいは別に知らせている
+                errors.append(f"{label}: also の文明ID \"{cid}\" は civs にありません")
+        elif end < c["start"] or o["year"] > c["end"]:
+            warnings.append(f"{label}: 期間が {c['name']}（{fy(c['start'])}〜{fy(c['end'])}）と重なりません")
 
 
 # つながりの種類（cause: きっかけ、influence: 影響、related: 関わり）

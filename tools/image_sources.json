@@ -2119,5 +2119,176 @@
   "title": "File:Franklin D. Roosevelt, Chiang Kai-shek, and Winston Churchill at the Cairo Conference, 1943.jpg",
   "note": "1943年のカイロ会談。左端が蔣介石",
   "note_en": "The Cairo Conference, 1943; Chiang is at far left"
- }
+ },
+ "greece:ポリス": {
+  "title": "Polis",
+  "note": "アテネのアクロポリス。守りと信仰の中心だった",
+  "note_en": "The Acropolis of Athens, a centre of defence and worship"
+ },
+ "rome:ローマの奴隷制と大農場": {
+  "title": "Slavery in ancient Rome",
+  "note": "酒を運ぶ奴隷を描いたモザイク（チュニジアのドゥッガ）",
+  "note_en": "Mosaic of slaves carrying wine, from Dougga in Tunisia"
+ },
+ "vedic:カースト制": {
+  "title": "File:Seventy-two Specimens of Castes in India (16).jpg",
+  "note": "イギリス支配の時代、1837年ごろに作られた、身分ごとの服装の画集から",
+  "note_en": "From an album of castes and occupations made around 1837, under British rule"
+ },
+ "qin:郡県制": {
+  "title": "Qin dynasty",
+  "note": "秦の領土",
+  "note_en": "The territory of the Qin"
+ },
+ "han:冊封と朝貢": {
+  "title": "File:Korean ambassadors to the Tang court, 7th century CE.jpg",
+  "note": "唐の時代に描かれた朝鮮半島の国々の使者",
+  "note_en": "Envoys from the Korean kingdoms, 7th century"
+ },
+ "han:シルクロードの交易": {
+  "title": "File:Caravane sur la Route de la soie - Atlas catalan.jpg",
+  "note": "14世紀の「カタロニア地図」に描かれた隊商",
+  "note_en": "A caravan in the 14th-century Catalan Atlas"
+ },
+ "kushan:季節風貿易": {
+  "title": "File:Indian Ocean dhows.jpg",
+  "note": "インド洋で今も使われる帆船（ダウ船）",
+  "note_en": "Dhows, sailing boats still used in the Indian Ocean"
+ },
+ "sixd:九品中正": null,
+ "sixd:均田制": {
+  "title": "File:Emperor Xiaowen of Northern Wei.jpg",
+  "note": "制度を始めた北魏の孝文帝",
+  "note_en": "Emperor Xiaowen of Northern Wei, who began the system"
+ },
+ "sui:科挙": {
+  "title": "Imperial examination",
+  "note": "結果の発表に集まる受験者たち（明代の絵）",
+  "note_en": "Candidates gather for the results (Ming-era painting)"
+ },
+ "japan:律令制（日本）": {
+  "title": "File:Fujiwara no Fuhito (Nara National Museum) detail.jpg",
+  "note": "大宝律令を作るのに加わった藤原不比等",
+  "note_en": "Fujiwara no Fuhito, who helped draw up the Taiho Code"
+ },
+ "tang:両税法": null,
+ "islam:ジズヤ": null,
+ "islam:イクター制": null,
+ "frank:封建制（ヨーロッパ）": "Feudalism",
+ "frank:荘園制": "Manorialism",
+ "hre:ギルドと中世都市": {
+  "title": "Guild",
+  "note": "アムステルダムの織物組合の役員たち（レンブラント、1662年）",
+  "note_en": "Officials of Amsterdam's drapers' guild (Rembrandt, 1662)"
+ },
+ "ita:大学": {
+  "title": "Medieval university",
+  "note": "ボローニャ大学のかつての校舎",
+  "note_en": "Former main building of the University of Bologna"
+ },
+ "hre:ハンザ同盟": "Hanseatic League",
+ "song:紙幣（交子から交鈔へ）": {
+  "title": "Jiaozi (currency)",
+  "note": "宋の時代の紙幣とされるもの",
+  "note_en": "A note said to date from the Song dynasty"
+ },
+ "mongol:モンゴルの駅伝制": {
+  "title": "File:Mongol passport from period of Kublai Khan, Yuan dynasty; Karakorum Museum, Mongolia (1).jpg",
+  "note": "使者が駅を使うために持った通行証（牌子）",
+  "note_en": "A paiza, the pass that let envoys use the stations"
+ },
+ "ottoman:デヴシルメとイェニチェリ": "Devshirme",
+ "inca:ミタ制": {
+  "title": "File:Indigenous workers in a mine in Potosí, New Spain.jpg",
+  "note": "ポトシ銀山で働かされる先住民を描いた、ヨーロッパの版画",
+  "note_en": "European engraving of native workers in the mines of Potosí"
+ },
+ "esp:エンコミエンダ制": {
+  "title": "File:Kingsborough.jpg",
+  "note": "入植者のひどい扱いを訴えるため、先住民が作った絵文書",
+  "note_en": "From a codex made by native people to protest a settler's abuse"
+ },
+ "eng:大西洋の三角貿易": "Triangular trade",
+ "esp:アカプルコ貿易と銀": {
+  "title": "File:Puerto de Acapulco Boot 1628 (cropped).png",
+  "note": "1628年のアカプルコの港",
+  "note_en": "The port of Acapulco, 1628"
+ },
+ "ming:一条鞭法": {
+  "title": "Zhang Juzheng",
+  "note": "全国に広めた張居正",
+  "note_en": "Zhang Juzheng, who spread the reform nationwide"
+ },
+ "qing:地丁銀制": {
+  "title": "Yongzheng Emperor",
+  "note": "全国に広めた雍正帝",
+  "note_en": "The Yongzheng Emperor, who extended it nationwide"
+ },
+ "mughal:マンサブダール制": {
+  "title": "Mansabdar",
+  "note": "アクバルの宮廷",
+  "note_en": "Akbar's court"
+ },
+ "eng:囲い込み": {
+  "title": "File:Pre enclosure fields at Garton on the Wolds - geograph.org.uk - 356608.jpg",
+  "note": "囲い込み前の畑のうねの跡と、その上に作られた18世紀の生け垣",
+  "note_en": "Traces of the old open fields, crossed by 18th-century hedges"
+ },
+ "eng:東インド会社": {
+  "title": "File:East India House THS 1817 edited.jpg",
+  "note": "ロンドンにあったイギリス東インド会社の本社（1817年ごろ）",
+  "note_en": "Headquarters of the English company in London, around 1817"
+ },
+ "fra:絶対王政": {
+  "title": "File:Chateau de Versailles 1668 Pierre Patel.jpg",
+  "note": "ルイ14世の時代のヴェルサイユ宮殿（1668年）",
+  "note_en": "Versailles in the time of Louis XIV, 1668"
+ },
+ "japan:幕藩体制": {
+  "title": "Sankin-kōtai",
+  "note": "江戸城に集まる大名の行列",
+  "note_en": "Daimyo processions gathering at Edo Castle"
+ },
+ "rus:ロシアの農奴制": "Serfdom in Russia",
+ "eng:議院内閣制": {
+  "title": "File:The House of Commons, 1833 by Sir George Hayter.jpg",
+  "note": "1833年のイギリス下院",
+  "note_en": "The House of Commons, 1833"
+ },
+ "eng:産業革命": {
+  "title": "Industrial Revolution",
+  "note": "1835年の織物工場。機械で布を織っている",
+  "note_en": "Power looms in a weaving mill, 1835"
+ },
+ "indonesia:強制栽培制度": {
+  "title": "File:De suikerfabriek 'Kemanglen' bij Tegal (of Tagal) op Java Rijksmuseum SK-A-4777.jpeg",
+  "note": "19世紀のジャワ島の製糖工場",
+  "note_en": "A sugar factory in 19th-century Java"
+ },
+ "eng:帝国主義": {
+  "title": "New Imperialism",
+  "note": "アフリカをまたぐセシル・ローズの風刺画（1892年）",
+  "note_en": "Cartoon of Cecil Rhodes astride Africa, 1892"
+ },
+ "rus:社会主義の計画経済": {
+  "title": "File:Yakov Guminer - Arithmetic of a counter-plan poster (1931).jpg",
+  "note": "五カ年計画を4年で終えようと呼びかけるポスター。「2＋2に労働者の熱意を足せば5」とある",
+  "note_en": "Poster urging workers to beat the plan: 2 + 2 plus the enthusiasm of the workers = 5"
+ },
+ "usa:ブレトン・ウッズ体制": {
+  "title": "File:Morgenthau Bretton Woods opening 1944.jpg",
+  "note": "1944年の会議の開会のあいさつ",
+  "note_en": "The opening of the 1944 conference"
+ },
+ "usa:冷戦": {
+  "title": "File:Checkpoint charlie 1961.jpg",
+  "note": "1961年、ベルリンの検問所の前に並んだソ連の戦車",
+  "note_en": "Soviet tanks at a Berlin checkpoint, 1961"
+ },
+ "southafrica:アパルトヘイト": {
+  "title": "File:Lwandle Migrant Labour Museum Net Blankes.JPG",
+  "note": "当時の看板。海岸を「白人専用」とする（博物館の展示）",
+  "note_en": "An original “Whites only” beach sign, now in a museum"
+ },
+ "song:王安石の新法": "Wang Anshi"
 }

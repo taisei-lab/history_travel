@@ -2,7 +2,7 @@
 
 使い方:
   python tools/fetch_images.py                    ... 画像のない人物すべて
-  python tools/fetch_images.py --type event       ... 画像のない出来事すべて
+  python tools/fetch_images.py --type event       ... 画像のない出来事すべて（system でしくみ）
   python tools/fetch_images.py --redo "japan:空海" ... 指定した項目だけ取り直す（いくつでも並べられる）
   python tools/fetch_images.py --dry-run          ... 調べるだけで、保存しない
 
@@ -83,7 +83,7 @@ def slug(o):
 def main():
     datafile.setup_console()
     ap = argparse.ArgumentParser(description="項目の画像を Wikimedia Commons から集める")
-    ap.add_argument("--type", choices=("person", "event"), default="person")
+    ap.add_argument("--type", choices=datafile.ITEM_TYPES, default="person")
     ap.add_argument("--redo", nargs="+", metavar="文明ID:名前", help="この項目だけ取り直す")
     ap.add_argument("--dry-run", action="store_true", help="調べるだけで保存しない")
     args = ap.parse_args()

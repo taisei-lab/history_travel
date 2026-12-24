@@ -84,7 +84,9 @@ h3{font:700 20px/1.3 "Shippori Mincho B1",serif;margin:0 0 10px}
 .it small{display:block;color:var(--mut);font-size:13px}
 .it.p::before{content:"人物 ";font-size:12px;color:var(--mut)}
 html[lang=en] .it.p::before{content:"Person · "}
-.split .it.p::before{content:none}
+.it.s::before{content:"しくみ ";font-size:12px;color:var(--mut)}
+html[lang=en] .it.s::before{content:"System · "}
+.split .it.p::before,.split .it.s::before{content:none}
 .split h3:not(:first-child){margin-top:24px}
 /* 0D */
 .d0{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;margin-top:8px}
@@ -138,6 +140,10 @@ html[lang=en] .it.p::before{content:"Person · "}
 .tl .ps{position:absolute;white-space:nowrap;font-size:14px;height:24px;line-height:22px;cursor:pointer;border:1px solid transparent;border-radius:6px}
 .tl .ps i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;opacity:.28}
 .tl .ps span{position:relative;padding:0 8px}
+.tl .ps.sy i{opacity:1;background:none!important;border:1.5px solid}
+.tl .ps.sy span{position:sticky;left:0;display:inline-block}
+.tl .ps.sy em{font-style:normal;font-size:12px;color:var(--mut);margin-right:5px}
+.al{margin-top:18px;display:flex;flex-wrap:wrap;gap:6px}.al h3{width:100%;font-size:16px;margin:0 0 2px}
 .tl .cur{position:absolute;top:0;bottom:0;width:2px;background:var(--acc);pointer-events:none}
 .tl .cur b{position:absolute;top:0;left:4px;background:var(--acc);color:var(--bg);font-size:12px;padding:1px 6px;border-radius:4px;white-space:nowrap}
 .sel{outline:2px solid var(--acc)}
@@ -199,7 +205,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding-
 <section id="ctl">
  <div class="wrap">
   <div class="now"><div id="fc"></div><div id="yl" aria-live="polite"></div></div>
-  <div class="sr"><label for="q" id="ql">さがす</label><input id="q" type="search" placeholder="人物・出来事・文明を検索（/ キー）" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="qs" aria-autocomplete="list"><ul id="qs" role="listbox" aria-label="検索結果" hidden></ul></div>
+  <div class="sr"><label for="q" id="ql">さがす</label><input id="q" type="search" placeholder="人物・出来事・しくみ・文明を検索（/ キー）" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="qs" aria-autocomplete="list"><ul id="qs" role="listbox" aria-label="検索結果" hidden></ul></div>
   <div class="sl"><label for="yr"><span id="yrl">年をうごかす</span><span class="kh">（← → キーで10年、Shift を押しながらで100年）</span></label><input id="yr" type="range" min="-3000" max="2000" step="1" value="-44"><div class="yt" id="yt" aria-hidden="true"></div></div>
   <div class="steps">
    <button class="btn" id="pv" title="いまの文明の前の出来事へ">← 前の出来事</button>
@@ -232,8 +238,10 @@ async function load(){
  RGm=Object.fromEntries(RG.map(r=>[r.id,r]));
  CVL=D.civs.map(c=>({id:c.id,n:c.name,ne:c.name_en,r:c.region,s:c.start,e:c.end,as:!!c.approxStart,ae:!!c.approxEnd,eras:c.eras||[],caps:(c.capitals||[]).map(k=>({f:k.from,n:k.name,ne:k.name_en,la:k.lat,lo:k.lon}))}));
  CV=Object.fromEntries(CVL.map(c=>[c.id,c]));
- I=D.items.filter(o=>CV[o.civ]).map(o=>({y:o.year,y2:o.year2,c:o.civ,t:o.name,te:o.name_en,d:o.desc||'',de:o.desc_en,m:o.more||'',me:o.more_en,p:o.type==='person'?1:0,a:!!o.approx,a2:!!o.approx2,pl:o.place,ple:o.place_en,la:o.lat,lo:o.lon,img:o.img}));
- I.forEach(o=>{o.k=o.c+':'+o.t;o.r=CV[o.c].r});
+ const A=D.items.filter(o=>CV[o.civ]);
+ I=A.map(o=>({y:o.year,y2:o.year2,c:o.civ,t:o.name,te:o.name_en,d:o.desc||'',de:o.desc_en,m:o.more||'',me:o.more_en,p:o.type==='person'?1:0,s:o.type==='system'?1:0,a:!!o.approx,a2:!!o.approx2,pl:o.place,ple:o.place_en,la:o.lat,lo:o.lon,img:o.img}));
+ // しくみ（制度・経済）は、終わりの年がなければ「今も続く」。al は続いた・関わったほかの文明
+ I.forEach((o,i)=>{o.k=o.c+':'+o.t;o.r=CV[o.c].r;if(o.s){o.on=o.y2==null;if(o.on)o.y2=2000;o.al=(A[i].also||[]).filter(x=>CV[x])}});
  I.sort((x,z)=>x.y-z.y);
  IK=Object.fromEntries(I.map(o=>[o.k,o]));
  // 出来事のつながり（両端の項目が見つかるものだけ）
@@ -253,10 +261,10 @@ const era=e=>e&&((EN()&&e[3])||e[2]);
 // 画面の文言（数が入るものは関数）
 const TX={
  ja:{ttl:'世界史 次元の旅',dimsL:'次元',dims:['点 ・ 人と出来事','線 ・ 時の流れ','面 ・ 同時代の世界','俯瞰 ・ 世界史全体'],
-  q:'さがす',qph:'人物・出来事・文明を検索（/ キー）',qs:'検索結果',yr:'年をうごかす',kh:'（← → キーで10年、Shift を押しながらで100年）',
+  q:'さがす',qph:'人物・出来事・しくみ・文明を検索（/ キー）',qs:'検索結果',yr:'年をうごかす',kh:'（← → キーで10年、Shift を押しながらで100年）',
   bk:'← 戻る',bkT:'ひとつ前に見ていた画面へ',pv:'← 前の出来事',pvT:'いまの文明の前の出来事へ',nx:'次の出来事 →',nxT:'いまの文明の次の出来事へ',m100:'−100年',p100:'＋100年',
   foot:n=>`年代は代表的な説にもとづく概数を含みます（特に古代の年代・生没年には諸説あり）。推定の年には「頃」を付けています。収録データは学習用に選んだ${n}件のサンプルで、data.json を書きかえると増やせます。`,
-  dimB:d=>`${d}次元`,sep:' ・ ',person:'人物',event:'出来事',civ:'文明',cnt:n=>`${n}件`,posL:c=>`${c}の歴史の中の位置`,
+  dimB:d=>`${d}次元`,sep:' ・ ',person:'人物',event:'出来事',system:'しくみ',now:'現在',also:'続いた国・関わった国',samS:'同時代のしくみ',begP:'始まったころの人物',begE:'始まったころの出来事',begS:'始まったころのしくみ',sys2:'このころのしくみ',civ:'文明',cnt:n=>`${n}件`,posL:c=>`${c}の歴史の中の位置`,
   samP:'同時代の人物',samE:'同時代の出来事',noneP:'この時期のほかの文明の人物は、まだ収録していません。',noneE:'この時期のほかの文明の出来事は、まだ収録していません。年を動かすか、2次元で見てみてください。',
   span:n=>`約${n}年`,flowT:c=>`${c}の流れを見る（1次元）`,noCiv:'このアプリに収録した国家・文明はなし',nth:(n,a)=>`建国から${a?'約':''}${n}年目`,left:(n,a)=>n>0?`${a?'約':''}${n}年後に終わる`:'この年に終わる',ppl2:'このころの人',evs2:w=>`前後${w}年の出来事`,moreP:n=>`ほか${n}人`,moreE:n=>`ほか${n}件`,
   world:y=>`${y}の世界`,win:'前後の幅',pm:v=>`±${v}年`,mapL:y=>`${y}ごろの世界地図。都と出来事の場所`,
@@ -265,19 +273,19 @@ const TX={
   stIn:(y,e)=>`${y}は${e||'存続中'}`,alive:(y,n)=>`${y}に並び立つ文明 ${n}`,go1:'この文明の流れを見る（1次元）',go2:y=>`${y}の世界を見る（2次元）`,
   none:'見つかりません',by:'作者：',unk:'不明',small:'縮小して掲載',old:'後の時代の想像による姿の場合があります。',cn:'つながり',cnB:'この前',cnA:'この後',src:'出典：',noSrc:'出典未確認',ty:{cause:'きっかけ',influence:'影響',related:'関わり'},
  mrH:'その後と意味',qz:'クイズ',qzL:'4択で、覚えたことを試せます。',qzR:'地域',qzE:'時代',qzAll:'すべて',qzEr:{anc:'古代（〜600年）',med:'中世（600〜1500年）',mod:'近世・近代（1500年〜）'},
-  qzN:(n,q)=>q?`この範囲の人物・出来事は${n}件。${q}問出ます。`:`この範囲（${n}件）では問題を作れません。範囲を広げてください。`,qzGo:'はじめる',qzNo:(i,n)=>`${i} / ${n}問目`,
-  qzS:(o,c,y)=>o.p?`${o.t}（${c}、${y}）と同じ時代に生きていた人は？`:`「${o.t.replace(/「/g,'『').replace(/」/g,'』')}」（${c}、${y}）のころ、生きていた人は？`,qzD:p=>p?'これはだれの説明？':'これは何の説明？',bl:'〇〇',
+  qzN:(n,q)=>q?`この範囲の項目は${n}件。${q}問出ます。`:`この範囲（${n}件）では問題を作れません。範囲を広げてください。`,qzGo:'はじめる',qzNo:(i,n)=>`${i} / ${n}問目`,
+  qzS:(o,c,y)=>o.p?`${o.t}（${c}、${y}）と同じ時代に生きていた人は？`:`「${o.t.replace(/「/g,'『').replace(/」/g,'』')}」（${c}、${y}）のころ、生きていた人は？`,qzD:o=>o.p?'これはだれの説明？':o.s?'これは何というしくみの説明？':'これは何の説明？',bl:'〇〇',
   qzOk:'○ 正解',qzNg:'× ちがいます',qzA:'正解',qzMore:'くわしく見る',qzNx:'次の問題 →',qzEnd:'結果を見る →',qzQuit:'やめる',qzSc:(a,n)=>`${n}問中 ${a}問正解`,qzW:'間違えた問題',qzP:'全問正解です。',qzRe:'間違えた問題だけもう一度',qzAg:'もう一度',qzCh:'範囲を変える',
  cols:['年','地域','文明','種類','名前','説明'],
-  lead:['点 ― ひとりの人物、ひとつの出来事。同じころ世界のどこで、だれが何をしていたかへつながります。',
+  lead:['点 ― ひとりの人物、ひとつの出来事、ひとつのしくみ。同じころ世界のどこで、だれが何をしていたかへつながります。',
    '線 ― いま見ている文明の始まりから終わりまで。点が時の流れの上に並びます。項目を押すと0次元へ。',
-   '面 ― 選んだ年で世界を輪切りに。同じ時代の各地の文明と出来事が見えます。',
+   '面 ― 選んだ年で世界を輪切りに。同じ時代の各地の文明と出来事、続いていたしくみが見えます。',
    '俯瞰 ― すべての文明の流れを地域ごとに並べ、世界史全体を見渡す図。図を押すかドラッグで年が動きます。']},
  en:{ttl:'World History in Dimensions',dimsL:'Dimensions',dims:['Point · People & events','Line · Flow of time','Plane · The world at once','Overview · All of history'],
-  q:'Search',qph:'Search people, events, civilizations (/ key)',qs:'Search results',yr:'Move the year',kh:' (← → keys: 10 years; with Shift: 100 years)',
+  q:'Search',qph:'Search people, events, systems, civilizations (/ key)',qs:'Search results',yr:'Move the year',kh:' (← → keys: 10 years; with Shift: 100 years)',
   bk:'← Back',bkT:'Back to the previous screen',pv:'← Previous event',pvT:'Previous event of this civilization',nx:'Next event →',nxT:'Next event of this civilization',m100:'−100 yrs',p100:'+100 yrs',
   foot:n=>`Dates include approximate figures based on commonly accepted views (ancient dates and lifespans in particular are debated). Estimated years are marked "c.". The data is a sample of ${n} entries chosen for learning; edit data.json to add more.`,
-  dimB:d=>`${d}D`,sep:' · ',person:'Person',event:'Event',civ:'Civilization',cnt:n=>`${n}`,posL:c=>`Position in the history of ${c}`,
+  dimB:d=>`${d}D`,sep:' · ',person:'Person',event:'Event',system:'System',now:'present',also:'Where it applied',samS:'Systems of the same era',begP:'People when it began',begE:'Events when it began',begS:'Systems when it began',sys2:'Systems in place',civ:'Civilization',cnt:n=>`${n}`,posL:c=>`Position in the history of ${c}`,
   samP:'People of the same era',samE:'Events of the same era',noneP:'No people from other civilizations are recorded for this period yet.',noneE:'No events from other civilizations are recorded for this period yet. Try moving the year, or look at 2D.',
   span:n=>`about ${n} years`,flowT:c=>`See the flow of ${c} (1D)`,noCiv:'No states or civilizations recorded here',nth:(n,a)=>`Year ${a?'c. ':''}${n}`,left:(n,a)=>n>0?`ends ${a?'c. ':''}${n} year${n>1?'s':''} later`:'ends this year',ppl2:'People alive',evs2:w=>`Events within ${w} years`,moreP:n=>`${n} more`,moreE:n=>`${n} more`,
   world:y=>`The world in ${y}`,win:'Window',pm:v=>`±${v} yrs`,mapL:y=>`World map around ${y}: capitals and places of events`,
@@ -286,13 +294,13 @@ const TX={
   stIn:(y,e)=>`${y}: ${e||'in existence'}`,alive:(y,n)=>`${n} civilizations side by side in ${y}`,go1:'See the flow of this civilization (1D)',go2:y=>`See the world in ${y} (2D)`,
   none:'No results',by:'By ',unk:'unknown',small:'resized',old:'May be an imagined likeness from a later period.',cn:'Connections',cnB:'Before',cnA:'After',src:'Source: ',noSrc:'Source not yet checked',ty:{cause:'Led to',influence:'Influence',related:'Connection'},
  mrH:'Why it matters',qz:'Quiz',qzL:'Test what you remember, with four choices each.',qzR:'Region',qzE:'Era',qzAll:'All',qzEr:{anc:'Ancient (to 600)',med:'Medieval (600–1500)',mod:'Early modern & modern (1500 on)'},
-  qzN:(n,q)=>q?`${n} people and events in this range. Questions: ${q}.`:`No questions can be made from this range (${n}). Try a wider one.`,qzGo:'Start',qzNo:(i,n)=>`Question ${i} of ${n}`,
-  qzS:(o,c,y)=>o.p?`Who lived at the same time as ${o.te||o.t} (${c}, ${y})?`:`Who was alive at the time of “${o.te||o.t}” (${c}, ${y})?`,qzD:p=>p?'Who is this?':'Which event is this?',bl:'____',
+  qzN:(n,q)=>q?`${n} entries in this range. Questions: ${q}.`:`No questions can be made from this range (${n}). Try a wider one.`,qzGo:'Start',qzNo:(i,n)=>`Question ${i} of ${n}`,
+  qzS:(o,c,y)=>o.p?`Who lived at the same time as ${o.te||o.t} (${c}, ${y})?`:`Who was alive at the time of “${o.te||o.t}” (${c}, ${y})?`,qzD:o=>o.p?'Who is this?':o.s?'Which system is this?':'Which event is this?',bl:'____',
   qzOk:'○ Correct',qzNg:'× Not this one',qzA:'Answer',qzMore:'See more',qzNx:'Next question →',qzEnd:'See the result →',qzQuit:'Quit',qzSc:(a,n)=>`${a} of ${n} correct`,qzW:'Questions you missed',qzP:'You got them all.',qzRe:'Retry the missed ones',qzAg:'Play again',qzCh:'Change the range',
  cols:['Year','Region','Civilization','Type','Name','Description'],
-  lead:['Point — one person, one event. See who was doing what, and where in the world, at the same time.',
+  lead:['Point — one person, one event, one system. See who was doing what, and where in the world, at the same time.',
    'Line — the civilization you are viewing, from beginning to end. The points line up on the flow of time. Click an entry to go to 0D.',
-   'Plane — a slice of the world at the chosen year. See the civilizations and events of every region in the same era.',
+   'Plane — a slice of the world at the chosen year. See the civilizations, events and systems of every region in the same era.',
    'Overview — the whole of world history at a glance, with every civilization laid out by region. Click or drag the chart to move the year.']}
 };
 const t=k=>TX[EN()?'en':'ja'][k];
@@ -301,10 +309,14 @@ const tw=(s,px)=>[...String(s)].reduce((w,c)=>w+(c.charCodeAt(0)>0x2e7f?px:px*.6
 // 年の表記。a が true（推定の年）なら「頃」（英語は c.）を付ける
 const fy=(y,a)=>EN()?(a?'c. ':'')+(y<0?`${-y} BC`:y<1000?`AD ${y}`:`${y}`):(y<0?`前${-y}年`:`${y}年`)+(a?'頃':'');
 const fyi=o=>fy(o.y,o.a);
-const fyr=o=>o.p?`${fy(o.y,o.a)} 〜 ${fy(o.y2,o.a2)}`.replace(' 〜 ',EN()?' – ':' 〜 '):fyi(o);
+const fyr=o=>o.p||o.s?`${fy(o.y,o.a)} 〜 ${o.on?t('now'):fy(o.y2,o.a2)}`.replace(' 〜 ',EN()?' – ':' 〜 '):fyi(o);
 const fcs=c=>fy(c.s,c.as),fce=c=>fy(c.e,c.ae),fc=c=>`${fcs(c)}${EN()?' – ':'〜'}${fce(c)}`;
 const col=o=>RGm[(o.r||CV[o.c].r)].c;
-const rng=o=>o.p?[o.y,o.y2]:[o.y,o.y];
+const rng=o=>o.p||o.s?[o.y,o.y2]:[o.y,o.y];
+const kind=o=>t(o.p?'person':o.s?'system':'event');
+// しくみがその年に続いていた地域。その年にあった文明の地域にする（どの文明も切れている年は、始まった文明の地域）
+const sysRg=(o,y)=>{if(o.y>y||o.y2<y)return[];const L=[o.c,...o.al].map(x=>CV[x]).filter(c=>c.s<=y&&c.e>=y);return L.length?L.map(c=>c.r):[o.r]};
+const sysOf=c=>I.filter(o=>o.s&&(o.c===c||o.al.includes(c))&&o.y<=CV[c].e&&o.y2>=CV[c].s); // その文明で続いていたしくみ
 const dist=(o,y)=>{const[a,b]=rng(o);return y<a?a-y:y>b?y-b:0};
 const eraAt=(c,y)=>era(c.eras.find(e=>y>=e[0]&&y<=e[1]));
 
@@ -325,7 +337,7 @@ function rangeYears(){
  return[Math.max(-3500,c.s-pad),Math.min(2000,c.e+pad)];
 }
 
-function nearestIn(c,y){let best=null,bd=1e9;for(const o of byC(c)){const d=dist(o,y);if(d<bd){bd=d;best=o}}return best}
+function nearestIn(c,y){let best=null,bd=1e9;for(const o of byC(c)){if(o.s)continue;const d=dist(o,y);if(d<bd){bd=d;best=o}}return best}
 function setYear(y){
  y=Math.round(Math.max(-3000,Math.min(2000,y)));
  if(y===0)y=S.year<0?1:-1;
@@ -333,11 +345,11 @@ function setYear(y){
  if(S.dim===0){const n=nearestIn(S.focus,y);if(n)S.sel=n.k}
  render();
 }
-function select(k){const o=IK[k];if(!o)return;S.sel=k;S.focus=o.c;S.year=o.y;S.dim=0;render(true)}
+function select(k){const o=IK[k];if(!o)return;S.sel=k;S.focus=o.c;if(!o.s||dist(o,S.year))S.year=o.y;S.dim=0;render(true)}
 function setDim(d){S.dim=d;if(d===0){const o=IK[S.sel];if(!o||o.c!==S.focus||dist(o,S.year)>60){const n=nearestIn(S.focus,S.year);if(n)S.sel=n.k}}render(true)}
 function setFocus(c){S.focus=c;const cv=CV[c];if(S.year<cv.s||S.year>cv.e)S.year=Math.max(-3000,Math.round((cv.s+cv.e)/2))||1;if(S.dim===0){const n=nearestIn(c,S.year);if(n){S.sel=n.k}}render(true)}
 function stepEvent(dir){
- const L=byC(S.focus);
+ const L=byC(S.focus).filter(x=>!x.s);
  const o=dir>0?L.find(x=>x.y>S.year):[...L].reverse().find(x=>x.y<S.year);
  if(!o)return;
  if(S.dim===0)select(o.k);else setYear(o.y);
@@ -367,12 +379,15 @@ function v0(){
  const o=IK[S.sel]||nearestIn(S.focus,S.year);S.sel=o.k;
  const c=CV[o.c],[a,b]=rng(o);
  const L=byC(o.c),i=L.indexOf(o),prev=L[i-1],next=L[i+1];
- const lo=a-(o.p?0:25),hi=b+(o.p?0:25);
+ // しくみは期間が長すぎるので、始まったころの前後25年でくらべる
+ const b0=o.s?a:b,lo=a-(o.p?0:25),hi=b0+(o.p?0:25);
  const con=I.filter(x=>x.c!==o.c&&(()=>{const[p,q]=rng(x);return q>=lo&&p<=hi})())
-  .sort((x,z)=>dist(x,(a+b)/2)-dist(z,(a+b)/2));
+  .sort((x,z)=>dist(x,(a+b0)/2)-dist(z,(a+b0)/2));
  // 文明の期間の外にはみ出す部分（建国前に生まれた人物など）は切り落として、バーの中に収める
- const span=c.e-c.s||1,cl=y=>Math.max(c.s,Math.min(c.e,y)),aa=cl(a),bb=cl(b);
- const ml=(aa-c.s)/span*100,mw=Math.max(0,bb-aa)/span*100;
+ // 国をまたいで続いたしくみは、最初の国の始まりから最後の国の終わりまでをバーにする
+ const cs=[c,...(o.al||[]).map(x=>CV[x])],c1=cs.reduce((p,q)=>q.s<p.s?q:p),c2=cs.reduce((p,q)=>q.e>p.e?q:p);
+ const span=c2.e-c1.s||1,cl=y=>Math.max(c1.s,Math.min(c2.e,y)),aa=cl(a),bb=cl(b);
+ const ml=(aa-c1.s)/span*100,mw=Math.max(0,bb-aa)/span*100;
  // 同時代の項目を地域ごとにまとめて表示する（人物と出来事は別ブロック）
  const block=(title,list,none)=>{
   const groups=RG.map(r=>({r,l:list.filter(x=>x.r===r.id).slice(0,6)})).filter(g=>g.l.length);
@@ -380,14 +395,15 @@ function v0(){
  };
  return `<div class="d0">
   <article class="hero">
-   <p class="meta"><span class="dot" style="background:${col(o)}"></span>${esc(nm(c))}${eraAt(c,a)?t('sep')+esc(eraAt(c,a)):''}${t('sep')}${o.p?t('person'):t('event')}</p>
+   <p class="meta"><span class="dot" style="background:${col(o)}"></span>${esc(nm(c))}${eraAt(c,a)?t('sep')+esc(eraAt(c,a)):''}${t('sep')}${kind(o)}</p>
    <h2>${esc(nm(o))}</h2>
    ${o.img?'<div class="top"><div>':''}<p class="yrs">${fyr(o)}</p>
    <p class="desc">${esc(ds(o))}</p>${o.img?`</div>${pic(o)}</div>`:''}
    ${mr(o)?`<div class="mr"><h3>${t('mrH')}</h3><p>${esc(mr(o))}</p></div>`:''}
+   ${o.al&&o.al.length?`<div class="al"><h3>${t('also')}</h3>${cs.map(x=>`<button class="chip" data-c="${x.id}" title="${esc(t('flowT')(nm(x)))}">${esc(nm(x))}</button>`).join('')}</div>`:''}
    <div class="pos" aria-label="${esc(t('posL')(nm(c)))}">
     <div class="bar" style="background:${col(o)}33"><div class="mk" style="left:calc(${ml}% - 3px);width:calc(${mw}% + 6px)"></div></div>
-    <div class="ends"><span>${esc(nm(c))} ${fcs(c)}</span><span>${fce(c)}</span></div>
+    <div class="ends"><span>${esc(nm(c1))} ${fcs(c1)}</span><span>${c1===c2?'':esc(nm(c2))+' '}${fce(c2)}</span></div>
    </div>
    <div class="nav0">
     ${prev?`<button class="btn" data-k="${esc(prev.k)}">← ${esc(nm(prev))}<br><small>${fyi(prev)}</small></button>`:'<span></span>'}
@@ -396,8 +412,9 @@ function v0(){
    ${conn(o)}
   </article>
   <section class="split">
-   ${block(t('samP'),con.filter(x=>x.p),t('noneP'))}
-   ${block(t('samE'),con.filter(x=>!x.p),t('noneE'))}
+   ${block(t(o.s?'begP':'samP'),con.filter(x=>x.p),t('noneP'))}
+   ${block(t(o.s?'begE':'samE'),con.filter(x=>!x.p&&!x.s),t('noneE'))}
+   ${con.some(x=>x.s)?block(t(o.s?'begS':'samS'),con.filter(x=>x.s),''):''}
   </section>
  </div>`;
 }
@@ -409,7 +426,7 @@ function conn(o){
  if(!B.length&&!A.length)return'';
  return `<section class="cn" aria-label="${t('cn')}"><h3>${t('cn')}</h3>${B.length?`<h4>${t('cnB')}</h4>${B.map(l=>row(l,l.f)).join('')}`:''}${A.length?`<h4>${t('cnA')}</h4>${A.map(l=>row(l,l.t)).join('')}`:''}</section>`;
 }
-const itemBtn=x=>`<button class="it${x.p?' p':''}" data-k="${esc(x.k)}">${esc(nm(x))}<small>${fyr(x)}${t('sep')}${esc(nm(CV[x.c]))}</small></button>`;
+const itemBtn=x=>`<button class="it${x.p?' p':x.s?' s':''}" data-k="${esc(x.k)}">${esc(nm(x))}<small>${fyr(x)}${t('sep')}${esc(nm(CV[x.c]))}</small></button>`;
 
 // ===== 1次元 =====
 function v1(){
@@ -420,11 +437,13 @@ function v1(){
  const x=y=>20+(y-a)/span*(W-40);
  const tw1=s=>tw(s,14)+64;
  const lane=arr=>{const ends=[];arr.sort((p,q)=>p.l-q.l);for(const o of arr){let i=ends.findIndex(e=>e<o.l-8);if(i<0){i=ends.length;ends.push(0)}ends[i]=o.rr;o.ln=i}return ends.length};
- const evs=L.filter(o=>!o.p).map(o=>({o,l:x(o.y)-10,rr:x(o.y)-10+tw1(nm(o))}));
+ const evs=L.filter(o=>!o.p&&!o.s).map(o=>({o,l:x(o.y)-10,rr:x(o.y)-10+tw1(nm(o))}));
  // 文明より前に生まれた人物は、帯を年表の左端から描く（名前が年表の外に出ないように）
  const ps=L.filter(o=>o.p).map(o=>{const l=Math.max(4,x(o.y));return{o,l,rr:Math.max(x(o.y2),l+tw1(nm(o)))}});
- const nt=lane(evs),np=lane(ps);
- const ax=30+nt*30+14,H=ax+26+28+np*30+16;
+ // しくみは、国をまたぐものも含めて人物の下に並べる。右の端に近いものは、名前が外に出ないように左へ寄せる
+ const sy=sysOf(c.id).map(o=>{const n=tw(t('system')+nm(o),14)+tw(fyr(o),12)+34,x1=Math.max(4,x(Math.max(a,o.y))),x2=Math.min(W-4,x(Math.min(b,o.y2))),l=Math.max(4,Math.min(x1,W-4-n));return{o,l,x1,x2,rr:Math.max(x2,l+n)}});
+ const nt=lane(evs),np=lane(ps),ns=lane(sy);
+ const ax=30+nt*30+14,sy0=ax+56+np*30+(ns&&np?10:0),H=sy0+ns*30+14;
  const pxy=(W-40)/span,step=[10,25,50,100,200,250,500,1000,2000].find(s=>s*pxy>=80)||5000;
  const tks=[];for(let t=Math.ceil(a/step)*step;t<=b;t+=step)tks.push(t===0?1:t);
  const cx=x(S.year);
@@ -436,6 +455,7 @@ function v1(){
   ${tks.map(t=>`<div class="tk" style="left:${x(t)}px;top:${ax+30}px">${fy(t)}</div>`).join('')}
   ${evs.map(e=>{const top=ax-30-e.ln*30,px=x(e.o.y);return `<div class="st" style="left:${px}px;top:${top+24}px;height:${ax-top-24}px"></div><div class="pt" style="left:${px}px;top:${ax}px;background:${RGm[c.r].c}"></div><div class="ev${S.sel===e.o.k?' sel':''}" style="left:${e.l}px;top:${top}px" data-k="${esc(e.o.k)}">${esc(nm(e.o))}<small>${fyi(e.o)}</small></div>`}).join('')}
   ${ps.map(p=>`<div class="ps${S.sel===p.o.k?' sel':''}" style="left:${p.l}px;top:${ax+56+p.ln*30}px" data-k="${esc(p.o.k)}"><i style="width:${Math.max(4,x(p.o.y2)-p.l)}px;background:${RGm[c.r].c}"></i><span>${esc(nm(p.o))}<small>${fyr(p.o)}</small></span></div>`).join('')}
+  ${sy.map(p=>`<div class="ps sy${S.sel===p.o.k?' sel':''}" style="left:${p.l}px;width:${p.rr-p.l}px;top:${sy0+p.ln*30}px" data-k="${esc(p.o.k)}"><i style="left:${p.x1-p.l}px;width:${Math.max(4,p.x2-p.x1)}px;border-color:${RGm[c.r].c}"></i><span><em>${t('system')}</em>${esc(nm(p.o))}<small>${fyr(p.o)}</small></span></div>`).join('')}
   <div class="cur" style="left:${cx}px"><b>${fy(S.year)}</b></div>
  </div></div>`;
 }
@@ -447,17 +467,19 @@ function v2(){
  const lk=(L,n,more)=>L.slice(0,n).map(o=>`<button class="lk" data-k="${esc(o.k)}">${esc(nm(o))}</button>`).join('')+(L.length>n?`<span class="more2">${more(L.length-n)}</span>`:'');
  const tiles=RG.map(r=>{
   const civs=CVL.filter(c=>c.r===r.id&&c.s<=y&&c.e>=y);
-  const its=I.filter(o=>o.r===r.id&&dist(o,y)<=w);
+  const its=I.filter(o=>!o.s&&o.r===r.id&&dist(o,y)<=w);
   const ppl=I.filter(o=>o.r===r.id&&o.p&&o.y<=y&&o.y2>=y).sort((p,q)=>p.y-q.y);
+  const sys=I.filter(o=>o.s&&sysRg(o,y).includes(r.id)).sort((p,q)=>q.y-p.y);
   const evs=its.filter(o=>!o.p).sort((p,q)=>dist(p,y)-dist(q,y));
   const fx=civs.some(c=>c.id===S.focus);
   const row=c=>{const e=eraAt(c,y),k=c.caps.length?capAt(c,y):null;
    const n=y-c.s+1-(c.s<0&&y>0?1:0),left=c.e-y-(y<0&&c.e>0?1:0);
    return `<div class="cv"><div class="cv1"><button class="chip${c.id===S.focus?' f':''}" data-c="${c.id}" title="${esc(t('flowT')(nm(c)))}">${esc(nm(c))}</button>${e?`<span>${esc(e)}</span>`:''}${k?`<span>${t('cap')}${esc(nm(k))}</span>`:''}</div>
     <div class="cv2">${t('nth')(n,c.as)}${c.e<2000?t('sep')+t('left')(left,c.ae):''}</div></div>`};
-  return `<div class="tile${fx?' fx':''}" style="grid-area:${r.id}"><header style="background:${r.c}">${esc(nm(r))}<small>${its.length?t('cnt')(its.length):''}</small></header>
+  return `<div class="tile${fx?' fx':''}" style="grid-area:${r.id}"><header style="background:${r.c}">${esc(nm(r))}<small>${its.length+sys.length?t('cnt')(its.length+sys.length):''}</small></header>
    <div class="civs2">${civs.length?civs.map(row).join(''):`<span class="empty">${t('noCiv')}</span>`}</div>
    ${ppl.length?`<div class="nm2"><h4>${t('ppl2')}</h4>${lk(ppl,6,t('moreP'))}</div>`:''}
+   ${sys.length?`<div class="nm2"><h4>${t('sys2')}</h4>${lk(sys,6,t('moreE'))}</div>`:''}
    ${evs.length?`<div class="nm2"><h4>${t('evs2')(w)}</h4>${lk(evs,5,t('moreE'))}</div>`:''}</div>`;
  }).join('');
  return `<h2>${t('world')(fy(y))}</h2>
@@ -492,7 +514,7 @@ function drawMap(){
  const caps=civs.map(c=>{const k=capAt(c,y),[x,yy]=pr([k.lo,k.la]);slot(x,yy);return{c,k,x,yy,f:c.id===S.focus}});
  let dots='';
  for(const o of I){
-  if(dist(o,y)>w)continue;
+  if(o.s||dist(o,y)>w)continue; // しくみは長く続くので、地図の点にはしない
   const p=posOf(o);if(!p)continue;
   let[x,yy]=pr([p.lo,p.la]);const n=slot(x,yy);
   if(n>1){const a=n*2.4,r=5+n*1.5;x+=Math.cos(a)*r;yy+=Math.sin(a)*r}
@@ -563,7 +585,7 @@ function draw3(){
    if(c.e<A3||c.s>B3)continue;
    const x1=x(Math.max(c.s,A3)),x2=x(Math.min(c.e,B3)),wd=Math.max(2,x2-x1),y0=yy+c.row*RH,f=c.id===S.focus;
    g+=`<g data-c="${c.id}" style="cursor:pointer"><title>${esc(nm(c))}${t('paren')(fc(c))}</title><rect data-c="${c.id}" x="${x1}" y="${y0+2}" width="${wd}" height="${RH-6}" rx="5" fill="${r.c}" ${f?`stroke="${ink}" stroke-width="2.5"`:'opacity=".88"'}/>`;
-   for(const o of byC(c.id))if(!o.p&&o.y>=A3&&o.y<=B3)g+=`<rect data-c="${c.id}" x="${x(o.y)-1}" y="${y0+RH-8}" width="2" height="4" fill="#fff" opacity=".85"/>`;
+   for(const o of byC(c.id))if(!o.p&&!o.s&&o.y>=A3&&o.y<=B3)g+=`<rect data-c="${c.id}" x="${x(o.y)-1}" y="${y0+RH-8}" width="2" height="4" fill="#fff" opacity=".85"/>`;
    const lw=tw(nm(c),13)+10;
    if(wd>lw)g+=`<text data-c="${c.id}" x="${x1+6}" y="${y0+RH/2+4}" font-size="13" fill="#fff" font-weight="${f?700:500}">${esc(nm(c))}</text>`;
    else if(f)g+=`<text ${x2+lw>W?`x="${x1-6}" text-anchor="end"`:`x="${x2+6}"`} y="${y0+RH/2+4}" font-size="13" fill="currentColor" font-weight="700" stroke="var(--bg)" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${esc(nm(c))}</text>`;
@@ -722,6 +744,7 @@ const gap=(a,b)=>{const[p,q]=rng(a),[u,v]=rng(b);return Math.max(u-q,p-v)}; // �
 function makeQ(o,ty){
  let ok,no;
  if(ty==='same'){
+  if(o.s)return null; // しくみは期間が長いので「同じころ」には向かない
   // 出来事は、生没年の両端から少し離れた年のものだけを「生きていた」とする（年が推定でもまちがいにならないように）
   const m=o.a?25:8;
   ok=mix(I.filter(x=>x.p&&x.r!==o.r&&(o.p?gap(o,x)<=-20:o.y-x.y>=m&&x.y2-o.y>=m)))[0];
@@ -731,7 +754,7 @@ function makeQ(o,ty){
  }else{
   if(!canDesc(o))return null;
   ok=o;
-  const c=mix(I.filter(x=>x!==o&&x.p===o.p&&(o.p||Math.abs(x.y-o.y)>3)&&x.t!==o.t));
+  const c=mix(I.filter(x=>x!==o&&x.p===o.p&&x.s===o.s&&(o.p||Math.abs(x.y-o.y)>3)&&x.t!==o.t));
   const near=x=>(x.r===o.r?0:2)+(Math.abs(x.y-o.y)<=400?0:1);
   no=c.sort((x,z)=>near(x)-near(z)).slice(0,3);
  }
@@ -753,7 +776,7 @@ function makeQuiz(n=10){
  return mix(qs);
 }
 const ansOf=q=>IK[q.ch[q.a]];
-const qHead=q=>{const o=IK[q.k];return q.ty==='same'?t('qzS')(o,nm(CV[o.c]),fyr(o)):t('qzD')(o.p)};
+const qHead=q=>{const o=IK[q.k];return q.ty==='same'?t('qzS')(o,nm(CV[o.c]),fyr(o)):t('qzD')(o)};
 const qDesc=q=>q.ty==='desc'?qText(IK[q.k],EN()).replace(/\u0001/g,t('bl')):'';
 function v4(){
  if(QZ.qs.some(q=>!IK[q.k]||q.ch.some(k=>!IK[k])))QZ={at:'set',rg:'all',er:'all',qs:[],i:0}; // データが変わって項目がなくなったとき
@@ -818,7 +841,7 @@ function showHits(){
  if(!q.trim()){closeQ();return}
  hits=search(q);hi=hits.length?0:-1;
  $('#qs').innerHTML=hits.length?hits.map((x,i)=>{
-  const c=x.c,o=x.o,sp=t('sep'),name=nm(c||o),sub=c?`${fc(c)}${sp}${nm(RGm[c.r])}${sp}${t('civ')}`:`${fyr(o)}${sp}${nm(CV[o.c])}${sp}${o.p?t('person'):t('event')}`;
+  const c=x.c,o=x.o,sp=t('sep'),name=nm(c||o),sub=c?`${fc(c)}${sp}${nm(RGm[c.r])}${sp}${t('civ')}`:`${fyr(o)}${sp}${nm(CV[o.c])}${sp}${kind(o)}`;
   return `<li id="qh${i}" role="option" data-i="${i}"><span class="dot" style="background:${RGm[c?c.r:o.r].c}"></span>${esc(name)}<small>${esc(sub)}</small></li>`;
  }).join(''):`<li class="none">${t('none')}</li>`;
  $('#qs').hidden=false;$('#q').setAttribute('aria-expanded','true');
@@ -890,7 +913,7 @@ addEventListener('keydown',e=>{
 });
 const ro=new ResizeObserver(()=>{if(S&&S.dim===3)draw3();if(S&&S.dim===2)drawMap()});
 ro.observe($('#stage'));
-addEventListener('claude:export',e=>{const k=t('cols');e.detail.setRows('#stage',I.map(o=>({[k[0]]:fyr(o),[k[1]]:nm(RGm[o.r]),[k[2]]:nm(CV[o.c]),[k[3]]:o.p?t('person'):t('event'),[k[4]]:nm(o),[k[5]]:ds(o)+(mr(o)?' '+mr(o):'')})))});
+addEventListener('claude:export',e=>{const k=t('cols');e.detail.setRows('#stage',I.map(o=>({[k[0]]:fyr(o),[k[1]]:nm(RGm[o.r]),[k[2]]:nm(CV[o.c]),[k[3]]:kind(o),[k[4]]:nm(o),[k[5]]:ds(o)+(mr(o)?' '+mr(o):'')})))});
 
 // 画面の決まった文言を、いまの言語に書きかえる
 function applyLang(){

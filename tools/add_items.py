@@ -5,10 +5,10 @@
   python tools/add_items.py 追加分.csv --dry-run  ... 保存せず、結果だけ表示
 
 CSV の列（1行目は見出し）:
-  type     event（出来事）か person（人物）
+  type     event（出来事）か person（人物）か system（しくみ＝長く続いた制度や経済）
   civ      文明ID（data.json の civs の id。例: rome, han）
   year     年。紀元前はマイナス（前44年 → -44）。人物は生年
-  year2    人物の没年（出来事は空）
+  year2    人物の没年、しくみの終わりの年（出来事と、今も続くしくみは空）
   name     名前
   approx   year が推定なら 1（それ以外は空）
   approx2  year2 が推定なら 1
@@ -16,6 +16,7 @@ CSV の列（1行目は見出し）:
   （任意）place, lat, lon  都と違う場所なら、地名と緯度・経度（例: 関ヶ原, 35.37, 136.47）。
                           書かなければ、地図ではその年の文明の都に表示される
   （任意）name_en, desc_en, place_en  英語表示用の名前・説明・地名。空なら英語表示でも日本語で出る
+  （任意）also  しくみが続いた・関わったほかの文明ID。空白で区切る（例: tang song yuan）
   （任意）more, more_en  詳しい説明（その後の影響や意味）と、その英語
 """
 import argparse
@@ -24,7 +25,10 @@ import sys
 
 import datafile
 
-COLUMNS = ["type", "civ", "year", "year2", "name", "approx", "approx2", "desc"]  # 必須の列（place, lat, lon, name_en, desc_en, place_en, more, more_en は任意）
+COLUMNS = ["type", "civ", "year", "year2", "name", "approx", "approx2", "desc"]  # 必須の列（place, lat, lon, name_en, desc_en, place_en, more, more_en, also は任意）
+
+
+TYPE_JA = {"event": "出来事", "person": "人物", "system": "しくみ"}
 
 
 def read_csv(path):
@@ -59,6 +63,8 @@ def to_item(row, line):
         raise ValueError(f"{line}行目: {k} は 1 か空にしてください（今は \"{v}\"）")
 
     item = {"type": text("type"), "civ": text("civ"), "year": year("year")}
+    if text("also"):
+        item["also"] = text("also").split()
     if text("year2"):
         item["year2"] = year("year2")
     item["name"] = text("name")
@@ -127,8 +133,8 @@ def main():
     data["items"].sort(key=lambda o: o["year"])  # 保存時と同じく年順にしてからチェックする
     print(f"追加する項目 {len(new)} 件:")
     for o in new:
-        years = datafile.fy(o["year"]) + (f"〜{datafile.fy(o['year2'])}" if "year2" in o else "")
-        print(f"  + {o['name']}（{years}・{o['civ']}・{'人物' if o['type'] == 'person' else '出来事'}）")
+        years = datafile.fy(o["year"]) + (f"〜{datafile.fy(o['year2'])}" if "year2" in o else "〜現在" if o["type"] == "system" else "")
+        print(f"  + {o['name']}（{years}・{o['civ']}・{TYPE_JA.get(o['type'], o['type'])}）")
 
     errors, warnings = datafile.validate(data)
     ok = datafile.report(errors, warnings)

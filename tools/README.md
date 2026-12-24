@@ -27,10 +27,11 @@ python tools/check_data.py
 
 | 列 | 書き方 |
 |---|---|
-| type | `event`（出来事）か `person`（人物） |
+| type | `event`（出来事）か `person`（人物）か `system`（しくみ。科挙や荘園制のように、長く続いた制度や経済） |
 | civ | 文明ID（`data.json` の `civs` の `id`。例: `rome`, `han`, `japan`） |
 | year | 年。紀元前はマイナス（前44年 → `-44`）。人物は生年 |
-| year2 | 人物の没年（出来事は空） |
+| year2 | 人物の没年、しくみの終わりの年。出来事と、今も続くしくみは空 |
+| also | （任意・しくみだけ）続いた、または関わったほかの文明ID。空白で区切る（例: 科挙は civ が `sui`、also が `tang song yuan ming qing`）。`data.json` では配列で書く。ここに書いた文明の1次元と、その地域の2次元のカードにも出る |
 | name | 名前（同じ文明の中で重複しないこと） |
 | approx | `year` が推定（「頃」を付ける）なら `1` |
 | approx2 | `year2` が推定なら `1` |

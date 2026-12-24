@@ -24,9 +24,9 @@ def main():
         print("読み込めませんでした:", e)
         return 1
 
-    counts = {t: sum(1 for o in data.get("items", []) if o.get("type") == t) for t in ("event", "person")}
+    counts = {t: sum(1 for o in data.get("items", []) if o.get("type") == t) for t in datafile.ITEM_TYPES}
     print(f"{args.path}: 地域 {len(data.get('regions', []))}・文明 {len(data.get('civs', []))}・"
-          f"出来事 {counts['event']}・人物 {counts['person']}・"
+          f"出来事 {counts['event']}・人物 {counts['person']}・しくみ {counts['system']}・"
           f"詳しい説明 {sum(1 for o in data.get('items', []) if o.get('more'))}/{len(data.get('items', []))}")
 
     errors, warnings = datafile.validate(data)
