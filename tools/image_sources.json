@@ -2290,5 +2290,135 @@
   "note": "当時の看板。海岸を「白人専用」とする（博物館の展示）",
   "note_en": "An original “Whites only” beach sign, now in a museum"
  },
- "song:王安石の新法": "Wang Anshi"
+ "song:王安石の新法": "Wang Anshi",
+ "usa:同時多発テロ": {
+  "title": "File:9-11 Memorial and Museum (28815276064).jpg",
+  "note": "高層ビルの跡につくられた追悼の場",
+  "note_en": "The memorial on the site of the towers"
+ },
+ "usa:iPhoneの発売": {
+  "title": "File:First iPhone Macworld 2007 DSCF1286.agr.jpg",
+  "note": "2007年1月の発表会で展示された最初のiPhone",
+  "note_en": "The first iPhone on show at its launch event, January 2007"
+ },
+ "usa:世界金融危機": {
+  "title": "File:Lehman Brothers Times Square by David Shankbone.jpg",
+  "note": "リーマン・ブラザーズの本社",
+  "note_en": "The headquarters of Lehman Brothers"
+ },
+ "germany:ユーロの流通開始": {
+  "title": "File:50 Eurobanknoten in der Hand aufgefaechert.JPG",
+  "note": "最初の形の50ユーロ紙幣",
+  "note_en": "50-euro notes of the first series"
+ },
+ "germany:ヨーロッパ難民危機": {
+  "title": "File:Wien - Westbahnhof, Migranten am 5 Sep 2015.jpg",
+  "note": "ウィーンの駅に着いた人々（2015年9月）",
+  "note_en": "People arriving at a station in Vienna, September 2015"
+ },
+ "fra:パリ協定": {
+  "title": "File:COP21 participants - 30 Nov 2015 (23430273715).jpg",
+  "note": "協定を話し合った会議の首脳たち（2015年11月）",
+  "note_en": "Leaders at the conference that agreed it, November 2015"
+ },
+ "eng:イギリスのEU離脱": {
+  "title": "File:Westminster (49470617471).jpg",
+  "note": "離脱の日のロンドン・ウェストミンスター",
+  "note_en": "Westminster, London, on the day the UK left"
+ },
+ "ukraine:クリミア併合": {
+  "title": "File:VOA-Crimea-unmarked-soldiers.jpg",
+  "note": "所属を示す印のない兵士（2014年3月、クリミア）",
+  "note_en": "Soldiers without insignia in Crimea, March 2014"
+ },
+ "ukraine:ロシアのウクライナ侵攻": {
+  "title": "File:Avdiivka after Russian bombing, 2023-05-23 (01).jpg",
+  "note": "爆撃されたアウジーイウカの町（2023年）",
+  "note_en": "The town of Avdiivka after bombing, 2023"
+ },
+ "arab:イラク戦争": {
+  "title": "File:UStanks baghdad 2003.JPEG",
+  "note": "バグダードの「勝利の門」とアメリカ軍の戦車（2003年11月）",
+  "note_en": "US tanks at the Victory Arch in Baghdad, November 2003"
+ },
+ "arab:アラブの春": {
+  "title": "File:Tunisian Revolution Protest.jpg",
+  "note": "チュニジアのデモ（2011年1月）",
+  "note_en": "A protest in Tunisia, January 2011"
+ },
+ "arab:シリア内戦": {
+  "title": "File:Bombed out vehicles Aleppo.jpg",
+  "note": "戦いで壊れたアレッポの街（2012年）",
+  "note_en": "The city of Aleppo damaged by fighting, 2012"
+ },
+ "israel:ガザの戦争": {
+  "title": "File:Damage in Gaza Strip during the October 2023 - 29.jpg",
+  "note": "攻撃を受けたガザの街（2023年10月）",
+  "note_en": "Destruction in Gaza, October 2023"
+ },
+ "kenya:南スーダンの独立": {
+  "title": "File:South Sudan Independence.jpg",
+  "note": "独立の式典で来賓を待つ大統領の警護隊（2011年7月9日）",
+  "note_en": "The presidential guard at the independence ceremony, 9 July 2011"
+ },
+ "afghan:アフガニスタン戦争": {
+  "title": "File:3rd Battalion, 3rd Marines - Afghanistan.jpg",
+  "note": "アフガニスタンのアメリカ軍",
+  "note_en": "US Marines in Afghanistan"
+ },
+ "afghan:タリバンの復権": {
+  "title": "File:Taliban Fighters in Kabul, August 17 2021 (cropped).png",
+  "note": "カブールのタリバン兵（2021年8月）",
+  "note_en": "Taliban fighters in Kabul, August 2021"
+ },
+ "indonesia:東ティモールの独立": {
+  "title": "File:East Timor Demo.jpg",
+  "note": "独立を支持するオーストラリアでのデモ（1999年）",
+  "note_en": "A demonstration in Australia for independence, 1999"
+ },
+ "indonesia:スマトラ沖地震と津波": {
+  "title": "File:Aceh 2004 tsunami standing mosque USGS.jpg",
+  "note": "津波のあとに残ったアチェのモスク",
+  "note_en": "A mosque left standing in Aceh after the tsunami"
+ },
+ "australia:先住民への公式謝罪": {
+  "title": "File:RuddSorry.jpg",
+  "note": "広場の大きな画面で謝罪の演説を見る人々",
+  "note_en": "People watching the apology on a big screen"
+ },
+ "koreamod:北朝鮮の核実験": {
+  "title": "File:2006 North Korean nuclear test.png",
+  "note": "実験によるゆれが起きた場所（四角の印）",
+  "note_en": "Where the tremor from the test occurred (square)"
+ },
+ "japan:東日本大震災": {
+  "title": "File:SH-60B helicopter flies over Sendai.jpg",
+  "note": "ヘリコプターから見た、津波の翌日の仙台の港",
+  "note_en": "The port of Sendai from a helicopter the day after the tsunami"
+ },
+ "china:新型コロナウイルスの世界的流行": {
+  "title": "File:COVID-19 highway sign in Toronto, March 2020.jpg",
+  "note": "外出をひかえるよう求める道路の表示（トロント、2020年3月）",
+  "note_en": "A highway sign in Toronto, March 2020"
+ },
+ "usa:SDGs（持続可能な開発目標）": {
+  "title": "File:Sustainable Development Goals (Lima, Peru) 1.jpg",
+  "note": "17の目標を紹介する人々（ペルーのリマ）",
+  "note_en": "People presenting the 17 goals in Lima, Peru"
+ },
+ "china:中国のWTO加盟": {
+  "title": "Port of Shanghai",
+  "note": "貨物の量が世界最大級の上海港",
+  "note_en": "The Port of Shanghai, one of the world's busiest"
+ },
+ "india:インドの人口が世界一に": {
+  "title": "Chandni Chowk",
+  "note": "人でにぎわうデリーのチャンドニー・チョウク",
+  "note_en": "The busy Chandni Chowk area of Delhi"
+ },
+ "southafrica:アフリカ連合の発足": {
+  "title": "African Union Conference Center and Office Complex",
+  "note": "アディスアベバにある本部",
+  "note_en": "The headquarters in Addis Ababa"
+ }
 }
