@@ -19,6 +19,16 @@ ITEM_KEYS = ["type", "civ", "also", "year", "year2", "name", "name_en", "approx"
 # 項目の種類（event: 出来事、person: 人物、system: しくみ＝長く続いた制度や経済）
 ITEM_TYPES = ("event", "person", "system")
 
+# 「今も続く」国（end が null）を比べるときに使う、十分に先の年
+FAR = 9999
+# 没年のない人物は「存命」とみなす。これより前の生まれなら、没年の書き忘れとしてエラーにする
+LIVING_FROM = 1925
+
+
+def civ_end(c):
+    """国の終わりの年。今も続く国（end が null）は FAR を返す。"""
+    return FAR if c["end"] is None else c["end"]
+
 
 def setup_console():
     """Windows のコンソールでも日本語が化けないようにする。"""
@@ -65,7 +75,9 @@ def save(data, path=DEFAULT_PATH):
 
 
 def fy(y):
-    """年を「前44年」「476年」の形にする（メッセージ用）。"""
+    """年を「前44年」「476年」の形にする（メッセージ用）。None は「現在」。"""
+    if y is None:
+        return "現在"
     return f"前{-y}年" if y < 0 else f"{y}年"
 
 
@@ -120,8 +132,11 @@ def validate(data):
             errors.append(f"{label}: 地域ID \"{c['region']}\" は regions にありません")
         if c["start"] == 0 or c["end"] == 0:
             errors.append(f"{label}: 0年はありません（紀元前1年の次は1年）")
-        if c["start"] > c["end"]:
+        if c["start"] > civ_end(c):
             errors.append(f"{label}: 始まり {fy(c['start'])} が終わり {fy(c['end'])} より後です")
+        for e in c.get("eras") or []:
+            if len(e) > 1 and e[1] is None and c["end"] is not None:
+                errors.append(f"{label}: 時代「{e[2] if len(e) > 2 else '?'}」が今も続くのに、end が {fy(c['end'])} です")
         for k in ("approxStart", "approxEnd"):
             if k in c and not isinstance(c[k], bool):
                 errors.append(f"{label}: {k} は true / false で書いてください")
@@ -168,7 +183,8 @@ def validate(data):
                 errors.append(f"{label}: {k} は true / false で書いてください")
         if o["type"] == "person":
             if "year2" not in o:
-                errors.append(f"{label}: 人物には没年 year2 が必要です")
+                if o["year"] < LIVING_FROM:
+                    errors.append(f"{label}: 没年 year2 がありません（空にできるのは、{LIVING_FROM}年以後に生まれた存命の人物だけです）")
             elif o["year"] > o["year2"]:
                 errors.append(f"{label}: 生年 {fy(o['year'])} が没年 {fy(o['year2'])} より後です")
         if o["type"] == "system":
@@ -186,9 +202,9 @@ def validate(data):
         if not o.get("desc"):
             warnings.append(f"{label}: 説明文 desc が空です")
         if civ is not None:
-            if o["type"] == "event" and not (civ["start"] <= o["year"] <= civ["end"]):
+            if o["type"] == "event" and not (civ["start"] <= o["year"] <= civ_end(civ)):
                 warnings.append(f"{label}: {fy(o['year'])} は {civ['name']}（{fy(civ['start'])}〜{fy(civ['end'])}）の期間外です")
-            if o["type"] == "person" and "year2" in o and (o["year2"] < civ["start"] or o["year"] > civ["end"]):
+            if o["type"] == "person" and (o.get("year2", FAR) < civ["start"] or o["year"] > civ_end(civ)):
                 warnings.append(f"{label}: 生涯が {civ['name']}（{fy(civ['start'])}〜{fy(civ['end'])}）の期間と重なりません")
         if prev_year is not None and o["year"] < prev_year:
             unsorted = True
@@ -204,7 +220,7 @@ def validate(data):
 
 def _check_system(o, label, civs, errors, warnings):
     """しくみを調べる。year2 がなければ「今も続く」。also は続いた・関わったほかの文明ID。"""
-    end = o.get("year2", 9999)
+    end = o.get("year2", FAR)
     if o["year"] > end:
         errors.append(f"{label}: 始まり {fy(o['year'])} が終わり {fy(end)} より後です")
     also = o.get("also", [])
@@ -218,7 +234,7 @@ def _check_system(o, label, civs, errors, warnings):
         if c is None:
             if cid != o["civ"]:  # civ のまちがいは別に知らせている
                 errors.append(f"{label}: also の文明ID \"{cid}\" は civs にありません")
-        elif end < c["start"] or o["year"] > c["end"]:
+        elif end < c["start"] or o["year"] > civ_end(c):
             warnings.append(f"{label}: 期間が {c['name']}（{fy(c['start'])}〜{fy(c['end'])}）と重なりません")
 
 

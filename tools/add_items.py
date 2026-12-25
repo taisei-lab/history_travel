@@ -8,7 +8,7 @@ CSV の列（1行目は見出し）:
   type     event（出来事）か person（人物）か system（しくみ＝長く続いた制度や経済）
   civ      文明ID（data.json の civs の id。例: rome, han）
   year     年。紀元前はマイナス（前44年 → -44）。人物は生年
-  year2    人物の没年、しくみの終わりの年（出来事と、今も続くしくみは空）
+  year2    人物の没年、しくみの終わりの年（出来事、存命の人物、今も続くしくみは空）
   name     名前
   approx   year が推定なら 1（それ以外は空）
   approx2  year2 が推定なら 1
@@ -133,7 +133,7 @@ def main():
     data["items"].sort(key=lambda o: o["year"])  # 保存時と同じく年順にしてからチェックする
     print(f"追加する項目 {len(new)} 件:")
     for o in new:
-        years = datafile.fy(o["year"]) + (f"〜{datafile.fy(o['year2'])}" if "year2" in o else "〜現在" if o["type"] == "system" else "")
+        years = datafile.fy(o["year"]) + (f"〜{datafile.fy(o['year2'])}" if "year2" in o else "〜現在" if o["type"] in ("system", "person") else "")
         print(f"  + {o['name']}（{years}・{o['civ']}・{TYPE_JA.get(o['type'], o['type'])}）")
 
     errors, warnings = datafile.validate(data)
