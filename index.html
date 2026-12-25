@@ -594,11 +594,13 @@ function v3(){
 function draw3(){
  const svg=$('#hm'),box=$('#hm3'),lb=$('#hml');if(!svg)return;
  if(!rows3)layout3();
- if(!Array.isArray(S.v3)||S.v3.length!==2)S.v3=rangeYears();
+ const pre=!Array.isArray(S.v3)||S.v3.length!==2; // 範囲ボタンの位置から始めるとき
+ if(pre)S.v3=rangeYears();
  const nar=$('.hm').clientWidth<600; // 狭い画面では地域名の列を細くし、名前は折り返す
- const VW=Math.max(box.clientWidth,320),pad=14,T=34,RH=26,LW=nar?84:132,fs=nar?11:13;
+ const LW=nar?84:132;lb.setAttribute('width',LW); // 先に列の幅を決める（年表の幅 box.clientWidth がこれで変わる）
+ const VW=Math.max(box.clientWidth,320),pad=14,T=34,RH=26,fs=nar?11:13;
  const [va,vb]=S.v3;
- const ppy=Math.min((VW-pad*2)/Math.max(50,vb-va),16000/(B3-A3)); // 1年あたりの px
+ const ppy=Math.min((VW-pad*2)/Math.max(50,vb-va),42000/(B3-A3)); // 1年あたりの px（上限は「現代」がPCの幅いっぱいになるくらい）
  const W=Math.max(VW,Math.round((B3-A3)*ppy+pad*2)),x=y=>pad+(y-A3)*ppy;
  const step=[10,25,50,100,200,250,500,1000].find(s=>s*ppy>=70)||1000;
  const ink=getComputedStyle(document.body).color;
@@ -629,8 +631,9 @@ function draw3(){
  svg.style.color=ink;
  svg.innerHTML=ax+g+cur;
  Object.assign(svg.dataset,{ppy,pad,f:S.focus});
- lb.setAttribute('width',LW);lb.setAttribute('height',H);lb.setAttribute('viewBox',`0 0 ${LW} ${H}`);lb.innerHTML=lg;
- box.scrollLeft=x(va)-pad;
+ lb.setAttribute('height',H);lb.setAttribute('viewBox',`0 0 ${LW} ${H}`);lb.innerHTML=lg;
+ // 「現代」は、狭い画面でも今の側が見えるように右端をそろえる
+ box.scrollLeft=pre&&S.range==='cur'?Math.max(x(va)-pad,x(vb)+pad-box.clientWidth):x(va)-pad;
  place3(false);
 }
 // 地域名を幅 w に収まるように行に分ける（英語は単語ごと、日本語は漢字とカタカナの境目か「・」の後）
@@ -661,7 +664,7 @@ function place3(follow){
 function scrolled3(){
  const svg=$('#hm'),box=$('#hm3');if(!svg||!S)return;
  const ppy=+svg.dataset.ppy,va=A3+box.scrollLeft/ppy;
- S.v3=[va,va+(box.clientWidth-2*+svg.dataset.pad)/ppy];save();
+ S.v3=[va,va+(Math.max(box.clientWidth,320)-2*+svg.dataset.pad)/ppy];save(); // 320 は draw3 の VW と同じ。ちがうと、描き直すたびに拡大される
 }
 
 // 1次元：年表の中のカーソル位置（px）
