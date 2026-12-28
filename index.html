@@ -48,7 +48,7 @@ h1{font:800 clamp(26px,4vw,40px)/1.05 "Shippori Mincho B1",serif;margin:0}
 .ch:not(:disabled):hover{border-color:var(--ink)}.ch:disabled{cursor:default}
 .ch.ok{border:2px solid var(--okc);padding:7px 13px}.ch.ng{border:2px solid var(--ngc);padding:7px 13px}.ch.ok em{color:var(--okc)}.ch.ng em{color:var(--ngc)}
 .qz .ans{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.qz .ans p{margin:4px 0 12px}
-.qz .btn.go{white-space:normal;background:var(--ink);color:var(--bg);border-color:var(--ink);padding-inline:20px}.qz .btn:disabled,#ctl .btn:disabled{opacity:.45;cursor:default}
+.qz .btn.go{white-space:normal;background:var(--ink);color:var(--bg);border-color:var(--ink);padding-inline:20px}.qz .btn:disabled{opacity:.45;cursor:default}
 .qz .sc{font:800 44px/1.2 "Shippori Mincho B1",serif;margin:0 0 6px}
 /* 旅 */
 .tr{max-width:680px;margin-top:12px}
@@ -75,8 +75,9 @@ nav#dims button span{font-size:13px}
 nav#dims button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1}
 nav#dims button:hover{opacity:1}
 #ctl{border-bottom:1px solid var(--line)}
-#ctl .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px 18px;padding-block:14px}
+#ctl .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px 18px;padding-block:14px}
 .sr{position:relative}
+#sb{display:none;width:44px;height:44px;padding:0;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--card)}#sb:hover{border-color:var(--ink)}#sb[aria-expanded=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #q{width:100%;font-size:16px;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
 #qs{position:absolute;left:0;right:0;min-width:280px;top:100%;margin:4px 0 0;padding:4px;list-style:none;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px #0003;max-height:60vh;overflow-y:auto}
 #qs li{padding:8px 10px;border-radius:6px;cursor:pointer;line-height:1.35}
@@ -86,7 +87,6 @@ nav#dims button:hover{opacity:1}
 #ctl label{font-size:13px;color:var(--mut);display:block}
 #ctl .sl{grid-column:1/-1;order:3}
 #ctl .sl label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#ctl .steps{justify-content:flex-end}
 #fc{font-size:14px;color:var(--mut);white-space:nowrap;line-height:1.3}
 #yl{font:800 clamp(28px,4vw,40px)/1 "Shippori Mincho B1",serif;min-width:5.2em;white-space:nowrap}
 input[type=range]{width:100%;accent-color:var(--band);min-height:44px;margin:0;display:block}
@@ -208,10 +208,8 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding-
 @media(max-width:900px){
  .d0{grid-template-columns:minmax(0,1fr)}
  .map{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"eu st" "or sa" "af ea" "se jp" "oc am"}
- #ctl .wrap{grid-template-columns:auto minmax(0,1fr)}
- #ctl .steps{grid-column:1/-1;order:4;justify-content:flex-start}
 }
-@media(max-width:560px){.ttl{gap:6px}h1{font-size:21px}#lang,#qz,#hb{padding-inline:7px;font-size:13px}#help .kh{display:none}.top{grid-template-columns:minmax(0,1fr);gap:12px}.top .pic{order:-1}.yt span.h{display:none}#ctl .kh{display:none}#ctl .sr{grid-column:1/-1;order:2}.map{grid-template-columns:minmax(0,1fr);grid-template-areas:"eu" "or" "af" "st" "sa" "se" "ea" "jp" "oc" "am"}nav#dims button{padding:8px 10px 10px}#d5 b{font-size:18px;line-height:22px}.nv{column-gap:6px}nav#dims{gap:2px}nav#dims button span{display:none}}
+@media(max-width:560px){.ttl{gap:6px}h1{font-size:21px}#lang,#qz,#hb{padding-inline:7px;font-size:13px}#help .kh{display:none}.top{grid-template-columns:minmax(0,1fr);gap:12px}.top .pic{order:-1}#ctl .wrap{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding-block:10px 4px}#sb{display:grid}#ctl .sr{grid-column:1/-1;order:2;display:none}#ctl.so .sr{display:block;margin-top:6px}#ctl label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#lead.dl{display:none}#lead.dl+#stage{margin-top:4px}header .wrap{padding-top:12px;gap:6px}.ttl{margin-bottom:4px}.map{grid-template-columns:minmax(0,1fr);grid-template-areas:"eu" "or" "af" "st" "sa" "se" "ea" "jp" "oc" "am"}nav#dims button{padding:8px 10px 10px}#d5 b{font-size:18px;line-height:22px}.nv{column-gap:6px}nav#dims{gap:2px}nav#dims button span{display:none}}
 @media(prefers-reduced-motion:no-preference){#stage.anim>*{animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:scale(.985)}}}
 </style>
 </head>
@@ -232,14 +230,9 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding-
 <section id="ctl">
  <div class="wrap">
   <div class="now"><div id="fc"></div><div id="yl" aria-live="polite"></div></div>
+  <button id="sb" type="button" aria-label="さがす" aria-expanded="false" aria-controls="q"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
   <div class="sr"><label for="q" id="ql">さがす</label><input id="q" type="search" placeholder="人物・出来事・しくみ・文明を検索（/ キー）" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="qs" aria-autocomplete="list"><ul id="qs" role="listbox" aria-label="検索結果" hidden></ul></div>
   <div class="sl"><label for="yr"><span id="yrl">年をうごかす</span><span class="kh">（← → キーで10年、Shift を押しながらで100年）</span></label><input id="yr" type="range" min="-3000" max="2026" step="1" value="-44"><div class="yt" id="yt" aria-hidden="true"></div></div>
-  <div class="steps">
-   <button class="btn" id="pv" title="いまの文明の前の出来事へ">← 前の出来事</button>
-   <button class="btn" id="m100">−100年</button>
-   <button class="btn" id="p100">＋100年</button>
-   <button class="btn" id="nx" title="いまの文明の次の出来事へ">次の出来事 →</button>
-  </div>
  </div>
 </section>
 <main class="wrap">
@@ -296,7 +289,7 @@ const TX={
   tr:'旅',trL:'テーマを1つ選ぶと、出来事や人物を順番に読んでいけます。1本5分ほど。途中でやめても、続きから読めます。',trM:n=>`約${n}分`,trGo:'続きから',trF:'はじめはここから',trAt:(i,n)=>`${i} / ${n}件目`,trOk:'✓ 読み終えた',trList:'一覧へ',
   trBr:'次へのつなぎ',trFw:'次へ →',trBk:'← 前へ',trLast:'まとめへ →',trMore:'くわしく見る（つながり・同じ時代の世界）',trEnd:'読み終わりました',trSum:'この旅のまとめ',trRc:'たどった道',trB:y=>`${y}生まれ`,trQz:n=>`${n}問のクイズで確かめる`,trRe:'もう一度クイズをする',trQ:'この旅の、どれの説明？',trQe:'まとめへもどる →',trNx:'次の旅',trAll:'すべての旅を読み終えました。',trIn:'この項目が出てくる旅',
   q:'さがす',qph:'人物・出来事・しくみ・文明を検索（/ キー）',qs:'検索結果',yr:'年をうごかす',kh:'（← → キーで10年、Shift を押しながらで100年）',
-  bk:'← 戻る',bkT:'ひとつ前に見ていた画面へ',pv:'← 前の出来事',pvT:'いまの文明の前の出来事へ',nx:'次の出来事 →',nxT:'いまの文明の次の出来事へ',m100:'−100年',p100:'＋100年',
+  bk:'← 戻る',bkT:'ひとつ前に見ていた画面へ',
   foot:n=>`年代は代表的な説にもとづく概数を含みます（特に古代の年代・生没年には諸説あり）。推定の年には「頃」を付けています。収録データは学習用に選んだ${n}件のサンプルで、data.json を書きかえると増やせます。`,
   dimB:d=>`${d}次元`,sep:' ・ ',person:'人物',event:'出来事',system:'しくみ',now:'現在',also:'続いた国・関わった国',samS:'同時代のしくみ',begP:'始まったころの人物',begE:'始まったころの出来事',begS:'始まったころのしくみ',sys2:'このころのしくみ',civ:'文明',cnt:n=>`${n}件`,posL:c=>`${c}の歴史の中の位置`,
   samP:'同時代の人物',samE:'同時代の出来事',noneP:'この時期のほかの文明の人物は、まだ収録していません。',noneE:'この時期のほかの文明の出来事は、まだ収録していません。年を動かすか、2次元で見てみてください。',
@@ -312,7 +305,7 @@ const TX={
   qzOk:'○ 正解',qzNg:'× ちがいます',qzA:'正解',qzMore:'くわしく見る',qzNx:'次の問題 →',qzEnd:'結果を見る →',qzQuit:'やめる',qzSc:(a,n)=>`${n}問中 ${a}問正解`,qzW:'間違えた問題',qzP:'全問正解です。',qzRe:'間違えた問題だけもう一度',qzAg:'もう一度',qzCh:'範囲を変える',
  hb:'見方',hbC:'閉じる',hbL:'世界史を4つの見方で行き来できます。押すとその画面へ移ります。',
   hbD:[['点','ひとりの人物、ひとつの出来事やしくみを、くわしく見る'],['線','ひとつの国や文明を、始まりから終わりまで見る'],['面','ある年の世界を、地図で見くらべる'],['俯瞰','すべての文明を並べて、世界史全体を見渡す']],
-  hbT:['何から見るか迷ったら「旅」へ。テーマごとに、順番に読んでいけます。','上のつまみを動かすと、見ている年が変わります。','「さがす」に人物や出来事の名前を入れると、すぐに開けます。','「← 戻る」で、ひとつ前の画面に戻ります。','「クイズ」では、4択で覚えたことを試せます。'],hbK:'キーボードでは、0〜3で見方を切りかえ、← → で年を動かせます。',
+  hbT:['何から見るか迷ったら「旅」へ。テーマごとに、順番に読んでいけます。','上のつまみを動かすと、見ている年が変わります。','「さがす」（スマホでは虫めがね）に人物や出来事の名前を入れると、すぐに開けます。','「← 戻る」で、ひとつ前の画面に戻ります。','「クイズ」では、4択で覚えたことを試せます。'],hbK:'キーボードでは、0〜3で見方を切りかえ、← → で年を動かせます。',
  cols:['年','地域','文明','種類','名前','説明'],
   lead:['点 ― ひとりの人物、ひとつの出来事、ひとつのしくみ。同じころ世界のどこで、だれが何をしていたかへつながります。',
    '線 ― いま見ている文明の始まりから終わりまで。点が時の流れの上に並びます。項目を押すと0次元へ。',
@@ -322,7 +315,7 @@ const TX={
   tr:'Tours',trL:'Choose a theme and read its events and people in order. Each takes about five minutes, and you can stop and continue later.',trM:n=>`about ${n} min`,trGo:'Continue',trF:'Start here',trAt:(i,n)=>`${i} of ${n}`,trOk:'✓ Finished',trList:'All tours',
   trBr:'On to the next',trFw:'Next →',trBk:'← Previous',trLast:'Summary →',trMore:'See more (connections and the world at the time)',trEnd:'You have finished this tour',trSum:'Summary of this tour',trRc:'The path you followed',trB:y=>`born ${y}`,trQz:n=>`Check yourself with ${n} questions`,trRe:'Try the questions again',trQ:'Which part of this tour is this?',trQe:'Back to the summary →',trNx:'Next tour',trAll:'You have finished every tour.',trIn:'Tours that include this',
   q:'Search',qph:'Search people, events, systems, civilizations (/ key)',qs:'Search results',yr:'Move the year',kh:' (← → keys: 10 years; with Shift: 100 years)',
-  bk:'← Back',bkT:'Back to the previous screen',pv:'← Previous event',pvT:'Previous event of this civilization',nx:'Next event →',nxT:'Next event of this civilization',m100:'−100 yrs',p100:'+100 yrs',
+  bk:'← Back',bkT:'Back to the previous screen',
   foot:n=>`Dates include approximate figures based on commonly accepted views (ancient dates and lifespans in particular are debated). Estimated years are marked "c.". The data is a sample of ${n} entries chosen for learning; edit data.json to add more.`,
   dimB:d=>`${d}D`,sep:' · ',person:'Person',event:'Event',system:'System',now:'present',also:'Where it applied',samS:'Systems of the same era',begP:'People when it began',begE:'Events when it began',begS:'Systems when it began',sys2:'Systems in place',civ:'Civilization',cnt:n=>`${n}`,posL:c=>`Position in the history of ${c}`,
   samP:'People of the same era',samE:'Events of the same era',noneP:'No people from other civilizations are recorded for this period yet.',noneE:'No events from other civilizations are recorded for this period yet. Try moving the year, or look at 2D.',
@@ -338,7 +331,7 @@ const TX={
   qzOk:'○ Correct',qzNg:'× Not this one',qzA:'Answer',qzMore:'See more',qzNx:'Next question →',qzEnd:'See the result →',qzQuit:'Quit',qzSc:(a,n)=>`${a} of ${n} correct`,qzW:'Questions you missed',qzP:'You got them all.',qzRe:'Retry the missed ones',qzAg:'Play again',qzCh:'Change the range',
  hb:'How to use',hbC:'Close',hbL:'Move between four ways of seeing world history. Choose one to go there.',
   hbD:[['Point','One person, event or system, in detail'],['Line','One country or civilization, from beginning to end'],['Plane','The world in a single year, compared on a map'],['Overview','All civilizations side by side, across all of history']],
-  hbT:['Not sure where to begin? Tours take you through one theme, step by step.','Move the slider at the top to change the year.','Type a name into Search to open a person or event right away.','“← Back” returns to the previous screen.','Quiz tests what you remember, with four choices each.'],hbK:'On a keyboard, 0–3 switch the view and ← → move the year.',
+  hbT:['Not sure where to begin? Tours take you through one theme, step by step.','Move the slider at the top to change the year.','Type a name into Search (the magnifying glass on a phone) to open a person or event right away.','“← Back” returns to the previous screen.','Quiz tests what you remember, with four choices each.'],hbK:'On a keyboard, 0–3 switch the view and ← → move the year.',
  cols:['Year','Region','Civilization','Type','Name','Description'],
   lead:['Point — one person, one event, one system. See who was doing what, and where in the world, at the same time.',
    'Line — the civilization you are viewing, from beginning to end. The points line up on the flow of time. Click an entry to go to 0D.',
@@ -394,14 +387,6 @@ function setYear(y){
 function select(k){const o=IK[k];if(!o)return;S.sel=k;S.focus=o.c;if(!o.s||dist(o,S.year))S.year=o.y;S.dim=0;render(true)}
 function setDim(d){S.dim=d;if(d===5)S.tr=null;if(d===0){const o=IK[S.sel];if(!o||o.c!==S.focus||dist(o,S.year)>60){const n=nearestIn(S.focus,S.year);if(n)S.sel=n.k}}render(true)}
 function setFocus(c){S.focus=c;const cv=CV[c];if(S.year<cv.s||S.year>cv.e)S.year=Math.max(-3000,Math.round((cv.s+cv.e)/2))||1;if(S.dim===0){const n=nearestIn(c,S.year);if(n){S.sel=n.k}}render(true)}
-function stepEvent(dir){
- const L=byC(S.focus).filter(x=>!x.s),i=S.dim===0?L.indexOf(IK[S.sel]):-1;
- // 0次元では開いている項目の前後へ（建国前に生まれた人物は年が文明の始まりになるので、年では進めない）
- const o=i>=0?L[i+dir]:dir>0?L.find(x=>x.y>S.year):[...L].reverse().find(x=>x.y<S.year);
- if(!o)return;
- if(S.dim===0)select(o.k);else setYear(o.y);
-}
-
 // ===== 0次元 =====
 // 画像と、その作者・ライセンス・元のページ。古い時代の人物は想像図が多いので、ひとこと添える
 const pic=o=>{
@@ -709,29 +694,32 @@ function ctl(){
  $('#ctl').hidden=S.dim>3; // クイズ中は、答えが見えてしまう検索と年の欄を隠す。旅では読むことに集中できるようにする
  ticks();$('#yr').value=S.year;$('#yl').textContent=fy(S.year);$('#fc').innerHTML=`<span class="dot" style="background:${RGm[CV[S.focus].r].c}"></span>${esc(nm(CV[S.focus]))}`;
  const zq=S.dim===4,zt=S.dim===5;$('#qz').setAttribute('aria-pressed',zq);
- $('#lead').hidden=zt&&!!tourOf();
+ $('#lead').hidden=zt&&!!tourOf();$('#lead').classList.toggle('dl',S.dim<4); // スマホでは次元の説明を出さない（「見方」にある）
  $('#lead').innerHTML=zt?`<b>${t('tr')}</b>${t('trL')}`:zq?`<b>${t('qz')}</b>${t('qzL')}`:`<b>${t('dimB')(S.dim)}</b>${t('lead')[S.dim]}`;
- const R=yRange();$('#m100').disabled=!!R&&S.year<=R[0];$('#p100').disabled=!!R&&S.year>=R[1];
  // 2・3次元では、スライダーの下に、いま見ている文明の期間を帯で示す
  const c=CV[S.focus],yb=$('#yt .yb'),p=y=>(Math.max(-3000,Math.min(NOW,y))+3000)/(NOW+3000);
  if(yb){yb.style.left=`calc(8px + (100% - 16px) * ${p(c.s)})`;yb.style.width=`calc((100% - 16px) * ${p(c.e)-p(c.s)})`;yb.style.background=RGm[c.r].c;yb.title=nm(c)+t('paren')(fc(c))}
 }
 // 年スライダーの幅と目盛り。0・1次元は文明の始まりと終わりの間をきりのよい年で、
-// 2・3次元は500年ごとに区切る（スマホ幅では1000年ごとのラベルだけ）
+// 2・3次元は500年ごとに区切る（せまい幅では1000年ごとの年だけを書く）
 let tkK='';
 function ticks(){
  const R=yRange();if(!R)return;
- const yt=$('#yt'),one=S.dim<2,w=yt.clientWidth||320,k=[one?S.focus:'',one?w:'',S.lang].join();
+ const yt=$('#yt'),one=S.dim<2,w=yt.clientWidth||320,k=[one?S.focus:'',w,S.lang].join();
  if(k===tkK)return;
  tkK=k;
- const [a,b]=R,yr=$('#yr'),at=y=>`calc(8px + (100% - 16px) * ${(y-a)/(b-a)})`;
+ const [a,b]=R,yr=$('#yr'),px=y=>(y-a)/(b-a)*(w-16)+8,wd=x=>tw(x,13),at=y=>`calc(8px + (100% - 16px) * ${(y-a)/(b-a)})`;
  yr.min=a;yr.max=b;
  if(!one){
-  let h='<b class="yb"></b>';
-  for(let y=-3000;y<=2000;y+=500)h+=`<i style="left:${at(y)}"></i><span class="${y%1000?'h':''}${y===-3000?' s':y===2000?' e':''}" style="left:${at(y)}">${fy(y||1)}</span>`;
-  yt.innerHTML=h;return;
+  // 両端、1000年ごと、500年ごとの順に、重ならない年だけを書く
+  const L=[],lb={},ys=[];for(let y=a;y<=2000;y+=500)ys.push(y);
+  for(const y of [a,2000,...ys.filter(y=>y%1000===0),...w>700?ys:[]]){
+   const v=fy(y||1),f=wd(v),p=px(y),l=y===a?0:y===2000?p-f+8:p-f/2;
+   if(!lb[y]&&L.every(q=>l>q[1]+6||l+f<q[0]-6)){L.push([l,l+f]);lb[y]=v}
+  }
+  yt.innerHTML='<b class="yb"></b>'+ys.map(y=>`<i style="left:${at(y)}"></i>${lb[y]?`<span class="${y===a?'s':y===2000?'e':''}" style="left:${at(y)}">${lb[y]}</span>`:''}`).join('');return;
  }
- const c=CV[S.focus],s0=fcs(c),e0=fce(c),px=y=>(y-a)/(b-a)*(w-16)+8,wd=x=>tw(x,13);
+ const c=CV[S.focus],s0=fcs(c),e0=fce(c);
  const mx=Math.max(wd(fy(a)),wd(fy(b)))+22,st=[1,2,5,10,20,50,100,200,500,1000,2000,5000].find(x=>x/(b-a)*(w-16)>=mx)||10000;
  let h=`<i style="left:${at(a)}"></i><span class="s" style="left:${at(a)}">${s0}</span>`;
  for(let y=Math.ceil(a/st)*st;y<b;y+=st){
@@ -997,6 +985,13 @@ function markHit(){
  else $('#q').removeAttribute('aria-activedescendant');
 }
 function closeQ(){$('#qs').hidden=true;$('#q').setAttribute('aria-expanded','false');$('#q').removeAttribute('aria-activedescendant');hi=-1}
+// スマホの虫めがね：検索の欄を開け閉めする（広い画面では、欄はいつも出ている）
+function openS(v,f){
+ $('#ctl').classList.toggle('so',v);$('#sb').setAttribute('aria-expanded',v);
+ if(v)$('#q').focus();
+ else{$('#q').value='';closeQ();$('#q').blur();if(f&&$('#sb').offsetWidth)$('#sb').focus({preventScroll:true})}
+}
+$('#sb').addEventListener('click',()=>openS(!$('#ctl').classList.contains('so'),true));
 function showHits(){
  const q=$('#q').value;
  if(!q.trim()){closeQ();return}
@@ -1010,7 +1005,7 @@ function showHits(){
 }
 function pick(i){
  const x=hits[i];if(!x)return;
- $('#q').value='';closeQ();$('#q').blur();
+ openS(false);
  if(x.c){setFocus(x.c.id);setDim(1)}else select(x.o.k);
 }
 $('#q').addEventListener('input',e=>{if(!e.isComposing)showHits()});
@@ -1022,11 +1017,11 @@ $('#q').addEventListener('keydown',e=>{
  if(e.key==='ArrowDown'&&open&&hits.length){e.preventDefault();hi=(hi+1)%hits.length;markHit()}
  else if(e.key==='ArrowUp'&&open&&hits.length){e.preventDefault();hi=(hi-1+hits.length)%hits.length;markHit()}
  else if(e.key==='Enter'&&open&&hits.length){e.preventDefault();pick(hi<0?0:hi)}
- else if(e.key==='Escape'){if(open)closeQ();else{$('#q').value='';$('#q').blur()}}
+ else if(e.key==='Escape'){if(open)closeQ();else openS(false,true)}
 });
 $('#qs').addEventListener('mousedown',e=>e.preventDefault());
 $('#qs').addEventListener('click',e=>{const li=e.target.closest('[data-i]');if(li)pick(+li.dataset.i)});
-addEventListener('click',e=>{if(!e.target.closest('.sr'))closeQ()});
+addEventListener('click',e=>{if(e.target.closest('.sr,#sb'))return;closeQ();if(!$('#q').value.trim()&&$('#ctl').classList.contains('so'))openS(false)});
 
 // ===== 操作 =====
 $('#dims').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)setDim(+b.dataset.d)});
@@ -1040,10 +1035,6 @@ HB.addEventListener('click',e=>{
 });
 HB.addEventListener('close',()=>$('#hb').focus({preventScroll:true}));
 $('#yr').addEventListener('input',e=>setYear(+e.target.value));
-$('#m100').onclick=()=>setYear(S.year-100);
-$('#p100').onclick=()=>setYear(S.year+100);
-$('#pv').onclick=()=>stepEvent(-1);
-$('#nx').onclick=()=>stepEvent(1);
 $('#stage').addEventListener('click',e=>{
  const z=e.target.closest('[data-z]');if(z){(S.dim===5||z.dataset.z==='open'?tourDo:quizDo)(z.dataset.z,z.dataset.v);return}
  const k=e.target.closest('[data-k]');if(k){select(k.dataset.k);return}
@@ -1084,7 +1075,7 @@ addEventListener('keydown',e=>{
  }
  if(S.dim!==5&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();setYear(S.year+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?100:10))}
  else if(/^[0-3]$/.test(e.key))setDim(+e.key);
- else if(e.key==='/'&&S.dim!==5){e.preventDefault();$('#q').focus()}
+ else if(e.key==='/'&&S.dim!==5){e.preventDefault();openS(true)}
 });
 const ro=new ResizeObserver(()=>{if(S)ticks();if(S&&S.dim===3)draw3();if(S&&S.dim===2)drawMap()});
 ro.observe($('#stage'));
@@ -1099,13 +1090,11 @@ function applyLang(){
  $('#dims').setAttribute('aria-label',t('dimsL'));
  t('dims').forEach((x,d)=>{$('#d'+d+' span').textContent=x});
  $('#d5 span').textContent=t('dim5');$('#d5 b').textContent=t('tr');
- $('#ql').textContent=t('q');$('#q').placeholder=t('qph');$('#qs').setAttribute('aria-label',t('qs'));
+ $('#ql').textContent=t('q');$('#sb').setAttribute('aria-label',t('q'));$('#sb').title=t('q');$('#q').placeholder=t('qph');$('#qs').setAttribute('aria-label',t('qs'));
  $('#yrl').textContent=t('yr');$('#ctl .kh').textContent=t('kh');
- for(const k of ['pv','nx','m100','p100'])$('#'+k).textContent=t(k);
  $('#bk').textContent=t('bk');$('#bk').title=t('bkT');
  $('#qz').textContent=t('qz');$('#hb').textContent=t('hb');
  $('#help').innerHTML=`<div><div class="hh"><h2 id="helpT">${t('hb')}</h2><button class="btn" type="button" data-x>${t('hbC')}</button></div><p>${t('hbL')}</p>${t('hbD').map((x,d)=>`<button class="hd" type="button" data-h="${d}"><b>${d}</b><span>${x[0]}<small>${x[1]}</small></span></button>`).join('')}<ul>${t('hbT').map(x=>`<li>${x}</li>`).join('')}<li class="kh">${t('hbK')}</li></ul></div>`;
- $('#pv').title=t('pvT');$('#nx').title=t('nxT');
  $('#foot').textContent=t('foot')(I.length);
  tkK='';SX=null;
 }
