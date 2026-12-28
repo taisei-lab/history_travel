@@ -195,7 +195,7 @@ html[lang=en] .it.s::before{content:"System · "}
 .lk{border:0;background:none;padding:2px 0;margin-right:12px;font:inherit;font-size:13px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;line-height:1.6;text-align:left}
 .lk:hover{text-decoration-color:currentColor}
 .more2{font-size:12px;color:var(--mut)}
-/* 2D 並べた地図 */
+/* 3D 並べた地図 */
 #ctl.ny #yl,#ctl.ny .sl{display:none}
 .lg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 8px;font-size:13px;color:var(--mut);line-height:1.5}
 .lg i{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--mut);margin-right:5px}
@@ -310,8 +310,8 @@ const TX={
   samP:'同時代の人物',samE:'同時代の出来事',noneP:'この時期のほかの文明の人物は、まだ収録していません。',noneE:'この時期のほかの文明の出来事は、まだ収録していません。年を動かすか、2次元で見てみてください。',
   span:n=>`約${n}年`,flowT:c=>`${c}の流れを見る（1次元）`,noCiv:'このアプリに収録した国家・文明はなし',nth:(n,a)=>`建国から${a?'約':''}${n}年目`,left:(n,a)=>n>0?`${a?'約':''}${n}年後に終わる`:'この年に終わる',ppl2:'このころの人',evs2:w=>`前後${w}年の出来事`,moreP:n=>`ほか${n}人`,moreE:n=>`ほか${n}件`,
   world:y=>`${y}の世界`,win:'前後の幅',pm:v=>`±${v}年`,mapL:y=>`${y}ごろの世界地図。都と出来事の場所`,
-  gmL:'地図の見せ方',gm:['1枚の地図','並べた地図'],grL:'年代',grs:{old:'前3000〜前500',mid:'前500〜2000',new:'1500〜2000'},gH:n=>`${n}年おきに見る世界`,gNew:'新しく現れた文明（最初の地図はすべて塗った丸）',gOld:'前の地図から続く文明',gFoc:c=>`太い輪：いま見ている${c}`,gNo:c=>`いま見ている${c}は、この6つの年にはありません`,
-  gC:n=>`${n}文明`,gN:n=>`新しく${n}`,gA:(y,n,m)=>`${y}の世界。${n}文明${m==null?'':`、うち新しく現れたのは${m}`}。押すと大きな地図で見る`,gP:'地図を押すと、その年の大きな地図が開きます。',gT:'点は都の場所で、国の広さではありません。文明の数は、このアプリに収録している数です。',
+  gmL:'俯瞰の見せ方',gm:['年表','並べた地図'],grL:'年代',grs:{old:'前3000〜前500',mid:'前500〜2000',new:'1500〜2000'},gH:n=>`${n}年おきに見る世界`,gNew:'新しく現れた文明（最初の地図はすべて塗った丸）',gOld:'前の地図から続く文明',gFoc:c=>`太い輪：いま見ている${c}`,gNo:c=>`いま見ている${c}は、この6つの年にはありません`,
+  gC:n=>`${n}文明`,gN:n=>`新しく${n}`,gA:(y,n,m)=>`${y}の世界。${n}文明${m==null?'':`、うち新しく現れたのは${m}`}。押すと2次元で大きな地図を見る`,gP:'地図を押すと、その年の大きな地図が開きます（2次元）。',gT:'点は都の場所で、国の広さではありません。文明の数は、このアプリに収録している数です。',
   mapErr:'世界地図を読み込めませんでした（インターネット接続か、maps/land-110m.json を確認してください）。',paren:s=>`（${s}）`,cap:'都：',
   rangeL:'表示する範囲',ranges:{focus:'この文明の周辺',all:'全史',anc:'古代',med:'中世',mod:'近世・近代',cur:'現代'},hmL:'地域ごとの文明の年表',
   stIn:(y,e)=>`${y}は${e||'存続中'}`,alive:(y,n)=>`${y}に並び立つ文明 ${n}`,go1:'この文明の流れを見る（1次元）',go2:y=>`${y}の世界を見る（2次元）`,
@@ -321,13 +321,13 @@ const TX={
   qzS:(o,c,y)=>o.p?`${o.t}（${c}、${y}）と同じ時代に生きていた人は？`:`「${o.t.replace(/「/g,'『').replace(/」/g,'』')}」（${c}、${y}）のころ、生きていた人は？`,qzD:o=>o.p?'これはだれの説明？':o.s?'これは何というしくみの説明？':'これは何の説明？',bl:'〇〇',
   qzOk:'○ 正解',qzNg:'× ちがいます',qzA:'正解',qzMore:'くわしく見る',qzNx:'次の問題 →',qzEnd:'結果を見る →',qzQuit:'やめる',qzSc:(a,n)=>`${n}問中 ${a}問正解`,qzW:'間違えた問題',qzP:'全問正解です。',qzRe:'間違えた問題だけもう一度',qzAg:'もう一度',qzCh:'範囲を変える',
  hb:'見方',hbC:'閉じる',hbL:'世界史を4つの見方で行き来できます。押すとその画面へ移ります。',
-  hbD:[['点','ひとりの人物、ひとつの出来事やしくみを、くわしく見る'],['線','ひとつの国や文明を、始まりから終わりまで見る'],['面','ある年の世界を、地図で見くらべる'],['俯瞰','すべての文明を並べて、世界史全体を見渡す']],
+  hbD:[['点','ひとりの人物、ひとつの出来事やしくみを、くわしく見る'],['線','ひとつの国や文明を、始まりから終わりまで見る'],['面','ある年の世界を、地図で見くらべる'],['俯瞰','すべての文明を並べて、世界史全体を見渡す。6つの年の地図も見比べられる']],
   hbT:['何から見るか迷ったら「旅」へ。テーマごとに、順番に読んでいけます。','上のつまみを動かすと、見ている年が変わります。','「さがす」（スマホでは虫めがね）に人物や出来事の名前を入れると、すぐに開けます。','「← 戻る」で、ひとつ前の画面に戻ります。','「クイズ」では、4択で覚えたことを試せます。'],hbK:'キーボードでは、0〜3で見方を切りかえ、← → で年を動かせます。',
  cols:['年','地域','文明','種類','名前','説明'],
   lead:['点 ― ひとりの人物、ひとつの出来事、ひとつのしくみ。同じころ世界のどこで、だれが何をしていたかへつながります。',
    '線 ― いま見ている文明の始まりから終わりまで。点が時の流れの上に並びます。項目を押すと0次元へ。',
    '面 ― 選んだ年で世界を輪切りに。同じ時代の各地の文明と出来事、続いていたしくみが見えます。',
-   '俯瞰 ― すべての文明の流れを地域ごとに並べ、世界史全体を見渡す図。図を押すかドラッグで年が動きます。']},
+   '俯瞰 ― すべての文明の流れを地域ごとに並べ、世界史全体を見渡す図。年表は押すかドラッグで年が動き、並べた地図では6つの年を見比べられます。']},
  en:{ttl:'World History in Dimensions',dimsL:'Dimensions',dims:['Point · People & events','Line · Flow of time','Plane · The world at once','Overview · All of history'],dim5:'Read by theme',
   tr:'Tours',trL:'Choose a theme and read its events and people in order. Each takes about five minutes, and you can stop and continue later.',trM:n=>`about ${n} min`,trGo:'Continue',trF:'Start here',trAt:(i,n)=>`${i} of ${n}`,trOk:'✓ Finished',trList:'All tours',
   trBr:'On to the next',trFw:'Next →',trBk:'← Previous',trLast:'Summary →',trMore:'See more (connections and the world at the time)',trEnd:'You have finished this tour',trSum:'Summary of this tour',trRc:'The path you followed',trB:y=>`born ${y}`,trQz:n=>`Check yourself with ${n} questions`,trRe:'Try the questions again',trQ:'Which part of this tour is this?',trQe:'Back to the summary →',trNx:'Next tour',trAll:'You have finished every tour.',trIn:'Tours that include this',
@@ -338,8 +338,8 @@ const TX={
   samP:'People of the same era',samE:'Events of the same era',noneP:'No people from other civilizations are recorded for this period yet.',noneE:'No events from other civilizations are recorded for this period yet. Try moving the year, or look at 2D.',
   span:n=>`about ${n} years`,flowT:c=>`See the flow of ${c} (1D)`,noCiv:'No states or civilizations recorded here',nth:(n,a)=>`Year ${a?'c. ':''}${n}`,left:(n,a)=>n>0?`ends ${a?'c. ':''}${n} year${n>1?'s':''} later`:'ends this year',ppl2:'People alive',evs2:w=>`Events within ${w} years`,moreP:n=>`${n} more`,moreE:n=>`${n} more`,
   world:y=>`The world in ${y}`,win:'Window',pm:v=>`±${v} yrs`,mapL:y=>`World map around ${y}: capitals and places of events`,
-  gmL:'Map view',gm:['One map','Side by side'],grL:'Period',grs:{old:'3000–500 BC',mid:'500 BC–2000',new:'1500–2000'},gH:n=>`The world every ${n} years`,gNew:'New civilization (all are filled on the first map)',gOld:'Continues from the map before',gFoc:c=>`Thick ring: ${c}, the one you are viewing`,gNo:c=>`${c}, the one you are viewing, does not appear in these six years`,
-  gC:n=>`${n} civs`,gN:n=>`${n} new`,gA:(y,n,m)=>`The world in ${y}: ${n} civilizations${m==null?'':`, ${m} of them new`}. Open the large map`,gP:'Choose a map to open that year on a large map.',gT:'Dots mark capitals, not the size of a country. Counts cover only the civilizations recorded in this app.',
+  gmL:'Overview as',gm:['Timeline','Maps by year'],grL:'Period',grs:{old:'3000–500 BC',mid:'500 BC–2000',new:'1500–2000'},gH:n=>`The world every ${n} years`,gNew:'New civilization (all are filled on the first map)',gOld:'Continues from the map before',gFoc:c=>`Thick ring: ${c}, the one you are viewing`,gNo:c=>`${c}, the one you are viewing, does not appear in these six years`,
+  gC:n=>`${n} civs`,gN:n=>`${n} new`,gA:(y,n,m)=>`The world in ${y}: ${n} civilizations${m==null?'':`, ${m} of them new`}. Open the large map (2D)`,gP:'Choose a map to open that year on a large map (2D).',gT:'Dots mark capitals, not the size of a country. Counts cover only the civilizations recorded in this app.',
   mapErr:'Could not load the world map (check your internet connection or maps/land-110m.json).',paren:s=>` (${s})`,cap:'Capital: ',
   rangeL:'Show',ranges:{focus:'Around this civilization',all:'All of history',anc:'Ancient',med:'Medieval',mod:'Early modern & modern',cur:'Since 1900'},hmL:'Timeline of civilizations by region',
   stIn:(y,e)=>`${y}: ${e||'in existence'}`,alive:(y,n)=>`${n} civilizations side by side in ${y}`,go1:'See the flow of this civilization (1D)',go2:y=>`See the world in ${y} (2D)`,
@@ -349,13 +349,13 @@ const TX={
   qzS:(o,c,y)=>o.p?`Who lived at the same time as ${o.te||o.t} (${c}, ${y})?`:`Who was alive at the time of “${o.te||o.t}” (${c}, ${y})?`,qzD:o=>o.p?'Who is this?':o.s?'Which system is this?':'Which event is this?',bl:'____',
   qzOk:'○ Correct',qzNg:'× Not this one',qzA:'Answer',qzMore:'See more',qzNx:'Next question →',qzEnd:'See the result →',qzQuit:'Quit',qzSc:(a,n)=>`${a} of ${n} correct`,qzW:'Questions you missed',qzP:'You got them all.',qzRe:'Retry the missed ones',qzAg:'Play again',qzCh:'Change the range',
  hb:'How to use',hbC:'Close',hbL:'Move between four ways of seeing world history. Choose one to go there.',
-  hbD:[['Point','One person, event or system, in detail'],['Line','One country or civilization, from beginning to end'],['Plane','The world in a single year, compared on a map'],['Overview','All civilizations side by side, across all of history']],
+  hbD:[['Point','One person, event or system, in detail'],['Line','One country or civilization, from beginning to end'],['Plane','The world in a single year, compared on a map'],['Overview','All civilizations side by side, across all of history, or maps of six years to compare']],
   hbT:['Not sure where to begin? Tours take you through one theme, step by step.','Move the slider at the top to change the year.','Type a name into Search (the magnifying glass on a phone) to open a person or event right away.','“← Back” returns to the previous screen.','Quiz tests what you remember, with four choices each.'],hbK:'On a keyboard, 0–3 switch the view and ← → move the year.',
  cols:['Year','Region','Civilization','Type','Name','Description'],
   lead:['Point — one person, one event, one system. See who was doing what, and where in the world, at the same time.',
    'Line — the civilization you are viewing, from beginning to end. The points line up on the flow of time. Click an entry to go to 0D.',
    'Plane — a slice of the world at the chosen year. See the civilizations, events and systems of every region in the same era.',
-   'Overview — the whole of world history at a glance, with every civilization laid out by region. Click or drag the chart to move the year.']}
+   'Overview — the whole of world history at a glance, with every civilization laid out by region. Click or drag the timeline to move the year, or compare six years on maps side by side.']}
 };
 const t=k=>TX[EN()?'en':'ja'][k];
 // 文字幅の見積もり（全角は1文字1em、英字は約0.6em）
@@ -376,7 +376,7 @@ const eraAt=(c,y)=>era(c.eras.find(e=>y>=e[0]&&y<=e[1]));
 
 // ===== 状態 =====
 let S;
-const def={dim:0,focus:'rome',year:-100,sel:'rome:カエサル',range:'focus',win:50,gm:0,gr:'mid',tr:null,ts:0}; // gm：2次元で並べた地図を見ているか、gr：その年代。 tr・ts：いま読んでいる旅と、その何件目か（件数と同じ数なら「まとめ」）
+const def={dim:0,focus:'rome',year:-100,sel:'rome:カエサル',range:'focus',win:50,gm:0,gr:'mid',tr:null,ts:0}; // gm：3次元で並べた地図を見ているか、gr：その年代。 tr・ts：いま読んでいる旅と、その何件目か（件数と同じ数なら「まとめ」）
 const save=()=>{try{localStorage.setItem('histdim.v1',JSON.stringify(S))}catch(e){}};
 
 // 3次元の年表全体の範囲
@@ -393,7 +393,7 @@ function rangeYears(){
 }
 
 function nearestIn(c,y){let best=null,bd=1e9;for(const o of byC(c)){if(o.s)continue;const d=dist(o,y);if(d<bd){bd=d;best=o}}return best}
-const inG=()=>S.dim===2&&!!S.gm; // 並べた地図を見ているか（年は6つに決まっているので、つまみを出さない）
+const inG=()=>S.dim===3&&!!S.gm; // 並べた地図を見ているか（年は6つに決まっているので、つまみを出さない）
 // 年を動かせる範囲：0・1次元は見ている文明の期間、2・3次元は全体。旅とクイズでは年を動かさない
 const yRange=()=>S.dim<2?[CV[S.focus].s,CV[S.focus].e]:S.dim<4&&!inG()?[-3000,NOW]:null;
 const fitY=y=>{const r=yRange();return r?Math.max(r[0],Math.min(r[1],y)):y};
@@ -518,10 +518,7 @@ function v1(){
 }
 
 // ===== 2次元 =====
-// 1枚の地図と並べた地図の切り替え
-const gmBtns=()=>`<div class="win gl" role="group" aria-label="${t('gmL')}"><span>${t('gmL')}</span>${t('gm').map((x,i)=>`<button class="btn" data-gm="${i}" aria-pressed="${+!!S.gm===i}">${x}</button>`).join('')}</div>`;
 function v2(){
- if(S.gm)return vG();
  const y=S.year,w=S.win;
  // 地域カード：その年の文明の様子（時代・都・何年目か）と、このころの人・前後の出来事の名前
  const lk=(L,n,more)=>L.slice(0,n).map(o=>`<button class="lk" data-k="${esc(o.k)}">${esc(nm(o))}</button>`).join('')+(L.length>n?`<span class="more2">${more(L.length-n)}</span>`:'');
@@ -542,7 +539,7 @@ function v2(){
    ${sys.length?`<div class="nm2"><h4>${t('sys2')}</h4>${lk(sys,6,t('moreE'))}</div>`:''}
    ${evs.length?`<div class="nm2"><h4>${t('evs2')(w)}</h4>${lk(evs,5,t('moreE'))}</div>`:''}</div>`;
  }).join('');
- return `${gmBtns()}<h2>${t('world')(fy(y))}</h2>
+ return `<h2>${t('world')(fy(y))}</h2>
  <div class="win"><span>${t('win')}</span>${[25,50,100,200].map(v=>`<button class="btn" data-w="${v}" aria-pressed="${S.win===v}">${t('pm')(v)}</button>`).join('')}</div>
  <div class="wm"><svg id="wmap" role="img" aria-label="${esc(t('mapL')(fy(y)))}"></svg></div>
  <div class="map">${tiles}</div>`;
@@ -614,8 +611,8 @@ function drawMap(){
 }
 let map2={f:null,x:0}; // 2次元の地図の横スクロール位置（描き直しても保つ）
 
-// ===== 並べた地図（2次元） =====
-// 同じ間隔の6つの年を、小さな地図で並べる。0年はないので1年にする
+// ===== 並べた地図（3次元） =====
+// 世界史を6か所で輪切りにする。同じ間隔の6つの年を、小さな地図で並べる。0年はないので1年にする
 const GY={old:[-3000,500],mid:[-500,500],new:[1500,100]};
 const gYears=()=>{const[a,n]=GY[S.gr]||GY.mid;return[0,1,2,3,4,5].map(i=>a+n*i||1)};
 const gOn=(c,y)=>c.s<=y&&c.e>=y&&c.caps.length>0;
@@ -654,8 +651,11 @@ function layout3(){
   return{r,cs,n:ends.length};
  });
 }
+// 年表と並べた地図の切り替え
+const gmBtns=()=>`<div class="win gl" role="group" aria-label="${t('gmL')}"><span>${t('gmL')}</span>${t('gm').map((x,i)=>`<button class="btn" data-gm="${i}" aria-pressed="${+!!S.gm===i}">${x}</button>`).join('')}</div>`;
 function v3(){
- return `<div class="win"><span>${t('rangeL')}</span>${Object.entries(t('ranges')).map(([k,v])=>`<button class="btn" data-rg="${k}" aria-pressed="${S.range===k}">${v}</button>`).join('')}</div>
+ if(S.gm)return vG();
+ return `${gmBtns()}<div class="win"><span>${t('rangeL')}</span>${Object.entries(t('ranges')).map(([k,v])=>`<button class="btn" data-rg="${k}" aria-pressed="${S.range===k}">${v}</button>`).join('')}</div>
  <div class="hm"><svg id="hml" class="hml" aria-hidden="true"></svg><div class="hm3" id="hm3"><svg id="hm" role="img" aria-label="${t('hmL')}"></svg></div></div>
  <div class="strip" id="strip"></div>`;
 }
@@ -793,7 +793,7 @@ let navBack=false,hn=+(history.state&&history.state.n)||0,bkT=0,bkN=null; // bkN
 const HS=[];
 function nav(full){
  const k={dim:S.dim,focus:S.focus,sel:S.sel,year:S.year,gm:S.gm,gr:S.gr,tr:S.tr,ts:S.ts},c=HS[hn]||(history.state&&history.state.hd);
- const add=full&&!navBack&&c&&(c.dim!==k.dim||c.focus!==k.focus||c.sel!==k.sel||k.dim===2&&!!c.gm!==!!k.gm||k.dim===5&&(c.tr!==k.tr||c.ts!==k.ts));
+ const add=full&&!navBack&&c&&(c.dim!==k.dim||c.focus!==k.focus||c.sel!==k.sel||k.dim===3&&!!c.gm!==!!k.gm||k.dim===5&&(c.tr!==k.tr||c.ts!==k.ts));
  if(add){clearTimeout(bkT);bkN=null;HS.length=++hn}
  HS[hn]=k;
  if(!navBack)try{history[add?'pushState':'replaceState']({hd:k,n:hn},'')}catch(e){}
@@ -822,8 +822,8 @@ function render(full){
  if(S.dim===1&&!full&&tl0&&tl0.dataset.c===S.focus){moveCur1(tl0);return}
  st.classList.toggle('anim',!!full); // フェードインは次元を切り替えたときだけ
  st.innerHTML=[v0,v1,v2,v3,v4,v5][S.dim]();
- if(S.dim===3){draw3();if(!jump3)place3(true);jump3=false}
- if(S.dim===2){drawMap();drawG()}
+ if(S.dim===3){drawG();draw3();if(!jump3)place3(true);jump3=false}
+ if(S.dim===2)drawMap();
  if(S.dim===0||S.dim===5)pics();
  if(S.dim===1){const sc=$('#tls'),tl=$('#tl');const cx=20+(S.year-+tl.dataset.a)/+tl.dataset.sp*(+tl.dataset.w-40);sc.scrollLeft=cx-sc.clientWidth/2}
  if(full&&S.dim===0)st.scrollIntoView&&window.scrollY>st.offsetTop&&window.scrollTo({top:st.offsetTop-120});
@@ -1100,10 +1100,10 @@ $('#stage').addEventListener('click',e=>{
  const c=e.target.closest('button[data-c],#wmap [data-c]');if(c){S.focus=c.dataset.c;S.dim=1;render(true);return}
  const gm=e.target.closest('[data-gm]');if(gm){S.gm=+gm.dataset.gm;render(true);return}
  const gr=e.target.closest('[data-gr]');if(gr){S.gr=gr.dataset.gr;render(true);return}
- const sm=e.target.closest('[data-y]');if(sm){S.gm=0;S.year=+sm.dataset.y;render(true);if(scrollY>$('#stage').offsetTop)scrollTo({top:0});return} // 並べた地図：その年の1枚の地図へ
+ const sm=e.target.closest('[data-y]');if(sm){S.dim=2;S.year=+sm.dataset.y;render(true);if(scrollY>$('#stage').offsetTop)scrollTo({top:0});return} // 並べた地図：2次元のその年へ
  const w=e.target.closest('[data-w]');if(w&&w.tagName==='BUTTON'){S.win=+w.dataset.w;render(true);return}
  const r=e.target.closest('[data-rg]');if(r){S.range=r.dataset.rg;S.v3=null;jump3=true;render(true);return}
- const g=e.target.closest('[data-go]');if(g){if(g.dataset.go==='2')S.gm=0;setDim(+g.dataset.go);return} // 「〇年の世界を見る」は、その年の1枚の地図へ
+ const g=e.target.closest('[data-go]');if(g){setDim(+g.dataset.go);return}
  const hm=e.target.closest('#hm'); // 3次元：タップ（クリック）した年と文明に合わせる
  if(hm){const c=e.target.closest('[data-c]');if(c)S.focus=c.dataset.c;setYear(yAt(hm,e));return}
  const tl=e.target.closest('#tl');
@@ -1139,7 +1139,7 @@ addEventListener('keydown',e=>{
  else if(/^[0-3]$/.test(e.key))setDim(+e.key);
  else if(e.key==='/'&&S.dim!==5){e.preventDefault();openS(true)}
 });
-const ro=new ResizeObserver(()=>{if(S)ticks();if(S&&S.dim===3)draw3();if(S&&S.dim===2){drawMap();drawG()}});
+const ro=new ResizeObserver(()=>{if(S)ticks();if(S&&S.dim===3){drawG();draw3()}if(S&&S.dim===2)drawMap()});
 ro.observe($('#stage'));
 addEventListener('claude:export',e=>{const k=t('cols');e.detail.setRows('#stage',I.map(o=>({[k[0]]:fyr(o),[k[1]]:nm(RGm[o.r]),[k[2]]:nm(CV[o.c]),[k[3]]:kind(o),[k[4]]:nm(o),[k[5]]:ds(o)+(mr(o)?' '+mr(o):'')})))});
 
