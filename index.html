@@ -26,18 +26,18 @@ h1{font:800 clamp(26px,4vw,40px)/1.05 "Shippori Mincho B1",serif;margin:0}
 #lang:hover,#qz:hover,#hb:hover{background:#ffffff1f}
 #qz[aria-pressed=true]{background:var(--bg);color:var(--ink)}
 .qz{max-width:760px}
-#help{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 16px 48px #0005}
-#help::backdrop{background:#0008}
-#help>div{padding:20px clamp(16px,4vw,28px) 22px}
-#help .hh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
-#help h2{font-size:24px;line-height:1.3;margin:0}
-#help p{margin:0 0 12px}
-#help .hd{display:flex;gap:14px;align-items:center;width:100%;text-align:left;min-height:60px;padding:8px 14px;margin-bottom:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);line-height:1.45}
-#help .hd:hover{border-color:var(--ink)}
-#help .hd>b{flex:none;width:1em;text-align:center;font:800 26px/1 "Shippori Mincho B1",serif}
-#help .hd small{display:block;color:var(--mut);font-size:14px}
-#help ul{margin:14px 0 0;padding-left:1.2em;font-size:15px}
-#help li{margin-bottom:4px}
+:is(#help,#about){width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 16px 48px #0005}
+:is(#help,#about)::backdrop{background:#0008}
+:is(#help,#about)>div{padding:20px clamp(16px,4vw,28px) 22px}
+:is(#help,#about) .hh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+:is(#help,#about) h2{font-size:24px;line-height:1.3;margin:0}
+:is(#help,#about) p{margin:0 0 12px}
+:is(#help,#about) .hd{display:flex;gap:14px;align-items:center;width:100%;text-align:left;min-height:60px;padding:8px 14px;margin-bottom:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);line-height:1.45}
+:is(#help,#about) .hd:hover{border-color:var(--ink)}
+:is(#help,#about) .hd>b{flex:none;width:1em;text-align:center;font:800 26px/1 "Shippori Mincho B1",serif}
+:is(#help,#about) .hd small{display:block;color:var(--mut);font-size:14px}
+:is(#help,#about) ul{margin:14px 0 0;padding-left:1.2em;font-size:15px}
+:is(#help,#about) li{margin-bottom:4px}
 .qz h2{font:800 clamp(21px,3vw,28px)/1.45 "Shippori Mincho B1",serif;margin:6px 0 16px;outline:0}
 .qz h3{margin:18px 0 8px;font-size:16px}
 .qz .no{color:var(--mut);font-size:14px;margin:0;display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -219,6 +219,7 @@ html[lang=en] .it.s::before{content:"System · "}
 .strip{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:14px;padding:14px 16px;background:var(--soft);border-radius:14px}
 .strip b{font:700 20px/1.2 "Shippori Mincho B1",serif}
 .strip span{color:var(--mut)}
+#foot{margin:0 0 12px}#about h3{font-size:16px;margin:16px 0 4px}#about p{font-size:15px;line-height:1.7;margin:0 0 6px}#about a{color:inherit;text-underline-offset:3px}@media(max-width:560px){#about h2{font-size:20px}}
 footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding-block:18px 28px}
 @media(max-width:900px){
  .d0{grid-template-columns:minmax(0,1fr)}
@@ -254,8 +255,9 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding-
  <p id="lead"></p>
  <div id="stage"><p class="empty">データを読み込み中…</p></div>
 </main>
-<footer><div class="wrap" id="foot"></div></footer>
+<footer><div class="wrap"><p id="foot"></p><button id="ab" class="btn" type="button" aria-haspopup="dialog">このアプリについて</button></div></footer>
 <dialog id="help" aria-labelledby="helpT"></dialog>
+<dialog id="about" aria-labelledby="aboutT"></dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
@@ -305,7 +307,7 @@ const TX={
   trBr:'次へのつなぎ',trFw:'次へ →',trBk:'← 前へ',trLast:'まとめへ →',trMore:'くわしく見る（つながり・同じ時代の世界）',trEnd:'読み終わりました',trSum:'この旅のまとめ',trRc:'たどった道',trB:y=>`${y}生まれ`,trQz:n=>`${n}問のクイズで確かめる`,trRe:'もう一度クイズをする',trQ:'この旅の、どれの説明？',trQe:'まとめへもどる →',trNx:'次の旅',trAll:'すべての旅を読み終えました。',trIn:'この項目が出てくる旅',
   q:'さがす',qph:'人物・出来事・しくみ・文明を検索（/ キー）',qs:'検索結果',yr:'年をうごかす',kh:'（← → キーで10年、Shift を押しながらで100年）',
   bk:'← 戻る',bkT:'ひとつ前に見ていた画面へ',
-  foot:n=>`年代は代表的な説にもとづく概数を含みます（特に古代の年代・生没年には諸説あり）。推定の年には「頃」を付けています。収録データは学習用に選んだ${n}件のサンプルで、data.json を書きかえると増やせます。`,
+  foot:n=>`年代は代表的な説にもとづく概数を含みます（特に古代の年代・生没年には諸説あり）。推定の年には「頃」を付けています。学習用に選んだ${n}件を収録しています。`,
   dimB:d=>`${d}次元`,sep:' ・ ',person:'人物',event:'出来事',system:'しくみ',now:'現在',also:'続いた国・関わった国',samS:'同時代のしくみ',begP:'始まったころの人物',begE:'始まったころの出来事',begS:'始まったころのしくみ',sys2:'このころのしくみ',civ:'文明',cnt:n=>`${n}件`,posL:c=>`${c}の歴史の中の位置`,
   samP:'同時代の人物',samE:'同時代の出来事',noneP:'この時期のほかの文明の人物は、まだ収録していません。',noneE:'この時期のほかの文明の出来事は、まだ収録していません。年を動かすか、2次元で見てみてください。',
   span:n=>`約${n}年`,flowT:c=>`${c}の流れを見る（1次元）`,noCiv:'このアプリに収録した国家・文明はなし',nth:(n,a)=>`建国から${a?'約':''}${n}年目`,left:(n,a)=>n>0?`${a?'約':''}${n}年後に終わる`:'この年に終わる',ppl2:'このころの人',evs2:w=>`前後${w}年の出来事`,moreP:n=>`ほか${n}人`,moreE:n=>`ほか${n}件`,
@@ -323,6 +325,7 @@ const TX={
  hb:'見方',hbC:'閉じる',hbL:'世界史を4つの見方で行き来できます。押すとその画面へ移ります。',
   hbD:[['点','ひとりの人物、ひとつの出来事やしくみを、くわしく見る'],['線','ひとつの国や文明を、始まりから終わりまで見る'],['面','ある年の世界を、地図で見くらべる'],['俯瞰','すべての文明を並べて、世界史全体を見渡す。6つの年の地図も見比べられる']],
   hbT:['何から見るか迷ったら「旅」へ。テーマごとに、順番に読んでいけます。','上のつまみを動かすと、見ている年が変わります。','「さがす」（スマホでは虫めがね）に人物や出来事の名前を入れると、すぐに開けます。','「← 戻る」で、ひとつ前の画面に戻ります。','「クイズ」では、4択で覚えたことを試せます。'],hbK:'キーボードでは、0〜3で見方を切りかえ、← → で年を動かせます。',
+ ab:'このアプリについて',abD:[['作り方','個人が、世界史の学び直しのために作っています。文章とプログラムは、AI（Claude）を使って作りました。'],['正しさについて','年代には諸説があり、まちがいがあるかもしれません。大事なことは、ほかの資料でも確かめてください。'],['項目の選び方','学習用に選んだものなので、取り上げ方にかたよりがあるかもしれません。戦争や領土など、国や立場によって見方が分かれる話題もあります。今も動いている出来事は、2026年12月の時点で書いています。'],['まちがいを見つけたら','<a href="https://github.com/taisei-lab/history_travel/issues" target="_blank" rel="noopener">GitHubのIssues</a>で教えてください（GitHubのアカウントが必要です）。'],['出典','画像は Wikimedia Commons のもので、作者と利用条件は画像の近くに書いています。つながりの出典は、それぞれの説明の下にあります。地図は <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> のデータです。'],['保存と通信','見ていた画面や旅の進み具合は、お使いの端末の中だけに保存し、作者には送りません。文字と地図の部品は、外部のサービス（Google Fonts、cdnjs、jsDelivr）から読み込みます。'],['利用条件','プログラムは MIT License、文章とデータは <a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0</a> です。画像は、それぞれの利用条件に従います。']],
  cols:['年','地域','文明','種類','名前','説明'],
   lead:['点 ― ひとりの人物、ひとつの出来事、ひとつのしくみ。同じころ世界のどこで、だれが何をしていたかへつながります。',
    '線 ― いま見ている文明の始まりから終わりまで。点が時の流れの上に並びます。項目を押すと0次元へ。',
@@ -333,7 +336,7 @@ const TX={
   trBr:'On to the next',trFw:'Next →',trBk:'← Previous',trLast:'Summary →',trMore:'See more (connections and the world at the time)',trEnd:'You have finished this tour',trSum:'Summary of this tour',trRc:'The path you followed',trB:y=>`born ${y}`,trQz:n=>`Check yourself with ${n} questions`,trRe:'Try the questions again',trQ:'Which part of this tour is this?',trQe:'Back to the summary →',trNx:'Next tour',trAll:'You have finished every tour.',trIn:'Tours that include this',
   q:'Search',qph:'Search people, events, systems, civilizations (/ key)',qs:'Search results',yr:'Move the year',kh:' (← → keys: 10 years; with Shift: 100 years)',
   bk:'← Back',bkT:'Back to the previous screen',
-  foot:n=>`Dates include approximate figures based on commonly accepted views (ancient dates and lifespans in particular are debated). Estimated years are marked "c.". The data is a sample of ${n} entries chosen for learning; edit data.json to add more.`,
+  foot:n=>`Dates include approximate figures based on commonly accepted views (ancient dates and lifespans in particular are debated). Estimated years are marked "c.". It holds ${n} entries chosen for learning.`,
   dimB:d=>`${d}D`,sep:' · ',person:'Person',event:'Event',system:'System',now:'present',also:'Where it applied',samS:'Systems of the same era',begP:'People when it began',begE:'Events when it began',begS:'Systems when it began',sys2:'Systems in place',civ:'Civilization',cnt:n=>`${n}`,posL:c=>`Position in the history of ${c}`,
   samP:'People of the same era',samE:'Events of the same era',noneP:'No people from other civilizations are recorded for this period yet.',noneE:'No events from other civilizations are recorded for this period yet. Try moving the year, or look at 2D.',
   span:n=>`about ${n} years`,flowT:c=>`See the flow of ${c} (1D)`,noCiv:'No states or civilizations recorded here',nth:(n,a)=>`Year ${a?'c. ':''}${n}`,left:(n,a)=>n>0?`ends ${a?'c. ':''}${n} year${n>1?'s':''} later`:'ends this year',ppl2:'People alive',evs2:w=>`Events within ${w} years`,moreP:n=>`${n} more`,moreE:n=>`${n} more`,
@@ -351,6 +354,7 @@ const TX={
  hb:'How to use',hbC:'Close',hbL:'Move between four ways of seeing world history. Choose one to go there.',
   hbD:[['Point','One person, event or system, in detail'],['Line','One country or civilization, from beginning to end'],['Plane','The world in a single year, compared on a map'],['Overview','All civilizations side by side, across all of history, or maps of six years to compare']],
   hbT:['Not sure where to begin? Tours take you through one theme, step by step.','Move the slider at the top to change the year.','Type a name into Search (the magnifying glass on a phone) to open a person or event right away.','“← Back” returns to the previous screen.','Quiz tests what you remember, with four choices each.'],hbK:'On a keyboard, 0–3 switch the view and ← → move the year.',
+ ab:'About this app',abD:[['How it was made','One person makes this app to relearn world history. The text and the program were made with the help of an AI (Claude).'],['Accuracy','Many dates are debated, and there may be mistakes. Please check other sources for anything important.'],['Choice of entries','The entries were chosen for learning, so the coverage may be uneven. Some topics, such as wars and territory, are seen differently by different countries and people. Events still unfolding are described as of December 2026.'],['Found a mistake?','Please report it on <a href="https://github.com/taisei-lab/history_travel/issues" target="_blank" rel="noopener">GitHub Issues</a> (a GitHub account is needed).'],['Sources','Images come from Wikimedia Commons, with the author and license shown near each one. Sources for connections are listed under each note. The map uses data from <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>.'],['Storage and network','Your last screen and tour progress are saved only on your device and are not sent to the author. Fonts and map components are loaded from outside services (Google Fonts, cdnjs, jsDelivr).'],['License','The program is under the MIT License, and the text and data are under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Each image follows its own license.']],
  cols:['Year','Region','Civilization','Type','Name','Description'],
   lead:['Point — one person, one event, one system. See who was doing what, and where in the world, at the same time.',
    'Line — the civilization you are viewing, from beginning to end. The points line up on the flow of time. Click an entry to go to 0D.',
@@ -1092,6 +1096,10 @@ HB.addEventListener('click',e=>{
  if(e.target===HB||e.target.closest('[data-x]')){HB.close();return} // 外側（背景）を押しても閉じる
  const b=e.target.closest('[data-h]');if(b){HB.close();setDim(+b.dataset.h)}
 });
+// このアプリについて：いちばん下のボタンで開く
+const AB=$('#about');
+$('#ab').addEventListener('click',()=>{if(S&&!AB.open){closeQ();AB.showModal();AB.scrollTop=0}});
+AB.addEventListener('click',e=>{if(e.target===AB||e.target.closest('[data-x]')){AB.close();$('#ab').focus({preventScroll:true})}}); // Esc で閉じたときは、ブラウザが元のボタンへ戻す
 HB.addEventListener('close',()=>$('#hb').focus({preventScroll:true}));
 $('#yr').addEventListener('input',e=>setYear(+e.target.value));
 $('#stage').addEventListener('click',e=>{
@@ -1123,7 +1131,7 @@ $('#stage').addEventListener('pointermove',e=>{if(!drag)return;const svg=$('#hm'
 addEventListener('pointerup',()=>{drag=false});
 addEventListener('pointercancel',()=>{drag=false});
 addEventListener('keydown',e=>{
- if(!S||HB.open||e.target.matches('input,select,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(!S||HB.open||AB.open||e.target.matches('input,select,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;
  const qt=S.dim===5&&!!$('.qz .ch');
  if(S.dim===5&&!qt&&tourOf()&&/^(ArrowLeft|ArrowRight|Enter)$/.test(e.key)){ // 旅：← → か Enter で進む
   if(e.key==='Enter'?e.target.closest('button,a'):S.ts===(e.key==='ArrowLeft'?0:tourOf().st.length))return;
@@ -1157,6 +1165,8 @@ function applyLang(){
  $('#bk').textContent=t('bk');$('#bk').title=t('bkT');
  $('#qz').textContent=t('qz');$('#hb').textContent=t('hb');
  $('#help').innerHTML=`<div><div class="hh"><h2 id="helpT">${t('hb')}</h2><button class="btn" type="button" data-x>${t('hbC')}</button></div><p>${t('hbL')}</p>${t('hbD').map((x,d)=>`<button class="hd" type="button" data-h="${d}"><b>${d}</b><span>${x[0]}<small>${x[1]}</small></span></button>`).join('')}<ul>${t('hbT').map(x=>`<li>${x}</li>`).join('')}<li class="kh">${t('hbK')}</li></ul></div>`;
+ $('#ab').textContent=t('ab');
+ $('#about').innerHTML=`<div><div class="hh"><h2 id="aboutT">${t('ab')}</h2><button class="btn" type="button" data-x>${t('hbC')}</button></div>${t('abD').map(x=>`<h3>${x[0]}</h3><p>${x[1]}</p>`).join('')}</div>`;
  $('#foot').textContent=t('foot')(I.length);
  tkK='';SX=null;
 }
