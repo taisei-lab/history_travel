@@ -48,7 +48,7 @@ h1{font:800 clamp(26px,4vw,40px)/1.05 "Shippori Mincho B1",serif;margin:0}
 .ch:not(:disabled):hover{border-color:var(--ink)}.ch:disabled{cursor:default}
 .ch.ok{border:2px solid var(--okc);padding:7px 13px}.ch.ng{border:2px solid var(--ngc);padding:7px 13px}.ch.ok em{color:var(--okc)}.ch.ng em{color:var(--ngc)}
 .qz .ans{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.qz .ans p{margin:4px 0 12px}
-.qz .btn.go{white-space:normal;background:var(--ink);color:var(--bg);border-color:var(--ink);padding-inline:20px}.qz .btn:disabled{opacity:.45;cursor:default}
+.qz .btn.go{white-space:normal;background:var(--ink);color:var(--bg);border-color:var(--ink);padding-inline:20px}.qz .btn:disabled,#ctl .btn:disabled{opacity:.45;cursor:default}
 .qz .sc{font:800 44px/1.2 "Shippori Mincho B1",serif;margin:0 0 6px}
 /* 旅 */
 .tr{max-width:680px;margin-top:12px}
@@ -381,8 +381,11 @@ function rangeYears(){
 }
 
 function nearestIn(c,y){let best=null,bd=1e9;for(const o of byC(c)){if(o.s)continue;const d=dist(o,y);if(d<bd){bd=d;best=o}}return best}
+// 年を動かせる範囲：0・1次元は見ている文明の期間、2・3次元は全体。旅とクイズでは年を動かさない
+const yRange=()=>S.dim<2?[CV[S.focus].s,CV[S.focus].e]:S.dim<4?[-3000,NOW]:null;
+const fitY=y=>{const r=yRange();return r?Math.max(r[0],Math.min(r[1],y)):y};
 function setYear(y){
- y=Math.round(Math.max(-3000,Math.min(NOW,y)));
+ y=Math.round(fitY(y));
  if(y===0)y=S.year<0?1:-1;
  S.year=y;
  if(S.dim===0){const n=nearestIn(S.focus,y);if(n)S.sel=n.k}
@@ -392,8 +395,9 @@ function select(k){const o=IK[k];if(!o)return;S.sel=k;S.focus=o.c;if(!o.s||dist(
 function setDim(d){S.dim=d;if(d===5)S.tr=null;if(d===0){const o=IK[S.sel];if(!o||o.c!==S.focus||dist(o,S.year)>60){const n=nearestIn(S.focus,S.year);if(n)S.sel=n.k}}render(true)}
 function setFocus(c){S.focus=c;const cv=CV[c];if(S.year<cv.s||S.year>cv.e)S.year=Math.max(-3000,Math.round((cv.s+cv.e)/2))||1;if(S.dim===0){const n=nearestIn(c,S.year);if(n){S.sel=n.k}}render(true)}
 function stepEvent(dir){
- const L=byC(S.focus).filter(x=>!x.s);
- const o=dir>0?L.find(x=>x.y>S.year):[...L].reverse().find(x=>x.y<S.year);
+ const L=byC(S.focus).filter(x=>!x.s),i=S.dim===0?L.indexOf(IK[S.sel]):-1;
+ // 0次元では開いている項目の前後へ（建国前に生まれた人物は年が文明の始まりになるので、年では進めない）
+ const o=i>=0?L[i+dir]:dir>0?L.find(x=>x.y>S.year):[...L].reverse().find(x=>x.y<S.year);
  if(!o)return;
  if(S.dim===0)select(o.k);else setYear(o.y);
 }
@@ -702,23 +706,39 @@ function moveCur1(tl){
 // ===== 描画 =====
 function ctl(){
  for(const d of [0,1,2,3,5])$('#d'+d).setAttribute('aria-pressed',S.dim===d);
- $('#yr').value=S.year;$('#yl').textContent=fy(S.year);$('#fc').innerHTML=`<span class="dot" style="background:${RGm[CV[S.focus].r].c}"></span>${esc(nm(CV[S.focus]))}`;
- const zq=S.dim===4,zt=S.dim===5;$('#qz').setAttribute('aria-pressed',zq);$('#ctl').hidden=zq||zt; // クイズ中は、答えが見えてしまう検索と年の欄を隠す。旅では読むことに集中できるようにする
+ $('#ctl').hidden=S.dim>3; // クイズ中は、答えが見えてしまう検索と年の欄を隠す。旅では読むことに集中できるようにする
+ ticks();$('#yr').value=S.year;$('#yl').textContent=fy(S.year);$('#fc').innerHTML=`<span class="dot" style="background:${RGm[CV[S.focus].r].c}"></span>${esc(nm(CV[S.focus]))}`;
+ const zq=S.dim===4,zt=S.dim===5;$('#qz').setAttribute('aria-pressed',zq);
  $('#lead').hidden=zt&&!!tourOf();
  $('#lead').innerHTML=zt?`<b>${t('tr')}</b>${t('trL')}`:zq?`<b>${t('qz')}</b>${t('qzL')}`:`<b>${t('dimB')(S.dim)}</b>${t('lead')[S.dim]}`;
- // スライダーの下に、いま見ている文明の期間を帯で示す
+ const R=yRange();$('#m100').disabled=!!R&&S.year<=R[0];$('#p100').disabled=!!R&&S.year>=R[1];
+ // 2・3次元では、スライダーの下に、いま見ている文明の期間を帯で示す
  const c=CV[S.focus],yb=$('#yt .yb'),p=y=>(Math.max(-3000,Math.min(NOW,y))+3000)/(NOW+3000);
  if(yb){yb.style.left=`calc(8px + (100% - 16px) * ${p(c.s)})`;yb.style.width=`calc((100% - 16px) * ${p(c.e)-p(c.s)})`;yb.style.background=RGm[c.r].c;yb.title=nm(c)+t('paren')(fc(c))}
 }
-// 年スライダーの目盛り（500年ごと。スマホ幅では1000年ごとのラベルだけ）
+// 年スライダーの幅と目盛り。0・1次元は文明の始まりと終わりの間をきりのよい年で、
+// 2・3次元は500年ごとに区切る（スマホ幅では1000年ごとのラベルだけ）
+let tkK='';
 function ticks(){
- $('#yr').max=NOW;
- let s='<b class="yb"></b>';
- for(let y=-3000;y<=2000;y+=500){
-  const l=`calc(8px + (100% - 16px) * ${(y+3000)/(NOW+3000)})`;
-  s+=`<i style="left:${l}"></i><span class="${y%1000?'h':''}${y===-3000?' s':y===2000?' e':''}" style="left:${l}">${fy(y||1)}</span>`;
+ const R=yRange();if(!R)return;
+ const yt=$('#yt'),one=S.dim<2,w=yt.clientWidth||320,k=[one?S.focus:'',one?w:'',S.lang].join();
+ if(k===tkK)return;
+ tkK=k;
+ const [a,b]=R,yr=$('#yr'),at=y=>`calc(8px + (100% - 16px) * ${(y-a)/(b-a)})`;
+ yr.min=a;yr.max=b;
+ if(!one){
+  let h='<b class="yb"></b>';
+  for(let y=-3000;y<=2000;y+=500)h+=`<i style="left:${at(y)}"></i><span class="${y%1000?'h':''}${y===-3000?' s':y===2000?' e':''}" style="left:${at(y)}">${fy(y||1)}</span>`;
+  yt.innerHTML=h;return;
  }
- $('#yt').innerHTML=s;
+ const c=CV[S.focus],s0=fcs(c),e0=fce(c),px=y=>(y-a)/(b-a)*(w-16)+8,wd=x=>tw(x,13);
+ const mx=Math.max(wd(fy(a)),wd(fy(b)))+22,st=[1,2,5,10,20,50,100,200,500,1000,2000,5000].find(x=>x/(b-a)*(w-16)>=mx)||10000;
+ let h=`<i style="left:${at(a)}"></i><span class="s" style="left:${at(a)}">${s0}</span>`;
+ for(let y=Math.ceil(a/st)*st;y<b;y+=st){
+  const v=y||1,l=fy(v),f=wd(l)/2+10;
+  if(px(v)-f>wd(s0)+8&&px(v)+f<w-8-wd(e0))h+=`<i style="left:${at(v)}"></i><span style="left:${at(v)}">${l}</span>`; // 両端の年と重なるものは出さない
+ }
+ yt.innerHTML=h+`<i style="left:${at(b)}"></i><span class="e" style="left:${at(b)}">${e0}</span>`;
 }
 // ブラウザの「戻る」用：次元・文明・選んだ項目が変わったら履歴に積み、年だけの変化は今の履歴を書きかえる
 // HS は通った画面の控え、hn はいま何番目か。画面の「← 戻る」は hn が0より大きいときだけ押せる
@@ -747,7 +767,7 @@ $('#bk').addEventListener('click',()=>{
  if(first)try{history.back()}catch(e){}
 });
 function render(full){
- ctl();save();nav(full);
+ S.year=fitY(S.year);ctl();save();nav(full);
  const st=$('#stage');
  if(S.dim===3&&$('#hm')&&!full){if($('#hm').dataset.f===S.focus)place3(true);else draw3();return}
  // 1次元で文明が同じなら、作り直さずにカーソルだけ動かす
@@ -1066,7 +1086,7 @@ addEventListener('keydown',e=>{
  else if(/^[0-3]$/.test(e.key))setDim(+e.key);
  else if(e.key==='/'&&S.dim!==5){e.preventDefault();$('#q').focus()}
 });
-const ro=new ResizeObserver(()=>{if(S&&S.dim===3)draw3();if(S&&S.dim===2)drawMap()});
+const ro=new ResizeObserver(()=>{if(S)ticks();if(S&&S.dim===3)draw3();if(S&&S.dim===2)drawMap()});
 ro.observe($('#stage'));
 addEventListener('claude:export',e=>{const k=t('cols');e.detail.setRows('#stage',I.map(o=>({[k[0]]:fyr(o),[k[1]]:nm(RGm[o.r]),[k[2]]:nm(CV[o.c]),[k[3]]:kind(o),[k[4]]:nm(o),[k[5]]:ds(o)+(mr(o)?' '+mr(o):'')})))});
 
@@ -1087,7 +1107,7 @@ function applyLang(){
  $('#help').innerHTML=`<div><div class="hh"><h2 id="helpT">${t('hb')}</h2><button class="btn" type="button" data-x>${t('hbC')}</button></div><p>${t('hbL')}</p>${t('hbD').map((x,d)=>`<button class="hd" type="button" data-h="${d}"><b>${d}</b><span>${x[0]}<small>${x[1]}</small></span></button>`).join('')}<ul>${t('hbT').map(x=>`<li>${x}</li>`).join('')}<li class="kh">${t('hbK')}</li></ul></div>`;
  $('#pv').title=t('pvT');$('#nx').title=t('nxT');
  $('#foot').textContent=t('foot')(I.length);
- ticks();SX=null;
+ tkK='';SX=null;
 }
 $('#lang').addEventListener('click',()=>{if(!S)return;S.lang=EN()?'ja':'en';applyLang();closeQ();render(true)});
 function start(d){
