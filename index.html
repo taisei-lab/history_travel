@@ -48,8 +48,22 @@ h1{font:800 clamp(26px,4vw,40px)/1.05 "Shippori Mincho B1",serif;margin:0}
 .ch:not(:disabled):hover{border-color:var(--ink)}.ch:disabled{cursor:default}
 .ch.ok{border:2px solid var(--okc);padding:7px 13px}.ch.ng{border:2px solid var(--ngc);padding:7px 13px}.ch.ok em{color:var(--okc)}.ch.ng em{color:var(--ngc)}
 .qz .ans{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.qz .ans p{margin:4px 0 12px}
-.qz .btn.go{background:var(--ink);color:var(--bg);border-color:var(--ink);padding-inline:20px}.qz .btn:disabled{opacity:.45;cursor:default}
+.qz .btn.go{white-space:normal;background:var(--ink);color:var(--bg);border-color:var(--ink);padding-inline:20px}.qz .btn:disabled{opacity:.45;cursor:default}
 .qz .sc{font:800 44px/1.2 "Shippori Mincho B1",serif;margin:0 0 6px}
+/* 旅 */
+.tr{max-width:680px;margin-top:12px}
+.ps{display:flex;gap:4px;margin:8px 0 18px}.ps i{flex:1;height:5px;border-radius:3px;background:var(--line)}.ps i.on{background:var(--acc)}
+.tr h2{font-size:clamp(25px,4vw,34px);line-height:1.3;margin:2px 0 6px}
+.tr .desc{margin-top:0}
+.br{margin-top:18px;padding:14px 16px;background:var(--soft);border-left:4px solid var(--acc);border-radius:0 12px 12px 0}.br h3{margin:0 0 4px;font-size:15px}.br p{margin:0;line-height:1.8}
+.fw{display:flex;gap:8px;margin:18px 0 12px}.fw .btn{min-height:60px;line-height:1.35}.fw .btn.go{flex:1;font-size:17px;font-weight:700}.fw small{display:block;font-size:13px;font-weight:400}
+.tcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.tc{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);line-height:1.5}
+.tc:hover{border-color:var(--ink)}.tc b{font:700 19px/1.4 "Shippori Mincho B1",serif}.tc small{color:var(--mut);font-size:13px}.tc .st{margin-top:auto}
+.tc em{align-self:flex-start;font-style:normal;font-size:12px;font-weight:700;color:var(--bg);background:var(--acc);border-radius:999px;padding:1px 10px}
+.tc i{color:var(--okc);font-style:normal;font-weight:700}.tc i.on{color:var(--acc)}
+.tc.now{width:100%;margin-bottom:14px;border:2px solid var(--acc)}
+.rc{list-style:none;margin:0;padding:0}.rc button{display:flex;gap:12px;width:100%;text-align:left;min-height:44px;align-items:center;padding:4px 0;border:0;border-bottom:1px solid var(--line);background:none;line-height:1.4}.rc button:hover{color:var(--acc)}.rc small{flex:none;width:8.5em;color:var(--mut);font-size:13px}
 .nv{display:flex;align-items:center;gap:4px 12px}
 #bk{margin-bottom:6px;background:transparent;color:#fff;border:1px solid #fff9;border-radius:999px;padding:4px 14px;min-height:44px;font-size:14px;white-space:nowrap}
 #bk:hover{background:#ffffff1f}
@@ -197,7 +211,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding-
  #ctl .wrap{grid-template-columns:auto minmax(0,1fr)}
  #ctl .steps{grid-column:1/-1;order:4;justify-content:flex-start}
 }
-@media(max-width:560px){.ttl{gap:6px}h1{font-size:21px}#lang,#qz,#hb{padding-inline:7px;font-size:13px}#help .kh{display:none}.top{grid-template-columns:minmax(0,1fr);gap:12px}.top .pic{order:-1}.yt span.h{display:none}#ctl .kh{display:none}#ctl .sr{grid-column:1/-1;order:2}.map{grid-template-columns:minmax(0,1fr);grid-template-areas:"eu" "or" "af" "st" "sa" "se" "ea" "jp" "oc" "am"}nav#dims button{padding:8px 10px 10px}nav#dims button span{display:none}}
+@media(max-width:560px){.ttl{gap:6px}h1{font-size:21px}#lang,#qz,#hb{padding-inline:7px;font-size:13px}#help .kh{display:none}.top{grid-template-columns:minmax(0,1fr);gap:12px}.top .pic{order:-1}.yt span.h{display:none}#ctl .kh{display:none}#ctl .sr{grid-column:1/-1;order:2}.map{grid-template-columns:minmax(0,1fr);grid-template-areas:"eu" "or" "af" "st" "sa" "se" "ea" "jp" "oc" "am"}nav#dims button{padding:8px 10px 10px}#d5 b{font-size:18px;line-height:22px}.nv{column-gap:6px}nav#dims{gap:2px}nav#dims button span{display:none}}
 @media(prefers-reduced-motion:no-preference){#stage.anim>*{animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:scale(.985)}}}
 </style>
 </head>
@@ -211,6 +225,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding-
    <button id="d1" data-d="1"><b>1</b><span>線 ・ 時の流れ</span></button>
    <button id="d2" data-d="2"><b>2</b><span>面 ・ 同時代の世界</span></button>
    <button id="d3" data-d="3"><b>3</b><span>俯瞰 ・ 世界史全体</span></button>
+   <button id="d5" data-d="5"><b>旅</b><span>テーマを順に読む</span></button>
   </nav></div>
  </div>
 </header>
@@ -240,7 +255,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding-
 {
 // ===== データ（data.json から読み込む） =====
 const NOW=2026; // 「現在」とみなす年。年が変わったらここだけ直す
-let RG=[],RGm={},CVL=[],CV={},I=[],IK={},LK=[],LAND=null;
+let RG=[],RGm={},CVL=[],CV={},I=[],IK={},LK=[],TR=[],LAND=null;
 const byC=c=>I.filter(o=>o.c===c);
 async function load(){
  const [res,mres]=await Promise.all([fetch('data.json',{cache:'no-cache'}),fetch('maps/land-110m.json').catch(()=>null)]);
@@ -261,6 +276,8 @@ async function load(){
  IK=Object.fromEntries(I.map(o=>[o.k,o]));
  // 出来事のつながり（両端の項目が見つかるものだけ）
  LK=(D.links||[]).filter(l=>IK[l.from]&&IK[l.to]).map(l=>({f:IK[l.from],t:IK[l.to],ty:l.type,n:l.note,ne:l.note_en,src:l.src||[]}));
+ // 旅（テーマごとに項目を順に読む）。なくなった項目は飛ばす
+ TR=(D.tours||[]).map(x=>({id:x.id,n:x.name,ne:x.name_en,l:x.lead,le:x.lead_en,st:x.steps.filter(q=>IK[q.k]).map(q=>({o:IK[q.k],x:q.note,xe:q.note_en}))})).filter(x=>x.st.length);
 }
 
 // ===== 補助 =====
@@ -275,7 +292,9 @@ const mr=o=>(EN()&&o.me)||o.m; // 詳しい説明（ない項目もある）
 const era=e=>e&&((EN()&&e[3])||e[2]);
 // 画面の文言（数が入るものは関数）
 const TX={
- ja:{ttl:'世界史 次元の旅',dimsL:'次元',dims:['点 ・ 人と出来事','線 ・ 時の流れ','面 ・ 同時代の世界','俯瞰 ・ 世界史全体'],
+ ja:{ttl:'世界史 次元の旅',dimsL:'次元',dims:['点 ・ 人と出来事','線 ・ 時の流れ','面 ・ 同時代の世界','俯瞰 ・ 世界史全体'],dim5:'テーマを順に読む',
+  tr:'旅',trL:'テーマを1つ選ぶと、出来事や人物を順番に読んでいけます。1本5分ほど。途中でやめても、続きから読めます。',trM:n=>`約${n}分`,trGo:'続きから',trF:'はじめはここから',trAt:(i,n)=>`${i} / ${n}件目`,trOk:'✓ 読み終えた',trList:'一覧へ',
+  trBr:'次へのつなぎ',trFw:'次へ →',trBk:'← 前へ',trLast:'まとめへ →',trMore:'くわしく見る（つながり・同じ時代の世界）',trEnd:'読み終わりました',trSum:'この旅のまとめ',trRc:'たどった道',trB:y=>`${y}生まれ`,trQz:n=>`${n}問のクイズで確かめる`,trRe:'もう一度クイズをする',trQ:'この旅の、どれの説明？',trQe:'まとめへもどる →',trNx:'次の旅',trAll:'すべての旅を読み終えました。',trIn:'この項目が出てくる旅',
   q:'さがす',qph:'人物・出来事・しくみ・文明を検索（/ キー）',qs:'検索結果',yr:'年をうごかす',kh:'（← → キーで10年、Shift を押しながらで100年）',
   bk:'← 戻る',bkT:'ひとつ前に見ていた画面へ',pv:'← 前の出来事',pvT:'いまの文明の前の出来事へ',nx:'次の出来事 →',nxT:'いまの文明の次の出来事へ',m100:'−100年',p100:'＋100年',
   foot:n=>`年代は代表的な説にもとづく概数を含みます（特に古代の年代・生没年には諸説あり）。推定の年には「頃」を付けています。収録データは学習用に選んだ${n}件のサンプルで、data.json を書きかえると増やせます。`,
@@ -293,13 +312,15 @@ const TX={
   qzOk:'○ 正解',qzNg:'× ちがいます',qzA:'正解',qzMore:'くわしく見る',qzNx:'次の問題 →',qzEnd:'結果を見る →',qzQuit:'やめる',qzSc:(a,n)=>`${n}問中 ${a}問正解`,qzW:'間違えた問題',qzP:'全問正解です。',qzRe:'間違えた問題だけもう一度',qzAg:'もう一度',qzCh:'範囲を変える',
  hb:'見方',hbC:'閉じる',hbL:'世界史を4つの見方で行き来できます。押すとその画面へ移ります。',
   hbD:[['点','ひとりの人物、ひとつの出来事やしくみを、くわしく見る'],['線','ひとつの国や文明を、始まりから終わりまで見る'],['面','ある年の世界を、地図で見くらべる'],['俯瞰','すべての文明を並べて、世界史全体を見渡す']],
-  hbT:['上のつまみを動かすと、見ている年が変わります。','「さがす」に人物や出来事の名前を入れると、すぐに開けます。','「← 戻る」で、ひとつ前の画面に戻ります。','「クイズ」では、4択で覚えたことを試せます。'],hbK:'キーボードでは、0〜3で見方を切りかえ、← → で年を動かせます。',
+  hbT:['何から見るか迷ったら「旅」へ。テーマごとに、順番に読んでいけます。','上のつまみを動かすと、見ている年が変わります。','「さがす」に人物や出来事の名前を入れると、すぐに開けます。','「← 戻る」で、ひとつ前の画面に戻ります。','「クイズ」では、4択で覚えたことを試せます。'],hbK:'キーボードでは、0〜3で見方を切りかえ、← → で年を動かせます。',
  cols:['年','地域','文明','種類','名前','説明'],
   lead:['点 ― ひとりの人物、ひとつの出来事、ひとつのしくみ。同じころ世界のどこで、だれが何をしていたかへつながります。',
    '線 ― いま見ている文明の始まりから終わりまで。点が時の流れの上に並びます。項目を押すと0次元へ。',
    '面 ― 選んだ年で世界を輪切りに。同じ時代の各地の文明と出来事、続いていたしくみが見えます。',
    '俯瞰 ― すべての文明の流れを地域ごとに並べ、世界史全体を見渡す図。図を押すかドラッグで年が動きます。']},
- en:{ttl:'World History in Dimensions',dimsL:'Dimensions',dims:['Point · People & events','Line · Flow of time','Plane · The world at once','Overview · All of history'],
+ en:{ttl:'World History in Dimensions',dimsL:'Dimensions',dims:['Point · People & events','Line · Flow of time','Plane · The world at once','Overview · All of history'],dim5:'Read by theme',
+  tr:'Tours',trL:'Choose a theme and read its events and people in order. Each takes about five minutes, and you can stop and continue later.',trM:n=>`about ${n} min`,trGo:'Continue',trF:'Start here',trAt:(i,n)=>`${i} of ${n}`,trOk:'✓ Finished',trList:'All tours',
+  trBr:'On to the next',trFw:'Next →',trBk:'← Previous',trLast:'Summary →',trMore:'See more (connections and the world at the time)',trEnd:'You have finished this tour',trSum:'Summary of this tour',trRc:'The path you followed',trB:y=>`born ${y}`,trQz:n=>`Check yourself with ${n} questions`,trRe:'Try the questions again',trQ:'Which part of this tour is this?',trQe:'Back to the summary →',trNx:'Next tour',trAll:'You have finished every tour.',trIn:'Tours that include this',
   q:'Search',qph:'Search people, events, systems, civilizations (/ key)',qs:'Search results',yr:'Move the year',kh:' (← → keys: 10 years; with Shift: 100 years)',
   bk:'← Back',bkT:'Back to the previous screen',pv:'← Previous event',pvT:'Previous event of this civilization',nx:'Next event →',nxT:'Next event of this civilization',m100:'−100 yrs',p100:'+100 yrs',
   foot:n=>`Dates include approximate figures based on commonly accepted views (ancient dates and lifespans in particular are debated). Estimated years are marked "c.". The data is a sample of ${n} entries chosen for learning; edit data.json to add more.`,
@@ -317,7 +338,7 @@ const TX={
   qzOk:'○ Correct',qzNg:'× Not this one',qzA:'Answer',qzMore:'See more',qzNx:'Next question →',qzEnd:'See the result →',qzQuit:'Quit',qzSc:(a,n)=>`${a} of ${n} correct`,qzW:'Questions you missed',qzP:'You got them all.',qzRe:'Retry the missed ones',qzAg:'Play again',qzCh:'Change the range',
  hb:'How to use',hbC:'Close',hbL:'Move between four ways of seeing world history. Choose one to go there.',
   hbD:[['Point','One person, event or system, in detail'],['Line','One country or civilization, from beginning to end'],['Plane','The world in a single year, compared on a map'],['Overview','All civilizations side by side, across all of history']],
-  hbT:['Move the slider at the top to change the year.','Type a name into Search to open a person or event right away.','“← Back” returns to the previous screen.','Quiz tests what you remember, with four choices each.'],hbK:'On a keyboard, 0–3 switch the view and ← → move the year.',
+  hbT:['Not sure where to begin? Tours take you through one theme, step by step.','Move the slider at the top to change the year.','Type a name into Search to open a person or event right away.','“← Back” returns to the previous screen.','Quiz tests what you remember, with four choices each.'],hbK:'On a keyboard, 0–3 switch the view and ← → move the year.',
  cols:['Year','Region','Civilization','Type','Name','Description'],
   lead:['Point — one person, one event, one system. See who was doing what, and where in the world, at the same time.',
    'Line — the civilization you are viewing, from beginning to end. The points line up on the flow of time. Click an entry to go to 0D.',
@@ -343,7 +364,7 @@ const eraAt=(c,y)=>era(c.eras.find(e=>y>=e[0]&&y<=e[1]));
 
 // ===== 状態 =====
 let S;
-const def={dim:0,focus:'rome',year:-100,sel:'rome:カエサル',range:'focus',win:50};
+const def={dim:0,focus:'rome',year:-100,sel:'rome:カエサル',range:'focus',win:50,tr:null,ts:0}; // tr・ts：いま読んでいる旅と、その何件目か（件数と同じ数なら「まとめ」）
 const save=()=>{try{localStorage.setItem('histdim.v1',JSON.stringify(S))}catch(e){}};
 
 // 3次元の年表全体の範囲
@@ -368,7 +389,7 @@ function setYear(y){
  render();
 }
 function select(k){const o=IK[k];if(!o)return;S.sel=k;S.focus=o.c;if(!o.s||dist(o,S.year))S.year=o.y;S.dim=0;render(true)}
-function setDim(d){S.dim=d;if(d===0){const o=IK[S.sel];if(!o||o.c!==S.focus||dist(o,S.year)>60){const n=nearestIn(S.focus,S.year);if(n)S.sel=n.k}}render(true)}
+function setDim(d){S.dim=d;if(d===5)S.tr=null;if(d===0){const o=IK[S.sel];if(!o||o.c!==S.focus||dist(o,S.year)>60){const n=nearestIn(S.focus,S.year);if(n)S.sel=n.k}}render(true)}
 function setFocus(c){S.focus=c;const cv=CV[c];if(S.year<cv.s||S.year>cv.e)S.year=Math.max(-3000,Math.round((cv.s+cv.e)/2))||1;if(S.dim===0){const n=nearestIn(c,S.year);if(n){S.sel=n.k}}render(true)}
 function stepEvent(dir){
  const L=byC(S.focus).filter(x=>!x.s);
@@ -423,6 +444,7 @@ function v0(){
    <p class="desc">${esc(ds(o))}</p>${o.img?`</div>${pic(o)}</div>`:''}
    ${mr(o)?`<div class="mr"><h3>${t('mrH')}</h3><p>${esc(mr(o))}</p></div>`:''}
    ${o.al&&o.al.length?`<div class="al"><h3>${t('also')}</h3>${cs.map(x=>`<button class="chip" data-c="${x.id}" title="${esc(t('flowT')(nm(x)))}">${esc(nm(x))}</button>`).join('')}</div>`:''}
+   ${inTours(o)}
    <div class="pos" aria-label="${esc(t('posL')(nm(c)))}">
     <div class="bar" style="background:${col(o)}33"><div class="mk" style="left:calc(${ml}% - 3px);width:calc(${mw}% + 6px)"></div></div>
     <div class="ends"><span>${esc(nm(c1))} ${fcs(c1)}</span><span>${c1===c2?'':esc(nm(c2))+' '}${fce(c2)}</span></div>
@@ -679,10 +701,11 @@ function moveCur1(tl){
 
 // ===== 描画 =====
 function ctl(){
- for(let d=0;d<4;d++)$('#d'+d).setAttribute('aria-pressed',S.dim===d);
+ for(const d of [0,1,2,3,5])$('#d'+d).setAttribute('aria-pressed',S.dim===d);
  $('#yr').value=S.year;$('#yl').textContent=fy(S.year);$('#fc').innerHTML=`<span class="dot" style="background:${RGm[CV[S.focus].r].c}"></span>${esc(nm(CV[S.focus]))}`;
- const zq=S.dim===4;$('#qz').setAttribute('aria-pressed',zq);$('#ctl').hidden=zq; // クイズ中は、答えが見えてしまう検索と年の欄を隠す
- $('#lead').innerHTML=zq?`<b>${t('qz')}</b>${t('qzL')}`:`<b>${t('dimB')(S.dim)}</b>${t('lead')[S.dim]}`;
+ const zq=S.dim===4,zt=S.dim===5;$('#qz').setAttribute('aria-pressed',zq);$('#ctl').hidden=zq||zt; // クイズ中は、答えが見えてしまう検索と年の欄を隠す。旅では読むことに集中できるようにする
+ $('#lead').hidden=zt&&!!tourOf();
+ $('#lead').innerHTML=zt?`<b>${t('tr')}</b>${t('trL')}`:zq?`<b>${t('qz')}</b>${t('qzL')}`:`<b>${t('dimB')(S.dim)}</b>${t('lead')[S.dim]}`;
  // スライダーの下に、いま見ている文明の期間を帯で示す
  const c=CV[S.focus],yb=$('#yt .yb'),p=y=>(Math.max(-3000,Math.min(NOW,y))+3000)/(NOW+3000);
  if(yb){yb.style.left=`calc(8px + (100% - 16px) * ${p(c.s)})`;yb.style.width=`calc((100% - 16px) * ${p(c.e)-p(c.s)})`;yb.style.background=RGm[c.r].c;yb.title=nm(c)+t('paren')(fc(c))}
@@ -702,8 +725,8 @@ function ticks(){
 let navBack=false,hn=+(history.state&&history.state.n)||0,bkT=0,bkN=null; // bkN は「← 戻る」で向かっている先の番号
 const HS=[];
 function nav(full){
- const k={dim:S.dim,focus:S.focus,sel:S.sel,year:S.year},c=HS[hn]||(history.state&&history.state.hd);
- const add=full&&!navBack&&c&&(c.dim!==k.dim||c.focus!==k.focus||c.sel!==k.sel);
+ const k={dim:S.dim,focus:S.focus,sel:S.sel,year:S.year,tr:S.tr,ts:S.ts},c=HS[hn]||(history.state&&history.state.hd);
+ const add=full&&!navBack&&c&&(c.dim!==k.dim||c.focus!==k.focus||c.sel!==k.sel||k.dim===5&&(c.tr!==k.tr||c.ts!==k.ts));
  if(add){clearTimeout(bkT);bkN=null;HS.length=++hn}
  HS[hn]=k;
  if(!navBack)try{history[add?'pushState':'replaceState']({hd:k,n:hn},'')}catch(e){}
@@ -731,12 +754,13 @@ function render(full){
  const tl0=$('#tl');
  if(S.dim===1&&!full&&tl0&&tl0.dataset.c===S.focus){moveCur1(tl0);return}
  st.classList.toggle('anim',!!full); // フェードインは次元を切り替えたときだけ
- st.innerHTML=[v0,v1,v2,v3,v4][S.dim]();
+ st.innerHTML=[v0,v1,v2,v3,v4,v5][S.dim]();
  if(S.dim===3){draw3();if(!jump3)place3(true);jump3=false}
  if(S.dim===2)drawMap();
- if(S.dim===0)pics();
+ if(S.dim===0||S.dim===5)pics();
  if(S.dim===1){const sc=$('#tls'),tl=$('#tl');const cx=20+(S.year-+tl.dataset.a)/+tl.dataset.sp*(+tl.dataset.w-40);sc.scrollLeft=cx-sc.clientWidth/2}
  if(full&&S.dim===0)st.scrollIntoView&&window.scrollY>st.offsetTop&&window.scrollTo({top:st.offsetTop-120});
+ if(full&&S.dim===5){const y=tourOf()?st.offsetTop-10:0;if(window.scrollY>y)window.scrollTo({top:y})}
 }
 
 // ===== クイズ =====
@@ -806,7 +830,7 @@ function makeQuiz(n=10){
  return mix(qs);
 }
 const ansOf=q=>IK[q.ch[q.a]];
-const qHead=q=>{const o=IK[q.k];return q.ty==='same'?t('qzS')(o,nm(CV[o.c]),fyr(o)):t('qzD')(o)};
+const qHead=q=>{const o=IK[q.k];return q.tr?t('trQ'):q.ty==='same'?t('qzS')(o,nm(CV[o.c]),fyr(o)):t('qzD')(o)};
 const qDesc=q=>q.ty==='desc'?qText(IK[q.k],EN()).replace(/\u0001/g,t('bl')):'';
 function v4(){
  if(QZ.qs.some(q=>!IK[q.k]||q.ch.some(k=>!IK[k])))QZ={at:'set',rg:'all',er:'all',qs:[],i:0}; // データが変わって項目がなくなったとき
@@ -824,12 +848,17 @@ function v4(){
    ${bad.length?`<h3>${t('qzW')}</h3><div class="chs">${bad.map(q=>{const o=ansOf(q);return `<button class="ch" data-k="${esc(o.k)}"><span>${esc(nm(o))}<small>${esc(q.ty==='same'?qHead(q):qDesc(q))}</small></span></button>`}).join('')}</div>`:`<p>${t('qzP')}</p>`}
    <div class="steps" style="margin-top:20px">${bad.length?act('re',t('qzRe'),true):''}${act('go',t('qzAg'),!bad.length)}${act('set',t('qzCh'))}</div></div>`;
  }
- const q=QZ.qs[QZ.i],o=ansOf(q),done=q.p!==null;
- return `<div class="qz"><div class="no"><span>${t('qzNo')(QZ.i+1,QZ.qs.length)}</span>${act('set',t('qzQuit'))}</div>
+ return qCard(QZ,t('qzEnd'));
+}
+// クイズの1問（旅の終わりのクイズでも使う）。Z は進み具合、end は最後の問題のあとに出すボタンの文
+function qCard(Z,end){
+ const act=(z,s,go)=>`<button class="btn${go?' go':''}" data-z="${z}">${esc(s)}</button>`;
+ const q=Z.qs[Z.i],o=ansOf(q),done=q.p!==null;
+ return `<div class="qz"><div class="no"><span>${t('qzNo')(Z.i+1,Z.qs.length)}</span>${act('set',t('qzQuit'))}</div>
   <h2 tabindex="-1">${esc(qHead(q))}</h2>${q.ty==='desc'?`<p class="ds">${esc(qDesc(q))}</p>`:''}
   <div class="chs">${q.ch.map((k,i)=>{const x=IK[k],ok=done&&i===q.a,ng=done&&i===q.p&&!ok,sub=[...(done||q.ty==='same'?[nm(CV[x.c])]:[]),...(done?[fyr(x)]:[])].join(t('sep'));
    return `<button class="ch${ok?' ok':ng?' ng':''}" data-z="pick" data-v="${i}"${done?' disabled':''}><b>${i+1}</b><span>${esc(nm(x))}${sub?`<small>${esc(sub)}</small>`:''}</span>${ok?`<em>${q.p===q.a?t('qzOk'):t('qzA')}</em>`:ng?`<em>${t('qzNg')}</em>`:''}</button>`}).join('')}</div>
-  ${done?`<div class="ans" role="status"><b>${q.p===q.a?t('qzOk'):t('qzNg')}</b><p><b>${esc(nm(o))}</b>${t('paren')(esc(nm(CV[o.c])+t('sep')+fyr(o)))}<br>${esc(ds(o))}</p><div class="steps">${act('next',QZ.i+1<QZ.qs.length?t('qzNx'):t('qzEnd'),true)}<button class="btn" data-k="${esc(o.k)}">${t('qzMore')}</button></div></div>`:''}</div>`;
+  ${done?`<div class="ans" role="status"><b>${q.p===q.a?t('qzOk'):t('qzNg')}</b><p><b>${esc(nm(o))}</b>${t('paren')(esc(nm(CV[o.c])+t('sep')+fyr(o)))}<br>${esc(ds(o))}</p><div class="steps">${act('next',Z.i+1<Z.qs.length?t('qzNx'):end,true)}<button class="btn" data-k="${esc(o.k)}">${t('qzMore')}</button></div></div>`:''}</div>`;
 }
 function quizDo(z,v){
  const q=QZ.qs[QZ.i];
@@ -844,6 +873,88 @@ function quizDo(z,v){
  // 描き直すとフォーカスが外れるので、次に使うところへ移す
  const f=z==='rg'||z==='er'?$(`.qz [data-z=${z}][data-v="${v}"]`):z==='pick'?$('.qz .go'):$('.qz h2');
  if(f){f.focus({preventScroll:true});(z==='pick'?f.closest('.ans'):f).scrollIntoView({block:'nearest'})}
+}
+
+// ===== 旅 =====
+// TP は進み具合。at: 旅ごとの読みかけの項目（キーで持つので、旅の中身が変わってもずれない） done: 読み終えた旅 last: 最後に読んだ旅
+let TP={at:{},done:{},last:null},TQ=null; // TQ は旅の終わりのクイズ（閉じたら消えてよい）
+try{const z=JSON.parse(localStorage.getItem('histdim.tour'));if(z&&z.at&&z.done)TP=z}catch(e){}
+const tourOf=()=>TR.find(x=>x.id===S.tr);
+const tAt=x=>x.st.findIndex(q=>q.o.k===TP.at[x.id]); // 読みかけの位置（なければ -1）
+const tLead=x=>(EN()&&x.le)||x.l,tNote=q=>(EN()&&q.xe)||q.x||'';
+// 読むのにかかる分：日本語は1分に500字、英語は1分に200語。クイズの1分を足す
+const tMin=x=>{const s=x.st.map(q=>ds(q.o)+' '+mr(q.o)+' '+tNote(q)).join(' ');return Math.max(1,Math.round(EN()?s.split(/\s+/).length/200:s.length/500))+1};
+const inTours=o=>{const L=TR.filter(x=>x.st.some(q=>q.o===o));return L.length?`<div class="al"><h3>${t('trIn')}</h3>${L.map(x=>`<button class="chip" data-z="open" data-v="${esc(x.id)}">${esc(nm(x))}</button>`).join('')}</div>`:''};
+function tCard(x,top){
+ const i=tAt(x),n=x.st.length,none=!Object.keys(TP.done).length&&!TR.some(y=>tAt(y)>=0);
+ const st=i>=0?`<i class="on">${t('trAt')(i+1,n)}</i>`:TP.done[x.id]?`<i>${t('trOk')}</i>`:'';
+ return `<button class="tc${top?' now':''}" data-z="open" data-v="${esc(x.id)}">${top?`<em>${top}</em>`:none&&x===TR[0]?`<em>${t('trF')}</em>`:''}<b>${esc(nm(x))}</b><span>${esc(tLead(x))}</span><small class="st">${t('cnt')(n)}${EN()?' entries':''}${t('sep')}${t('trM')(tMin(x))}${st?t('sep')+st:''}</small></button>`;
+}
+function v5(){
+ const x=tourOf();
+ if(!x){
+  const L=TR.filter(y=>tAt(y)>=0),c=L.find(y=>y.id===TP.last)||L[0];
+  return `${c?tCard(c,t('trGo')):''}<div class="tcs">${TR.filter(y=>y!==c).map(y=>tCard(y)).join('')}</div>`;
+ }
+ const n=x.st.length,i=S.ts=Math.max(0,Math.min(n,+S.ts||0)),q=x.st[i];
+ const btn=(z,s,go,v)=>`<button class="btn${go?' go':''}" data-z="${z}"${v?` data-v="${esc(v)}"`:''}>${s}</button>`;
+ TP.last=x.id;
+ if(q){if(!TP.done[x.id]||TP.at[x.id])TP.at[x.id]=q.o.k}else{TP.done[x.id]=1;delete TP.at[x.id]} // 読み終えたあとで前へ戻っても「読み終えた」のまま
+ try{localStorage.setItem('histdim.tour',JSON.stringify(TP))}catch(e){}
+ if(!q&&TQ&&TQ.id===x.id&&TQ.i<TQ.qs.length)return qCard(TQ,t('trQe'));
+ const head=`<div class="no"><span>${esc(nm(x))}${q?t('sep')+t('trAt')(i+1,n):''}</span>${btn('list',t('trList'))}</div><div class="ps" aria-hidden="true">${x.st.map((_,j)=>`<i${j<=i?' class="on"':''}></i>`).join('')}</div>`;
+ if(q){
+  const o=q.o,c=CV[o.c],e=eraAt(c,o.y),nx=x.st[i+1];
+  return `<div class="qz tr">${head}
+   <p class="meta"><span class="dot" style="background:${col(o)}"></span>${esc(nm(c))}${e?t('sep')+esc(e):''}${t('sep')}${kind(o)}</p>
+   <h2 tabindex="-1">${esc(nm(o))}</h2>
+   ${o.img?'<div class="top"><div>':''}<p class="yrs">${fyr(o)}</p><p class="desc">${esc(ds(o))}</p>${o.img?`</div>${pic(o)}</div>`:''}
+   ${mr(o)?`<div class="mr"><h3>${t('mrH')}</h3><p>${esc(mr(o))}</p></div>`:''}
+   ${nx?`<div class="br"><h3>${t('trBr')}</h3><p>${esc(tNote(q))}</p></div>`:''}
+   <div class="fw">${i?btn('back',t('trBk')):''}${btn('fwd',nx?`${t('trFw')}<small>${esc(nm(nx.o))}</small>`:t('trLast'),true)}</div>
+   <button class="btn" data-k="${esc(o.k)}">${t('trMore')}</button></div>`;
+ }
+ const k=TR.indexOf(x),nt=[...TR.slice(k+1),...TR.slice(0,k)].find(y=>!TP.done[y.id]),qn=tourQs(x).length,dn=TQ&&TQ.id===x.id;
+ return `<div class="qz tr">${head}<h2 tabindex="-1">${t('trEnd')}</h2>
+  <div class="br"><h3>${t('trSum')}</h3><p>${esc(tNote(x.st[n-1]))}</p></div>
+  <h3>${t('trRc')}</h3><ol class="rc">${x.st.map(({o})=>`<li><button data-k="${esc(o.k)}"><small>${o.p?t('trB')(fyi(o)):fyi(o)}</small><span>${esc(nm(o))}</span></button></li>`).join('')}</ol>
+  ${dn?`<p class="sc" role="status" style="font-size:26px;margin-top:20px">${t('qzSc')(TQ.qs.filter(q=>q.p===q.a).length,TQ.qs.length)}</p>`:''}
+  <div class="fw">${btn('back',t('trBk'))}${qn?btn('quiz',dn?t('trRe'):t('trQz')(qn),!dn):''}</div>
+  <h3>${nt?t('trNx'):t('trAll')}</h3>${nt?tCard(nt):''}</div>`;
+}
+// 旅の終わりのクイズ：説明を読んで、旅の中のどれかを答える（ほかの選択肢も同じ旅から出す）
+function tourQs(x){
+ const L=x.st.map(q=>q.o);
+ return L.length<4?[]:mix(L.filter(canDesc)).slice(0,3).map(o=>{const ch=mix([o,...mix(L.filter(y=>y!==o)).slice(0,3)]);return{tr:1,ty:'desc',k:o.k,ch:ch.map(y=>y.k),a:ch.indexOf(o),p:null}});
+}
+function tourDo(z,v){
+ const x=tourOf();
+ if(z==='pick'||z==='next'||z==='set'||z==='quiz'){
+  if(!x)return;
+  const q=TQ&&TQ.qs[TQ.i];
+  if(z==='quiz')TQ={id:x.id,qs:tourQs(x),i:0};
+  else if(!q)return;
+  else if(z==='set')TQ=null;
+  else if(z==='pick'){v=+v;if(q.p!==null||!q.ch[v])return;q.p=v}
+  else{if(q.p===null)return;TQ.i++}
+  render();
+  const f=z==='pick'?$('.qz .go'):$('.qz h2');
+  if(f){f.focus({preventScroll:true});(z==='pick'?f.closest('.ans'):f).scrollIntoView({block:'nearest'})}
+  return;
+ }
+ if(z==='open'){
+  const y=TR.find(y=>y.id===v);if(!y)return;
+  const i=tAt(y);S.dim=5;S.tr=v;S.ts=Math.max(0,i);TQ=null;
+  if(i<0)TP.at[v]=y.st[0].o.k; // 読み終えた旅を読み直すとき
+ }else if(z==='list')S.tr=null;
+ else if(!x)return;
+ else if(z==='fwd')S.ts=Math.min(x.st.length,S.ts+1);
+ else if(z==='back')S.ts=Math.max(0,S.ts-1);
+ // 年と文明も合わせておき、ほかの画面へ移ったときに同じ所から見られるようにする
+ const w=tourOf(),q=w&&w.st[S.ts];
+ if(q){S.sel=q.o.k;S.focus=q.o.c;S.year=q.o.y}
+ render(true);
+ const f=$('.tr h2');if(f)f.focus({preventScroll:true});
 }
 
 // ===== 検索 =====
@@ -914,7 +1025,7 @@ $('#p100').onclick=()=>setYear(S.year+100);
 $('#pv').onclick=()=>stepEvent(-1);
 $('#nx').onclick=()=>stepEvent(1);
 $('#stage').addEventListener('click',e=>{
- const z=e.target.closest('[data-z]');if(z){quizDo(z.dataset.z,z.dataset.v);return}
+ const z=e.target.closest('[data-z]');if(z){(S.dim===5||z.dataset.z==='open'?tourDo:quizDo)(z.dataset.z,z.dataset.v);return}
  const k=e.target.closest('[data-k]');if(k){select(k.dataset.k);return}
  const c=e.target.closest('button[data-c],#wmap [data-c]');if(c){S.focus=c.dataset.c;S.dim=1;render(true);return}
  const w=e.target.closest('[data-w]');if(w&&w.tagName==='BUTTON'){S.win=+w.dataset.w;render(true);return}
@@ -940,14 +1051,20 @@ addEventListener('pointerup',()=>{drag=false});
 addEventListener('pointercancel',()=>{drag=false});
 addEventListener('keydown',e=>{
  if(!S||HB.open||e.target.matches('input,select,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;
- if(S.dim===4){ // クイズ：1〜4で答え、Enter で次へ
-  if(/^[1-4]$/.test(e.key))quizDo('pick',e.key-1);
+ const qt=S.dim===5&&!!$('.qz .ch');
+ if(S.dim===5&&!qt&&tourOf()&&/^(ArrowLeft|ArrowRight|Enter)$/.test(e.key)){ // 旅：← → か Enter で進む
+  if(e.key==='Enter'?e.target.closest('button,a'):S.ts===(e.key==='ArrowLeft'?0:tourOf().st.length))return;
+  if(e.key!=='Enter'||S.ts<tourOf().st.length){e.preventDefault();tourDo(e.key==='ArrowLeft'?'back':'fwd')}
+  return;
+ }
+ if(S.dim===4||qt){ // クイズ：1〜4で答え、Enter で次へ
+  if(/^[1-4]$/.test(e.key))(qt?tourDo:quizDo)('pick',e.key-1);
   else if(e.key==='Enter'&&!e.target.closest('button,a')){const b=$('.qz .go:not(:disabled)');if(b){e.preventDefault();b.click()}}
   return;
  }
- if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setYear(S.year+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?100:10))}
+ if(S.dim!==5&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();setYear(S.year+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?100:10))}
  else if(/^[0-3]$/.test(e.key))setDim(+e.key);
- else if(e.key==='/'){e.preventDefault();$('#q').focus()}
+ else if(e.key==='/'&&S.dim!==5){e.preventDefault();$('#q').focus()}
 });
 const ro=new ResizeObserver(()=>{if(S&&S.dim===3)draw3();if(S&&S.dim===2)drawMap()});
 ro.observe($('#stage'));
@@ -961,6 +1078,7 @@ function applyLang(){
  const lb=$('#lang');lb.textContent=en?'日本語':'English';lb.lang=en?'ja':'en';
  $('#dims').setAttribute('aria-label',t('dimsL'));
  t('dims').forEach((x,d)=>{$('#d'+d+' span').textContent=x});
+ $('#d5 span').textContent=t('dim5');$('#d5 b').textContent=t('tr');
  $('#ql').textContent=t('q');$('#q').placeholder=t('qph');$('#qs').setAttribute('aria-label',t('qs'));
  $('#yrl').textContent=t('yr');$('#ctl .kh').textContent=t('kh');
  for(const k of ['pv','nx','m100','p100'])$('#'+k).textContent=t(k);
@@ -973,9 +1091,11 @@ function applyLang(){
 }
 $('#lang').addEventListener('click',()=>{if(!S)return;S.lang=EN()?'ja':'en';applyLang();closeQ();render(true)});
 function start(d){
+ // 初めて開いた人（保存がない人）には、旅の一覧から見せる
  let ls=null;try{ls=JSON.parse(localStorage.getItem('histdim.v1'))}catch(e){}
- S=Object.assign({},def,ls||{},d&&d.dim!=null?d:{});
+ S=Object.assign({},def,ls||{dim:TR.length?5:0},d&&d.dim!=null?d:{});
  if(!CV[S.focus])S.focus='rome';
+ if(S.dim===5&&!TR.length)S.dim=0;
  // 言語：保存されていなければブラウザの言語に合わせる
  if(S.lang!=='ja'&&S.lang!=='en')S.lang=/^ja\b/i.test(navigator.language||'ja')?'ja':'en';
  applyLang();

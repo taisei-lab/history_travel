@@ -55,6 +55,13 @@ def _lines(records):
     return ",\n".join("  " + json.dumps(r, ensure_ascii=False) for r in records)
 
 
+def _tour(t):
+    """旅は、1行目に題名など、その下に項目を1件1行で書く。"""
+    head = json.dumps({k: v for k, v in t.items() if k != "steps"}, ensure_ascii=False)[:-1]
+    steps = ",\n".join("    " + json.dumps(s, ensure_ascii=False) for s in t["steps"])
+    return "  " + head + ', "steps": [\n' + steps + "\n  ]}"
+
+
 def dumps(data):
     """1件1行の読みやすい書式にする。items は年順に並べ替える（同じ年は元の順のまま）。"""
     items = sorted(data["items"], key=lambda o: o["year"])
@@ -63,6 +70,7 @@ def dumps(data):
         '\n ],\n "civs": [\n' + _lines(data["civs"]) +
         '\n ],\n "items": [\n' + _lines([_ordered(o) for o in items]) +
         ('\n ],\n "links": [\n' + _lines(data["links"]) if data.get("links") else "") +
+        ('\n ],\n "tours": [\n' + ",\n".join(_tour(t) for t in data["tours"]) if data.get("tours") else "") +
         '\n ]\n}\n'
     )
 
@@ -213,6 +221,7 @@ def validate(data):
     if unsorted:
         warnings.append("items が年順に並んでいません（check_data.py --fix で並べ替えられます）")
     _check_links(data, seen, errors, warnings)
+    _check_tours(data, seen, errors, warnings)
     _check_images(data, errors, warnings)
     _check_english(data, warnings)
     return errors, warnings
@@ -270,6 +279,49 @@ def _check_links(data, item_keys, errors, warnings):
             warnings.append(f"{label}: 出典 src がありません（画面では「出典未確認」と出ます）")
         elif not all(isinstance(s, dict) and s.get("title") and str(s.get("url", "")).startswith("https://") for s in src):
             errors.append(f"{label}: 出典は {{\"title\": 記事名, \"url\": \"https://…\"}} の形で書いてください")
+
+
+def _check_tours(data, item_keys, errors, warnings):
+    """旅 tours を調べる。steps の k は「文明ID:名前」、note は次の項目へのつなぎ（最後の項目では旅のまとめ）。"""
+    tours = data.get("tours", [])
+    if not isinstance(tours, list):
+        errors.append("tours は配列で書いてください")
+        return
+    keys = {f"{c}:{n}" for c, n in item_keys}
+    more = {f"{o.get('civ')}:{o.get('name')}" for o in data["items"] if o.get("more")}
+    ids = set()
+    for n, t in enumerate(tours, 1):
+        label = f"旅{n}「{t.get('name', '?')}」"
+        lack = [k for k in ("id", "name", "lead", "steps") if not t.get(k)]
+        if lack:
+            errors.append(f"{label}: {', '.join(lack)} がありません")
+            continue
+        if t["id"] in ids:
+            errors.append(f"{label}: id \"{t['id']}\" が2回あります")
+        ids.add(t["id"])
+        if not (t.get("name_en") and t.get("lead_en")):
+            warnings.append(f"{label}: 英語 name_en / lead_en がありません")
+        if not 6 <= len(t["steps"]) <= 8:
+            warnings.append(f"{label}: 項目が {len(t['steps'])} 件です（6〜8件が目安）")
+        used = set()
+        for s in t["steps"]:
+            k = s.get("k")
+            if k not in keys:
+                errors.append(f"{label}: \"{k}\" という項目がありません（「文明ID:名前」で書きます）")
+            elif k not in more:
+                warnings.append(f"{label}: 「{k}」に歴史的な意義 more がありません")
+            if k in used:
+                errors.append(f"{label}: \"{k}\" が2回あります")
+            used.add(k)
+            if not s.get("note"):
+                errors.append(f"{label}: 「{k}」に文 note がありません")
+                continue
+            if not s.get("note_en"):
+                warnings.append(f"{label}: 「{k}」の文の英語 note_en がありません")
+            last = s is t["steps"][-1]
+            lo, hi = (60, 140) if last else (30, 90)
+            if not lo <= len(s["note"]) <= hi:
+                warnings.append(f"{label}: 「{k}」の{'まとめ' if last else 'つなぎ'}が {len(s['note'])} 字です（{lo}〜{hi}字が目安）")
 
 
 def _check_images(data, errors, warnings):
