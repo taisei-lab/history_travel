@@ -17,7 +17,8 @@ CSV の列（1行目は見出し）:
                           書かなければ、地図ではその年の文明の都に表示される
   （任意）name_en, desc_en, place_en  英語表示用の名前・説明・地名。空なら英語表示でも日本語で出る
   （任意）also  しくみが続いた・関わったほかの文明ID。空白で区切る（例: tang song yuan）
-  （任意）more, more_en  詳しい説明（画面では「歴史的な意義」）と、その英語
+  （任意）more, more_en  解説（くわしい文章）と、その英語
+  （任意）src  解説の出典。「記事名|URL」。2つ以上は ; で区切る
 """
 import argparse
 import csv
@@ -25,7 +26,7 @@ import sys
 
 import datafile
 
-COLUMNS = ["type", "civ", "year", "year2", "name", "approx", "approx2", "desc"]  # 必須の列（place, lat, lon, name_en, desc_en, place_en, more, more_en, also は任意）
+COLUMNS = ["type", "civ", "year", "year2", "name", "approx", "approx2", "desc"]  # 必須の列（place, lat, lon, name_en, desc_en, place_en, more, more_en, src, also は任意）
 
 
 TYPE_JA = {"event": "出来事", "person": "人物", "system": "しくみ"}
@@ -89,6 +90,11 @@ def to_item(row, line):
     for k in ("more", "more_en"):
         if text(k):
             item[k] = text(k)
+    if text("src"):
+        parts = [s.rsplit("|", 1) for s in text("src").split(";") if s.strip()]
+        if any(len(p) != 2 for p in parts):
+            raise ValueError(f"{line}行目: src は「記事名|URL」の形で書いてください")
+        item["src"] = [{"title": a.strip(), "url": b.strip()} for a, b in parts]
     return item
 
 

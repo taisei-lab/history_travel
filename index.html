@@ -134,7 +134,7 @@ html[lang=en] .it.s::before{content:"System · "}
 .meta{margin:0;font-size:14px;color:var(--mut)}
 .yrs{font:700 22px/1.2 "Shippori Mincho B1",serif;margin:0 0 14px}
 .desc{font-size:17px;max-width:36em}
-.mr{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.mr h3{margin:0 0 4px;font-size:16px}.mr p{margin:0;max-width:40em;line-height:1.8}
+.mr{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.mr h3{margin:0 0 4px;font-size:16px}.mr p{margin:0;max-width:40em;line-height:1.8}.mr .isrc{margin-top:6px;font-size:12px;color:var(--mut)}.mr .isrc a{color:var(--acc)}
 .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,190px);gap:20px;align-items:start}
 .pic{margin:4px 0 0}
 .pic img{display:block;height:auto;border-radius:10px}
@@ -293,7 +293,7 @@ async function load(){
  CVL=D.civs.map(c=>({id:c.id,n:c.name,ne:c.name_en,r:c.region,s:c.start,e:c.end??NOW,on:c.end==null,as:!!c.approxStart,ae:!!c.approxEnd,eras:(c.eras||[]).map(e=>[e[0],e[1]??NOW,e[2],e[3]]),caps:(c.capitals||[]).map(k=>({f:k.from,n:k.name,ne:k.name_en,la:k.lat,lo:k.lon}))}));
  CV=Object.fromEntries(CVL.map(c=>[c.id,c]));
  const A=D.items.filter(o=>CV[o.civ]);
- I=A.map(o=>({y:o.year,y2:o.year2,c:o.civ,t:o.name,te:o.name_en,d:o.desc||'',de:o.desc_en,m:o.more||'',me:o.more_en,p:o.type==='person'?1:0,s:o.type==='system'?1:0,a:!!o.approx,a2:!!o.approx2,pl:o.place,ple:o.place_en,la:o.lat,lo:o.lon,img:o.img}));
+ I=A.map(o=>({y:o.year,y2:o.year2,c:o.civ,t:o.name,te:o.name_en,d:o.desc||'',de:o.desc_en,m:o.more||'',me:o.more_en,p:o.type==='person'?1:0,s:o.type==='system'?1:0,a:!!o.approx,a2:!!o.approx2,pl:o.place,ple:o.place_en,la:o.lat,lo:o.lon,src:o.src||[],img:o.img}));
  // 終わりの年がないしくみは「今も続く」、没年がない人物は「存命」。al は続いた・関わったほかの文明
  I.forEach((o,i)=>{o.k=o.c+':'+o.t;o.r=CV[o.c].r;if((o.s||o.p)&&o.y2==null){o.on=true;o.y2=NOW}if(o.s)o.al=(A[i].also||[]).filter(x=>CV[x])});
  I.sort((x,z)=>x.y-z.y);
@@ -332,7 +332,7 @@ const TX={
   rangeL:'表示する範囲',ranges:{focus:'この文明の周辺',all:'全史',anc:'古代',med:'中世',mod:'近世・近代',cur:'現代'},hmL:'地域ごとの文明の年表',
   stIn:(y,e)=>`${y}は${e||'存続中'}`,alive:(y,n)=>`${y}に並び立つ文明 ${n}`,go1:'この文明の流れを見る（1次元）',go2:y=>`${y}の世界を見る（2次元）`,
   none:'見つかりません',by:'作者：',unk:'不明',small:'縮小して掲載',old:'後の時代の想像による姿の場合があります。',cn:'つながり',cnB:'この前',cnA:'この後',src:'出典：',noSrc:'出典未確認',ty:{cause:'きっかけ',influence:'影響',related:'関わり'},
- mrH:'歴史的な意義',qz:'クイズ',qzL:'4択で、覚えたことを試せます。',qzR:'地域',qzE:'時代',qzAll:'すべて',qzEr:{anc:'古代（〜600年）',med:'中世（600〜1500年）',mod:'近世・近代（1500年〜）'},
+ mrH:'解説',qz:'クイズ',qzL:'4択で、覚えたことを試せます。',qzR:'地域',qzE:'時代',qzAll:'すべて',qzEr:{anc:'古代（〜600年）',med:'中世（600〜1500年）',mod:'近世・近代（1500年〜）'},
   qzN:(n,q)=>q?`この範囲の項目は${n}件。${q}問出ます。`:`この範囲（${n}件）では問題を作れません。範囲を広げてください。`,qzGo:'はじめる',qzNo:(i,n)=>`${i} / ${n}問目`,
   qzS:(o,c,y)=>o.p?`${o.t}（${c}、${y}）と同じ時代に生きていた人は？`:`「${o.t.replace(/「/g,'『').replace(/」/g,'』')}」（${c}、${y}）のころ、生きていた人は？`,qzD:o=>o.p?'これはだれの説明？':o.s?'これは何というしくみの説明？':'これは何の説明？',bl:'〇〇',
   qzOk:'○ 正解',qzNg:'× ちがいます',qzA:'正解',qzMore:'くわしく見る',qzNx:'次の問題 →',qzEnd:'結果を見る →',qzQuit:'やめる',qzSc:(a,n)=>`${n}問中 ${a}問正解`,qzW:'間違えた問題',qzP:'全問正解です。',qzRe:'間違えた問題だけもう一度',qzAg:'もう一度',qzCh:'範囲を変える',
@@ -361,7 +361,7 @@ const TX={
   rangeL:'Show',ranges:{focus:'Around this civilization',all:'All of history',anc:'Ancient',med:'Medieval',mod:'Early modern & modern',cur:'Since 1900'},hmL:'Timeline of civilizations by region',
   stIn:(y,e)=>`${y}: ${e||'in existence'}`,alive:(y,n)=>`${n} civilizations side by side in ${y}`,go1:'See the flow of this civilization (1D)',go2:y=>`See the world in ${y} (2D)`,
   none:'No results',by:'By ',unk:'unknown',small:'resized',old:'May be an imagined likeness from a later period.',cn:'Connections',cnB:'Before',cnA:'After',src:'Source: ',noSrc:'Source not yet checked',ty:{cause:'Led to',influence:'Influence',related:'Connection'},
- mrH:'Why it matters',qz:'Quiz',qzL:'Test what you remember, with four choices each.',qzR:'Region',qzE:'Era',qzAll:'All',qzEr:{anc:'Ancient (to 600)',med:'Medieval (600–1500)',mod:'Early modern & modern (1500 on)'},
+ mrH:'In depth',qz:'Quiz',qzL:'Test what you remember, with four choices each.',qzR:'Region',qzE:'Era',qzAll:'All',qzEr:{anc:'Ancient (to 600)',med:'Medieval (600–1500)',mod:'Early modern & modern (1500 on)'},
   qzN:(n,q)=>q?`${n} entries in this range. Questions: ${q}.`:`No questions can be made from this range (${n}). Try a wider one.`,qzGo:'Start',qzNo:(i,n)=>`Question ${i} of ${n}`,
   qzS:(o,c,y)=>o.p?`Who lived at the same time as ${o.te||o.t} (${c}, ${y})?`:`Who was alive at the time of “${o.te||o.t}” (${c}, ${y})?`,qzD:o=>o.p?'Who is this?':o.s?'Which system is this?':'Which event is this?',bl:'____',
   qzOk:'○ Correct',qzNg:'× Not this one',qzA:'Answer',qzMore:'See more',qzNx:'Next question →',qzEnd:'See the result →',qzQuit:'Quit',qzSc:(a,n)=>`${a} of ${n} correct`,qzW:'Questions you missed',qzP:'You got them all.',qzRe:'Retry the missed ones',qzAg:'Play again',qzCh:'Change the range',
@@ -469,7 +469,7 @@ function v0(){
    <h2>${esc(nm(o))}</h2>
    ${o.img?'<div class="top"><div>':''}<p class="yrs">${fyr(o)}</p>
    <p class="desc">${esc(ds(o))}</p>${o.img?`</div>${pic(o)}</div>`:''}
-   ${mr(o)?`<div class="mr"><h3>${t('mrH')}</h3><p>${esc(mr(o))}</p></div>`:''}
+   ${mr(o)?`<div class="mr"><h3>${t('mrH')}</h3><p>${esc(mr(o))}</p>${o.src.length?`<p class="isrc">${srcs(o.src)}</p>`:''}</div>`:''}
    ${o.al&&o.al.length?`<div class="al"><h3>${t('also')}</h3>${cs.map(x=>`<button class="chip" data-c="${x.id}" title="${esc(t('flowT')(nm(x)))}">${esc(nm(x))}</button>`).join('')}</div>`:''}
    ${inTours(o)}
    <div class="pos" aria-label="${esc(t('posL')(nm(c)))}">
@@ -489,10 +489,11 @@ function v0(){
   </section>
  </div>`;
 }
+const srcs=L=>L.length?t('src')+L.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join(EN()?', ':'、'):t('noSrc'); // 出典
 // 0次元の「つながり」欄。この前（この項目へ向かう）と、この後（この項目から出る）
 function conn(o){
  const row=(l,x)=>`<div class="lk"><span class="ty ${esc(l.ty)}">${esc((t('ty')[l.ty])||l.ty)}</span>${itemBtn(x)}<p>${esc((EN()&&l.ne)||l.n)}</p>
-  <p class="src">${l.src.length?t('src')+l.src.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join(EN()?', ':'、'):t('noSrc')}</p></div>`;
+  <p class="src">${srcs(l.src)}</p></div>`;
  const B=LK.filter(l=>l.t===o),A=LK.filter(l=>l.f===o);
  if(!B.length&&!A.length)return'';
  return `<section class="cn" aria-label="${t('cn')}"><h3>${t('cn')}</h3>${B.length?`<h4>${t('cnB')}</h4>${B.map(l=>row(l,l.f)).join('')}`:''}${A.length?`<h4>${t('cnA')}</h4>${A.map(l=>row(l,l.t)).join('')}`:''}</section>`;

@@ -11,11 +11,13 @@ DEFAULT_PATH = Path(__file__).resolve().parent.parent / "data.json"
 
 # 項目を書き出すときのキーの順番
 # name_en / place_en / desc_en / more_en は英語表示用（なければ日本語で表示される）
-# more は詳しい説明（なくてもよい）
+# more は解説（なくてもよい）。src は解説の出典
 ITEM_KEYS = ["type", "civ", "also", "year", "year2", "name", "name_en", "approx", "approx2",
-             "place", "place_en", "lat", "lon", "desc", "desc_en", "more", "more_en", "img"]
+             "place", "place_en", "lat", "lon", "desc", "desc_en", "more", "more_en", "src", "img"]
 
 
+# 解説（more）の長さの目安
+MORE_MIN, MORE_MAX, MORE_EN_MAX = 160, 240, 110
 # 項目の種類（event: 出来事、person: 人物、system: しくみ＝長く続いた制度や経済）
 ITEM_TYPES = ("event", "person", "system")
 
@@ -223,6 +225,7 @@ def validate(data):
     _check_links(data, seen, errors, warnings)
     _check_tours(data, seen, errors, warnings)
     _check_images(data, errors, warnings)
+    _check_more(data, errors, warnings)
     _check_english(data, warnings)
     return errors, warnings
 
@@ -277,7 +280,7 @@ def _check_links(data, item_keys, errors, warnings):
         src = l.get("src")
         if not src:
             warnings.append(f"{label}: 出典 src がありません（画面では「出典未確認」と出ます）")
-        elif not all(isinstance(s, dict) and s.get("title") and str(s.get("url", "")).startswith("https://") for s in src):
+        elif not _src_ok(src):
             errors.append(f"{label}: 出典は {{\"title\": 記事名, \"url\": \"https://…\"}} の形で書いてください")
 
 
@@ -309,7 +312,7 @@ def _check_tours(data, item_keys, errors, warnings):
             if k not in keys:
                 errors.append(f"{label}: \"{k}\" という項目がありません（「文明ID:名前」で書きます）")
             elif k not in more:
-                warnings.append(f"{label}: 「{k}」に歴史的な意義 more がありません")
+                warnings.append(f"{label}: 「{k}」に解説 more がありません")
             if k in used:
                 errors.append(f"{label}: \"{k}\" が2回あります")
             used.add(k)
@@ -349,6 +352,29 @@ def _check_images(data, errors, warnings):
     rest = sorted(f.name for f in folder.glob("*") if f"images/{f.name}" not in used) if folder.is_dir() else []
     if rest:
         warnings.append(f"使われていない画像 {len(rest)}件: {'、'.join(rest[:5])}")
+
+
+def _src_ok(src):
+    """出典が [{"title": 記事名, "url": "https://…"}] の形か。"""
+    return isinstance(src, list) and all(
+        isinstance(s, dict) and s.get("title") and str(s.get("url", "")).startswith("https://") for s in src)
+
+
+def _check_more(data, errors, warnings):
+    """解説 more の長さ（日本語は字数、英語は語数）と、その出典 src を調べる。"""
+    for o in data["items"]:
+        label = f"「{o.get('name')}」"
+        src = o.get("src")
+        if src is not None and not _src_ok(src):
+            errors.append(f"{label}: 出典は [{{\"title\": 記事名, \"url\": \"https://…\"}}] の形で書いてください")
+        if not o.get("more"):
+            continue
+        n, w = len(o["more"]), len((o.get("more_en") or "").split())
+        # 短いことを知らせるのは、出典 src のあるもの（書き直したもの）だけ
+        if n > MORE_MAX or (src and n < MORE_MIN):
+            warnings.append(f"{label}: 解説 more が{n}字です（{MORE_MIN}〜{MORE_MAX}字に）")
+        if w > MORE_EN_MAX:
+            warnings.append(f"{label}: 解説 more_en が{w}語です（{MORE_EN_MAX}語まで）")
 
 
 def _check_english(data, warnings):
